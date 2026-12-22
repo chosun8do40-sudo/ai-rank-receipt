@@ -291,21 +291,27 @@ def main() -> int:
                   "home v5: URL select 복원 실패")
             check(page.locator('[data-out="receiptCond"]').inner_text() == cond_t, "home v5: URL scenario 복원 실패")
 
-            # ── v6 — AI 1위 적중 성적표 (홈 .receipt 바로 아래 4프로필 매트릭스 · FAQ) ──
+            # ── v7 — AI 1위 적중 성적표 초슬림 2줄 요약 (홈 .receipt 바로 아래 · 상세 표는 /bias/#ai-audit) ──
             page.goto(base + "/", wait_until="networkidle")
             audit_sec = page.locator('#loss-receipt [data-ai-audit]')
-            check(audit_sec.count() == 1, "home v6: AI 1위 적중 성적표가 #loss-receipt 안에 없음")
+            check(audit_sec.count() == 1, "home v7: AI 1위 적중 요약 박스가 #loss-receipt 안에 없음")
             rec_box = page.locator('#loss-receipt .receipt').bounding_box()
             aud_box = audit_sec.bounding_box()
             check(rec_box and aud_box and aud_box["y"] >= rec_box["y"] + rec_box["height"] - 2,
-                  f"home v6: 적중 성적표가 .receipt 바로 아래가 아님 ({rec_box} / {aud_box})")
-            check(page.locator('#loss-receipt [data-ai-audit] tbody tr').count() == 4, "home v6: 4개 프로필 행 아님")
+                  f"home v7: 적중 요약 박스가 .receipt 바로 아래가 아님 ({rec_box} / {aud_box})")
+            check(audit_sec.locator("table").count() == 0,
+                  "home v7: 홈 적중 요약 박스에 상세 표가 남아 있음 (상세 표는 /bias/#ai-audit 로 분리)")
+            check(audit_sec.locator("p.audit-line").count() == 2,
+                  f"home v7: 적중 요약이 2줄이 아님 ({audit_sec.locator('p.audit-line').count()}줄)")
             aud_txt = audit_sec.inner_text()
-            for needle in ("AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4", "12칸 중 2칸 = 16.7%",
-                           "AI 맹점 지수 1.17계단", "평균 연 100,439원(최대 185,846원 · 합계 401,757원)",
-                           "과대평가 TOP 1: 토스뱅크 통장", "저평가 숨은 1위 TOP 1: 케이뱅크 플러스박스",
-                           "+185,846원", "+11,453원", "+18,612원"):
-                check(needle in aud_txt, f"home v6: 적중 성적표 문구 누락 {needle!r}")
+            for needle in ("AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (16.7%)",
+                           "AI 맹점 지수 1.17계단", "과대평가 1위 토스뱅크 통장(+2.50)",
+                           "저평가 숨은 1위 케이뱅크 플러스박스(−3.75)", "평균 연 손실 100,439원", "상세 표 보기"):
+                check(needle in aud_txt, f"home v7: 적중 요약 문구 누락 {needle!r}")
+            check(audit_sec.locator('a[href="bias/#ai-audit"]').count() == 1,
+                  "home v7: 상세 표 링크(bias/#ai-audit) 없음")
+            check(bool(aud_box) and aud_box["height"] < 140,
+                  f"home v7: 적중 요약 박스가 초슬림이 아님 (height={aud_box['height'] if aud_box else None}px)")
             check(page.locator("#faq .faq-item").count() == 3, "home v6: FAQ 항목 3개 아님")
             faq_txt = page.locator("#faq").inner_text()
             check("AI 1위 적중률" in faq_txt and "토스뱅크 통장" in faq_txt and "케이뱅크 플러스박스" in faq_txt,

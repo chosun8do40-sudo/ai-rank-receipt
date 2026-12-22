@@ -420,6 +420,17 @@ details.assumptions li { margin-bottom: 4px; }
 .rev-list { margin: 6px 0 8px; padding-left: 18px; }
 .rev-list li { margin-bottom: 6px; font-size: 14px; }
 
+/* ── 홈 AI 1위 적중 성적표 초슬림 2줄 요약 (v7) ─────────── */
+.audit-slim { margin-top: 18px; padding: 14px 20px; }
+.audit-slim .paper-head { padding-bottom: 6px; margin-bottom: 6px; }
+.audit-slim .audit-line { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
+.audit-slim .audit-line + .audit-line { margin-top: 2px; }
+.audit-slim .audit-line a { color: var(--forest); font-weight: 700; text-decoration: underline; white-space: nowrap; }
+@media (max-width: 720px) {
+  .audit-slim { padding: 12px 14px; }
+  .audit-slim .audit-line { font-size: 13px; }
+}
+
 /* ── AI 1위 적중 성적표 / AI 맹점 지수 (v6) ─────────────── */
 .audit-matrix { margin-top: 18px; }
 .audit-summary { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: var(--ink); }

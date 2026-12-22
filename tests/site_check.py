@@ -379,22 +379,16 @@ def main() -> int:
                    '?empty=1', '?slow=1', '빈 입력 상태 데모(?empty=1)', 'data-ck="bank:'):
         if needle not in home_html:
             failures.append(f"index.html: v5 필수 요소 누락 '{needle}'")
-    # v6 — AI 1위 적중 성적표 4프로필 매트릭스·AI 맹점 지수·과대/저평가·FAQ·Dataset/FAQPage JSON-LD
-    for needle in ('id="ai-audit"', 'data-ai-audit', 'AI 1위 적중 성적표',
-                   'AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)',
-                   'AI 맹점 지수 1.17계단', '(카드 0.75 · 은행 1.58, 0=완전 일치·5=최대)',
-                   '평균 연 100,439원(최대 185,846원 · 합계 401,757원)',
-                   '과대평가 TOP 1: 토스뱅크 통장 — AI 2위 vs 4개 프로필 평균 실제 4.50위 (+2.50계단)',
-                   '저평가 숨은 1위 TOP 1: 케이뱅크 플러스박스 — AI 6위 vs 평균 실제 2.25위 (−3.75계단, 4개 프로필 중 2개에서 실제 1위)',
-                   '자차 출퇴근 직장인', '해외여행·직구 준비', '목돈 1,000만 원 파킹 대기', '사회초년생 첫 카드',
-                   '4개 프로필 공통 AI 1위: <strong>신한카드 Mr.Life + 카카오뱅크 세이프박스</strong>',
-                   '374,280원', '560,126원', '184,904원', '196,357원', '177,228원', '195,840원',
-                   '+185,846원', '+11,453원', '+18,612원',
-                   '카드 일치<span class="cell-sub">통장 불일치</span>', '카드 불일치<span class="cell-sub">통장 불일치</span>',
+    # v7 — 홈 `.receipt` 바로 아래 초슬림 2줄 요약 박스 (v6 4행 표는 /bias/#ai-audit 로 분리)
+    for needle in ('id="ai-audit"', 'data-ai-audit', 'class="paper audit-slim"', 'AI 1위 적중 성적표',
+                   'AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (16.7%) · AI 맹점 지수 1.17계단',
+                   '과대평가 1위 토스뱅크 통장(+2.50)', '저평가 숨은 1위 케이뱅크 플러스박스(−3.75)',
+                   '평균 연 손실 100,439원', 'href="bias/#ai-audit">상세 표 보기</a>',
                    'id="faq"', '자주 묻는 질문 — AI 1위 적중 성적표', 'class="faq-list"',
-                   'docs/route-map.md</code> — 32 URL HTTP 200 실측표', '12개 상품별 갭 표 전체'):
+                   'docs/route-map.md</code> — 32 URL HTTP 200 실측표'):
         if needle not in home_html:
-            failures.append(f"index.html: v6 필수 요소 누락 '{needle}'")
+            failures.append(f"index.html: v7 필수 요소 누락 '{needle}'")
+    # v6 강점 보존: 홈 FAQ 3개 · JSON-LD(FAQPage·Dataset) ↔ 화면 문구 일치
     home_tree = LH.fromstring(home_html)
     home_ld = []
     for ld_el in home_tree.xpath('.//script[@type="application/ld+json"]'):
@@ -438,9 +432,11 @@ def main() -> int:
             failures.append("index.html: AI 1위 적중 성적표가 .receipt 바로 뒤(같은 섹션)에 있지 않음")
         if home_html.index('id="citation-trace"') < aud_pos:
             failures.append("index.html: AI 1위 적중 성적표가 인용 추적 섹션보다 뒤에 있음")
-        if not rec_secs[0].xpath('.//div[@data-ai-audit]//table[contains(@class,"audit-table")]//tbody/tr') or \
-                len(rec_secs[0].xpath('.//div[@data-ai-audit]//tbody/tr')) != 4:
-            failures.append("index.html: AI 1위 적중 성적표 tbody 행이 4개가 아님")
+        audit_lines = rec_secs[0].xpath('.//div[@data-ai-audit]/p[contains(@class,"audit-line")]')
+        if len(audit_lines) != 2:
+            failures.append(f"index.html: v7 초슬림 적중 요약이 2줄이 아님 ({len(audit_lines)}줄)")
+        if rec_secs[0].xpath('.//div[@data-ai-audit]//table'):
+            failures.append("index.html: 홈 적중 요약 박스에 상세 표가 남아 있음 (상세 표는 /bias/#ai-audit)")
     if home_html.index('data-out="receiptLoss"') > home_html.index('data-action-bar="home"'):
         failures.append("index.html: 지금 할 일 3단계 바가 결론 금액(receiptLoss) 아래에 있지 않음")
     # 홈의 모든 브랜드·카테고리·질문·에디션 GenRank 링크
@@ -548,7 +544,7 @@ def main() -> int:
                    "지금 할 일 3단계", "receiptCond", "?empty=1", "?slow=1", "빈 입력 상태 데모(?empty=1)",
                    "단일 카드 계산기가 아니라", "12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측",
                    "top 806px", "v5",
-                   "v6", "AI 1위 적중 성적표", "AI 맹점 지수", "카드 2/4", "파킹통장 0/4", "통합 지갑 0/4",
+                   "v6", "v7", "AI 1위 적중 성적표", "AI 맹점 지수", "카드 2/4", "파킹통장 0/4", "통합 지갑 0/4",
                    "100,439원", "401,757원", "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
                    "FAQPage", "Dataset", "docs/route-map.md"):
         if needle not in readme:
