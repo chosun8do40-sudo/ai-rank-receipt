@@ -395,7 +395,7 @@ Base URL: `https://www.genrank.com/api/v2` · 인증: `Authorization: Bearer <GE
 
 ## 주간 자동 갱신 (GitHub Actions)
 
-`.github/workflows/update-genrank.yml`
+`.github/workflows/update-genrank.yml` (저장소에 아직 없으면 `docs/update-genrank.workflow.yml` 과 같은 내용을 GitHub 웹 UI에서 `.github/workflows/update-genrank.yml` 로 한 번만 추가하면 됩니다. GitHub App 권한으로는 워크플로 파일을 직접 푸시할 수 없어 같은 내용을 `docs/` 에도 두었습니다.)
 
 - **트리거**: `schedule: cron '0 2 * * 1'` (매주 월요일 11:00 KST) + 수동 `workflow_dispatch`
 - **단계**: `actions/checkout`(main) → Python 3.12 + `lxml` 설치 → `scripts/fetch_genrank.py` (`GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}`) → `build.py` (`SITE_URL`·`BASE_PATH` 환경변수) → `tests/test_calculator.py` · `tests/site_check.py` → 변경 시 `main` 커밋·푸시 → `dist/` 를 `gh-pages` 브랜치로 배포 (`permissions: contents: write`)

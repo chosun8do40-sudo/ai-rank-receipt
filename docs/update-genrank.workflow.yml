@@ -1,0 +1,100 @@
+# GenRank API v2 주간 자동 갱신 — 매주 월요일 11:00 (KST) / 02:00 UTC
+#
+# 준비(저장소 관리자 1회):
+#   저장소 Settings → Secrets and variables → Actions → New repository secret
+#   Name: GENRANK_API_KEY   Value: GenRank API v2 키
+#   (키는 이 파일·저장소·배포물 어디에도 적지 않습니다. Actions secret 으로만 전달됩니다.)
+#
+# 동작:
+#   1) scripts/fetch_genrank.py 로 /api/v2 스냅샷(data/genrank_snapshot.json) 갱신
+#   2) build.py 로 dist/ 재빌드 (GitHub Pages 서브경로 SITE_URL·BASE_PATH)
+#   3) tests/test_calculator.py · tests/site_check.py 검증
+#   4) 바뀐 내용이 있으면 main 커밋·푸시, dist/ 를 gh-pages 브랜치로 배포
+name: GenRank 주간 스냅샷 자동 갱신
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'   # 매주 월요일 02:00 UTC = 11:00 KST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-genrank
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://chosun8do40-sudo.github.io/ai-rank-receipt
+  BASE_PATH: /ai-rank-receipt
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 소스 체크아웃 (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Python 3.12 설정
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 테스트 의존성 설치 (lxml)
+        run: python3 -m pip install --quiet lxml
+
+      - name: GenRank API v2 스냅샷 갱신
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          if [ -z "${GENRANK_API_KEY}" ]; then
+            echo "::error::GENRANK_API_KEY secret 이 없습니다. Settings → Secrets and variables → Actions 에서 등록하세요."
+            exit 1
+          fi
+          python3 scripts/fetch_genrank.py
+
+      - name: 정적 사이트 빌드
+        run: python3 build.py
+
+      - name: 계산·정적 검사
+        run: |
+          python3 tests/test_calculator.py
+          python3 tests/site_check.py
+
+      - name: 변경 시 main 커밋·푸시
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/genrank_snapshot.json dist README.md
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "측정 주 변경 없음 — 커밋 생략"
+          else
+            WEEK=$(python3 -c "import json;print(json.load(open('data/genrank_snapshot.json'))['meta']['week_start'])")
+            git commit -m "chore: GenRank 주간 스냅샷 자동 갱신 (${WEEK})"
+            git push origin main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: dist를 gh-pages 브랜치로 배포
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          git fetch origin gh-pages:gh-pages
+          git worktree add /tmp/gh-pages gh-pages
+          find /tmp/gh-pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a dist/. /tmp/gh-pages/
+          cd /tmp/gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "gh-pages 변경 없음"
+          else
+            git commit -m "deploy: GenRank 스냅샷 자동 갱신 ($(date -u +%Y-%m-%d))"
+            git push origin gh-pages
+          fi
