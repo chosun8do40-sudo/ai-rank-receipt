@@ -222,9 +222,14 @@ def pct(part: int, whole: int, nd: int = 1) -> str:
     return f"{part / whole * 100:.{nd}f}%"
 
 
+def _top_benefit_line(result: dict) -> dict:
+    rows = [ln for ln in result.get("lines", []) if ln.get("amount") is not None]
+    return max(rows, key=lambda ln: ln["amount"]) if rows else {"label": "혜택 없음", "amount": 0}
+
+
 # ────────────────────────────── 레이아웃 ──────────────────────────────
 
-CSS_VER = "2026-12-22"
+CSS_VER = "2026-12-22b"
 
 
 def head(title: str, description: str, path: str, prefix: str, jsonld: list | None = None,
@@ -289,11 +294,10 @@ def site_footer(prefix: str, site: Site) -> str:
   <div class="wrap">
     <div class="foot-grid">
       <p><strong>{e(SITE_NAME)}</strong> — GenRank 개발 트랙 출품작 (c_15)</p>
-      <p>측정 주 {e(site.week)} · 전주 {e(site.prev_week)} · 약관 확인일 {e(site.verified_on)}</p>
+      <p>데이터 기준 주 {e(site.week)} (전주 {e(site.prev_week)}) · 약관 확인일 {e(site.verified_on)}</p>
     </div>
-    <p>GenRank 순위·점수·인용 데이터: {ext_link(genrank_category_url("services-financial-creditcards"), "GenRank.com 신용카드")} · {ext_link(genrank_category_url("services-financial-banks"), "GenRank.com 은행 및 뱅킹")} (측정 주 {e(site.week)}, 출처: GenRank.com). 공식 약관 수치는 각 카드사·은행 공식 상품 페이지·상품설명서에서 {e(site.verified_on)} 확인했습니다.</p>
-    <p>계산 결과는 입력한 가정에 따른 비교용 추정치이며, 실제 혜택·금리는 카드사·은행 약관과 개인 조건에 따라 달라집니다. 금융상품의 가입·발급 권유가 아닙니다.</p>
-    <p>API 키는 빌드 시 환경변수로만 사용하며 정적 산출물에 포함하지 않습니다.</p>
+    <p>GenRank 순위·점수·인용 데이터: {ext_link(genrank_category_url("services-financial-creditcards"), "GenRank.com 신용카드")} · {ext_link(genrank_category_url("services-financial-banks"), "GenRank.com 은행 및 뱅킹")} (측정 주 {e(site.week)}, 출처: GenRank.com). 공식 약관 수치는 각 카드사·은행 공식 상품 페이지·상품설명서에서 {e(site.verified_on)} 기준으로 확인했습니다.</p>
+    <p>계산 결과는 입력한 가정에 따른 비교용 추정치입니다. 이 사이트는 금융상품의 가입·발급·투자를 권유하지 않으며, 실제 약관·혜택·금리는 각 금융사 공식 상품설명서와 약관이 우선합니다.</p>
   </div>
 </footer>"""
 
@@ -360,12 +364,15 @@ def cite_ledger_rows(cm: dict, name: str) -> str:
 
 def cite_sentence(cm: dict, name: str) -> str:
     top = cm["top_domain"]
+    if not top:
+        return f"{name}: 인용 도메인 데이터가 없습니다."
+    ratio = (cm["naver"] / cm["official"]) if cm["official"] else None
+    ratio_txt = f" — 블로그·카페가 {ratio:.1f}배" if ratio else ""
     return (
-        f"{name}: AI 응답 {cm['asked']}개 중 출처를 인용한 응답은 {cm['cited']}개. "
-        f"상위 {len(cm['rows'])}개 도메인의 인용 응답 {cm['total']}건 가운데 공식 금융사 사이트는 {cm['official']}건({pct(cm['official'], cm['total'])})이고, "
-        f"네이버 블로그·카페는 {cm['naver']}건({pct(cm['naver'], cm['total'])})입니다. "
+        f"{name}: AI 모델 {cm['models']}개가 질문에 답한 응답 {cm['asked']}개 중 {cm['cited']}개가 출처를 인용했습니다. "
+        f"상위 {len(cm['rows'])}개 도메인의 인용 {cm['total']}건을 나누면 공식 금융사 사이트 {cm['official']}건({pct(cm['official'], cm['total'])}) "
+        f"vs 네이버 블로그·카페 {cm['naver']}건({pct(cm['naver'], cm['total'])}){ratio_txt}입니다. "
         f"가장 많이 인용된 도메인은 {top['domain']}({top['responses']}건)입니다."
-        if top else f"{name}: 인용 도메인 데이터가 없습니다."
     )
 
 
@@ -389,6 +396,47 @@ def render_home(site: Site) -> str:
     best_bank = d_bank_by.get(d_bank["bestSlug"])
     best_card_item = next(x for x in site.cards if x["slug"] == d_card["bestSlug"])
     best_bank_item = next(x for x in site.banks if x["slug"] == d_bank["bestSlug"])
+
+    # 반전 요약 문장과 근거 1줄 (기본 시나리오)
+    card_in = d_card["input"]
+    ai_card_res = d_card_by[d_card["aiTopSlug"]]
+    best_card_line = _top_benefit_line(best_card)
+    ai_card_line = _top_benefit_line(ai_card_res)
+    fuel_share = (card_in["fuel"] / card_in["effectiveTotal"] * 100) if card_in["effectiveTotal"] else 0
+    card_verdict = (
+        f"월 120만원 소비에서 AI 1위 {card_top['display_name']}의 연 순혜택은 {won(d_card['aiTopNet'])}"
+        f"이지만, 이 조건 1위 {best_card_item['display_name']}는 {won(best_card['net'])}로 차이는 {signed_won(best_card['diff'])}입니다."
+    )
+    if best_card_item["slug"] == "shinhan-deep-oil":
+        card_reason = (
+            f"왜: 월 지출의 {fuel_share:.0f}%가 주유({won(card_in['fuel'])})입니다. Deep Oil은 선택 정유사 주유 10%(월 {won(best_card_line['amount'])})가 붙지만, "
+            f"Mr.Life는 공과금·TIME·주말 할인을 합쳐 월 {won(ai_card_res['monthly'])}(최대 항목 {ai_card_line['label']} {won(ai_card_line['amount'])})입니다. "
+            f"단, Deep Oil은 주유비가 전월실적에서 빠져 주유 외 소비로 30만원·70만원 구간을 채워야 이 요율을 받습니다."
+        )
+    else:
+        card_reason = (
+            f"왜: 이 조건 1위 {best_card_item['display_name']}의 최대 항목은 '{best_card_line['label']}' 월 {won(best_card_line['amount'])}, "
+            f"AI 1위 {card_top['display_name']}의 최대 항목은 '{ai_card_line['label']}' 월 {won(ai_card_line['amount'])}입니다."
+        )
+    ai_bank_res = d_bank_by[d_bank["aiTopSlug"]]
+    bank_verdict = (
+        f"1,000만원·12개월·우대조건 충족에서 AI 1위 {bank_top['display_name']} {bank_top['product_name']}의 세후 이자는 {won(d_bank['aiTopNet'])}"
+        f"이지만, 이 조건 1위 {best_bank_item['display_name']} {best_bank_item['product_name']}는 {won(best_bank['net'])}로 차이는 {signed_won(best_bank['diff'])}입니다."
+    )
+    rate_gap = abs(best_bank["effRate"] - ai_bank_res["effRate"])
+    bank_reason = (
+        f"왜: 적용금리가 {best_bank['effRate']:.3f}%({best_bank_item['display_name']} {best_bank_item['product_name']}) vs "
+        f"{ai_bank_res['effRate']:.3f}%({bank_top['display_name']} {bank_top['product_name']})로 {rate_gap:.2f}%p 차이여서, "
+        f"1,000만원·12개월 세후 이자가 {won(abs(best_bank['diff']))} 달라집니다. 이자 차이는 적용금리 차이에서 나오며, 우대조건이 없는 상품은 금액 구간별 금리가 그대로 적용됩니다."
+    )
+    naver_ratio_cards = (c_cite["naver"] / c_cite["official"]) if c_cite["official"] else 0
+    naver_ratio_banks = (b_cite["naver"] / b_cite["official"]) if b_cite["official"] else 0
+    cite_contrast = (
+        f"신용카드: 공식 금융사 사이트 인용 {c_cite['official']}건({pct(c_cite['official'], c_cite['total'])}) "
+        f"vs 네이버 블로그·카페 {c_cite['naver']}건({pct(c_cite['naver'], c_cite['total'])}) — 블로그·카페가 {naver_ratio_cards:.1f}배. "
+        f"은행·뱅킹: 공식 금융사 사이트 인용 {b_cite['official']}건({pct(b_cite['official'], b_cite['total'])}) "
+        f"vs 네이버 블로그·카페 {b_cite['naver']}건({pct(b_cite['naver'], b_cite['total'])}) — 블로그·카페가 {naver_ratio_banks:.1f}배."
+    )
 
     # AI 1위 vs 공식 조건 (카드)
     card_paper = f"""
@@ -425,21 +473,25 @@ def render_home(site: Site) -> str:
 
     # 기본 시나리오 검산 결과
     default_paper = f"""
-<div class="paper">
+<div class="paper" id="default-verdict">
   <div class="paper-head"><span>기본 시나리오 검산 결과</span><span>입력값을 바꾸면 바로 다시 계산합니다</span></div>
   <h3>카드 — 월 120만원 소비</h3>
   <p class="small muted">공과금 15만 · 주유 30만 · 생활/마트 25만 · 편의점 10만 · 해외결제 15만 · 기타 20만 · 마일 1마일 10원 · 유가 1,700원/L</p>
+  <p class="verdict">{e(card_verdict)}</p>
   <dl class="ledger">
     <div class="row"><dt>AI 1위 — {e(card_top['display_name'])} · 연 순혜택</dt><dd class="num">{won(d_card['aiTopNet'])}</dd></div>
     <div class="row row--total"><dt>이 조건 1위 — {e(best_card_item['display_name'])} · 연 순혜택</dt><dd class="num">{won(best_card['net'])} <span class="small {delta_cls(best_card['diff'])}">(AI 1위 대비 {signed_won(best_card['diff'])})</span></dd></div>
   </dl>
+  <p class="reason">{e(card_reason)}</p>
   <hr class="rule-dashed">
   <h3>은행 — 1,000만원 · 12개월 · 우대조건 충족</h3>
   <p class="small muted">파킹통장 세후 실수령 이자(이자소득세 15.4% 반영, 단리)</p>
+  <p class="verdict">{e(bank_verdict)}</p>
   <dl class="ledger">
     <div class="row"><dt>AI 1위 — {e(bank_top['display_name'])} {e(bank_top['product_name'])} · 세후 이자</dt><dd class="num">{won(d_bank['aiTopNet'])}</dd></div>
     <div class="row row--total"><dt>이 조건 1위 — {e(best_bank_item['display_name'])} {e(best_bank_item['product_name'])} · 세후 이자</dt><dd class="num">{won(best_bank['net'])} <span class="small {delta_cls(best_bank['diff'])}">(AI 1위 대비 {signed_won(best_bank['diff'])})</span></dd></div>
   </dl>
+  <p class="reason">{e(bank_reason)}</p>
   <p class="result-links"><a href="card/">내 소비로 카드 검산하기</a><a href="bank/">내 예치금으로 은행 검산하기</a></p>
 </div>"""
 
@@ -515,7 +567,11 @@ def render_home(site: Site) -> str:
   <div class="wrap narrow">
     <p class="kicker">GENRANK 측정 주 {e(site.week)} · 전주 {e(site.prev_week)} · 출처: GenRank.com</p>
     <h1>AI가 1위라고 했습니다.<br>내 지갑에서도 1위인지는<br>공식 약관으로 검산합니다.</h1>
-    <p class="lede">「AI 1위 영수증」은 GenRank의 AI 추천 순위와 카드·은행 공식 약관 숫자를 나란히 놓고, 내 소비·예치금 기준의 실제 손익을 영수증처럼 계산하는 도구입니다. AI 1위가 내 조건에서도 1위인지, 근거 출처는 어디인지 함께 확인합니다.</p>
+    <p class="lede">「AI 1위 영수증」은 두 가지를 검산합니다. ① 내 소비·예치금 조건에서 AI 추천 1위와 실제 1위의 연 손익이 얼마나 달라지는지 카드·은행 공식 약관 숫자로 비교하고, ② AI가 1위를 고를 때 읽은 출처가 공식 금융사 사이트인지 네이버 블로그·카페인지 셉니다.</p>
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="card/">내 소비로 카드 검산하기 →</a>
+      <a class="btn btn--secondary" href="bank/">내 예치금으로 은행 검산하기 →</a>
+    </div>
     <p class="meta-line">데이터: {ext_link(genrank_category_url(cc['key']), "GenRank.com 신용카드")} · {ext_link(genrank_category_url(bb['key']), "GenRank.com 은행 및 뱅킹")} (측정 주 {e(site.week)}) · 공식 약관 확인일 {e(site.verified_on)}</p>
   </div>
 </section>
@@ -538,7 +594,9 @@ def render_home(site: Site) -> str:
       <h2>AI 출처 신뢰도 영수증</h2>
       <span class="src">GenRank citations API · 측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com</span>
     </div>
-    <p class="lede">AI가 1위를 고를 때 실제로 읽은 출처를 셉니다. 네이버 블로그·카페 인용과 공식 금융사 사이트 인용을 나란히 비교합니다.</p>
+    <p class="lede">GenRank는 AI 모델들이 질문에 답한 내용을 모아 카테고리 순위를 매기고, 그 답변이 인용한 출처를 함께 집계합니다(상위 20개 도메인, 측정 주 {e(site.week)}). AI가 어디를 읽고 1위를 고른 것인지 공식 금융사 사이트와 네이버 블로그·카페를 나눠 세었습니다.</p>
+    <p class="cite-contrast">{e(cite_contrast)}</p>
+    <p class="cite-guide"><strong>이 페이지에서 확인할 것:</strong> 공식 금융사 인용 비율이 낮으면 AI 순위는 블로그·카페 비교글의 영향이 큽니다. 1위라는 사실만 보고 고르지 말고, 위 '기본 시나리오 검산'과 내 소비·예치금 계산에서 공식 약관 숫자로 내 조건의 순혜택을 확인하세요.</p>
     {cite_blocks}
   </div>
 </section>
@@ -1229,6 +1287,19 @@ def render_brand_page(site: Site, item: dict, kind: str) -> str:
             f"<li>{e(u)}</li>" for u in item["unverified"]
         ) + "</ul></div>"
 
+    caution_html = ""
+    if item.get("caution"):
+        caution_html = (
+            '<div class="callout callout--watch"><strong>AI 추천 1위와 비교할 때 놓치기 쉬운 주의점</strong>'
+            f'<p>{e(item["caution"])}</p></div>'
+        )
+    settings_html = ""
+    if item.get("settings_note"):
+        settings_html = (
+            '<div class="callout callout--watch"><strong>해외결제 설정 한 줄 정리</strong>'
+            f'<p>{e(item["settings_note"])}</p></div>'
+        )
+
     sources_html = '<ul class="link-list">' + "".join(
         f'<li><span class="lbl">{"공식 출처" if s.get("kind") == "official" else "참고 출처"}</span><a href="{e(s["url"])}" target="_blank" rel="noopener">{e(s["label"])}</a></li>'
         for s in item.get("sources", [])
@@ -1303,6 +1374,7 @@ def render_brand_page(site: Site, item: dict, kind: str) -> str:
     <h1>{e(name)}</h1>
     <p class="lede">{e(lead)}</p>
     <div class="brand-stats">{stats_html}</div>
+    <p class="meta-line">약관 확인 기준일 {e(site.verified_on)} · {e(item.get('verified_basis', '공식 상품 페이지 기준'))}</p>
   </div>
 </section>
 
@@ -1329,6 +1401,8 @@ def render_brand_page(site: Site, item: dict, kind: str) -> str:
       <span class="src">출처: {ext_link(item['official_url'], item['official_url_label'])}</span>
     </div>
     <dl class="kv">{kv_html}</dl>
+    {settings_html}
+    {caution_html}
     {extra}
     {benefits}
     {unverified_html}

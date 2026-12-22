@@ -250,6 +250,29 @@ def main() -> int:
         if not (DIST / "brands" / it["slug"] / "index.html").exists():
             failures.append(f"brands/{it['slug']}/index.html 없음")
 
+    # 11) 홈 히어로 이동 버튼·반전 요약·브랜드 주의점·기준일
+    home_html = (DIST / "index.html").read_text(encoding="utf-8")
+    for needle in ('class="hero-actions"', "내 소비로 카드 검산하기 →", "내 예치금으로 은행 검산하기 →",
+                   'class="verdict"', 'class="reason"', 'class="cite-contrast"', 'class="cite-guide"',
+                   "이 페이지에서 확인할 것"):
+        if needle not in home_html:
+            failures.append(f"index.html: 필수 요소 누락 '{needle}'")
+    for it in site.cards + site.banks:
+        if not it.get("verified_basis"):
+            failures.append(f"terms_official.json: {it['slug']} verified_basis 누락")
+        if not it.get("caution"):
+            failures.append(f"terms_official.json: {it['slug']} caution 누락")
+        bh = (DIST / "brands" / it["slug"] / "index.html").read_text(encoding="utf-8")
+        if "약관 확인 기준일" not in bh:
+            failures.append(f"brands/{it['slug']}/index.html: 약관 확인 기준일 없음")
+        if "놓치기 쉬운 주의점" not in bh:
+            failures.append(f"brands/{it['slug']}/index.html: 주의점 없음")
+
+    # 12) 푸터 기준 문구
+    for needle in (f"데이터 기준 주 {site.week}", f"약관 확인일 {site.verified_on}", "가입·발급·투자를 권유하지 않으며", "공식 상품설명서"):
+        if needle not in home_html:
+            failures.append(f"index.html: 푸터 기준 문구 누락 '{needle}'")
+
     print(f"  canonical {len(canonicals)} · sitemap {len(locs)} · titles {len(titles)} · descriptions {len(descs)}")
     if failures:
         print(f"\nFAILURES ({len(failures)}):")

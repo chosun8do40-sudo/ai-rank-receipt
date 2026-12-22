@@ -132,8 +132,8 @@
     if (overseasBenefit > 0) {
       lines.push({
         label: useCredit
-          ? '해외 3% 적립 − 해외 이용수수료 1.2% (통합 월 5만 하나머니 한도)'
-          : '외화 하나머니 결제 — 해외 이용수수료 1.2% 면제',
+          ? '해외 3% 적립 − 해외 이용수수료 1.2% (신용결제 설정 · 통합 월 5만 하나머니 한도)'
+          : '외화 하나머니 결제 — 해외 이용수수료 1.2% 면제 (적립 없음)',
         amount: overseasBenefit
       });
     }
@@ -162,8 +162,8 @@
     var conv = qualified ? floorWon(Math.min(s.convenience * p.conv_rate, p.conv_month_cap)) : 0;
     var fx = floorWon(s.overseas * p.fx_fee_saved);
 
-    if (fx > 0) lines.push({ label: '해외 결제 수수료 1.2% 면제 (실적 무관)', amount: fx });
-    if (conv > 0) lines.push({ label: '국내 편의점 5% (전월 국내 30만원 이상 · 월 3,000원 한도)', amount: conv });
+    if (fx > 0) lines.push({ label: '해외 결제 수수료 1.2% 면제 (상시 · 실적 무관)', amount: fx });
+    if (conv > 0) lines.push({ label: '국내 편의점 5% (상시 · 전월 국내 30만원 이상 · 월 3,000원 한도)', amount: conv });
     if (!qualified && fx === 0) lines.push({ label: '적용되는 혜택 없음', amount: 0 });
     lines.push({
       label: '전월 국내 이용금액: ' + domesticPerf.toLocaleString('ko-KR') + '원 — ' + (qualified ? '30만원 충족' : '30만원 미만 (국내 혜택 없음)'),

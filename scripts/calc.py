@@ -161,8 +161,8 @@ def _calc_hana(s: dict, p: dict) -> dict:
     if dom_reward > 0:
         lines.append({"label": "국내 가맹점 1.0% 하나머니 적립", "amount": dom_reward})
     if overseas_benefit > 0:
-        label = ("해외 3% 적립 − 해외 이용수수료 1.2% (통합 월 5만 하나머니 한도)" if use_credit
-                 else "외화 하나머니 결제 — 해외 이용수수료 1.2% 면제")
+        label = ("해외 3% 적립 − 해외 이용수수료 1.2% (신용결제 설정 · 통합 월 5만 하나머니 한도)" if use_credit
+                 else "외화 하나머니 결제 — 해외 이용수수료 1.2% 면제 (적립 없음)")
         lines.append({"label": label, "amount": overseas_benefit})
     if not lines:
         lines.append({"label": "적립 대상 지출 없음", "amount": 0})
@@ -190,9 +190,9 @@ def _calc_sol_check(s: dict, p: dict) -> dict:
     conv = floor_won(min(s["convenience"] * p["conv_rate"], p["conv_month_cap"])) if qualified else 0
     fx = floor_won(s["overseas"] * p["fx_fee_saved"])
     if fx > 0:
-        lines.append({"label": "해외 결제 수수료 1.2% 면제 (실적 무관)", "amount": fx})
+        lines.append({"label": "해외 결제 수수료 1.2% 면제 (상시 · 실적 무관)", "amount": fx})
     if conv > 0:
-        lines.append({"label": "국내 편의점 5% (전월 국내 30만원 이상 · 월 3,000원 한도)", "amount": conv})
+        lines.append({"label": "국내 편의점 5% (상시 · 전월 국내 30만원 이상 · 월 3,000원 한도)", "amount": conv})
     if not qualified and fx == 0:
         lines.append({"label": "적용되는 혜택 없음", "amount": 0})
     lines.append({
