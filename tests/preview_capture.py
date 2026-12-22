@@ -166,7 +166,7 @@ def main() -> int:
                     ("scAiTotalNet", ssg.won(v["aiTotal"])), ("scBestTotalNet", ssg.won(v["bestTotal"])),
                     ("scTotalDiff", ssg.signed_won(v["totalDiff"])),
                 ):
-                    got = page.locator(f'[data-out="{key}"]').inner_text()
+                    got = page.locator(f'[data-out="{key}"]').text_content()
                     if got != expect:
                         failures.append(f"home chip {sid} {key}: DOM={got!r} ≠ {expect!r}")
                 if f"scenario={sid}" not in page.url:
@@ -176,9 +176,9 @@ def main() -> int:
             page.click('[data-act="copy-link"]')
             page.wait_for_timeout(250)
             copy_msg = page.locator('[data-out="copyMsg"]').inner_text()
-            check("복사됨" in copy_msg and "scenario=travel" in copy_msg, f"home copyMsg={copy_msg!r}")
+            check("복사됨" in copy_msg and "scenario=travel" in copy_msg and "curCard=" in copy_msg, f"home copyMsg={copy_msg!r}")
             clip = page.evaluate("navigator.clipboard.readText()")
-            check(clip.endswith("/?scenario=travel"), f"home clipboard={clip!r}")
+            check(clip == base + "/?scenario=travel&curCard=shinhan-mr-life&curBank=kakao-bank", f"home clipboard={clip!r}")
             page.click(".checklist-panel > summary")
             v_travel = ssg.wallet_view(site, next(x for x in ssg.MINI_SCENARIOS if x["id"] == "travel"))
             best_slug = v_travel["bestCardSlug"]
@@ -228,6 +228,107 @@ def main() -> int:
             overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             if overflow > 1:
                 failures.append(f"desktop home(after switch select): 가로 넘침 {overflow}px")
+
+            # ── v5 — 영수증 내부 '지금 할 일 3단계'·입력값 요약 줄·내 조건 주간 변화·단일 카드 계산기 아님 강조 ──
+            page.goto(base + "/", wait_until="networkidle")
+            rc = page.locator("#loss-receipt .receipt")
+            check(page.locator("#loss-receipt .receipt [data-action-bar=\"home\"]").count() == 1,
+                  "home v5: 지금 할 일 3단계 바가 .receipt 내부에 없음")
+            check(page.locator("#loss-receipt .receipt .step-no").count() >= 3, "home v5: step-no 3단계 없음")
+            bar_top = page.locator('#loss-receipt .receipt [data-action-bar="home"]').evaluate(
+                "e => Math.round(e.getBoundingClientRect().top + window.scrollY)")
+            check(bar_top < 900, f"home v5: 지금 할 일 3단계 바가 첫 화면(900px) 밖 (top={bar_top}px)")
+            rc_txt0 = rc.inner_text()
+            cond0 = ssg.receipt_cond_short(ssg.MINI_SCENARIOS[0])
+            check(page.locator('[data-out="receiptCond"]').inner_text() == cond0,
+                  f"home v5 receiptCond={page.locator('[data-out=\"receiptCond\"]').inner_text()!r} ≠ {cond0!r}")
+            check("월 120만" in cond0 and "주유 30만" in cond0 and "목돈 1,000만" in cond0 and "우대 충족" in cond0,
+                  f"home v5: 입력값 요약 형식이 예시와 다름: {cond0!r}")
+            check("내 조건 기준 주간 변화" in rc_txt0 and "2026-51 → 2026-52 주간 변동" in rc_txt0 and "20.7점 스윙" in rc_txt0,
+                  "home v5: 내 조건 기준 주간 변화 한 줄 없음")
+            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-9(2026-12-31 종료)" in rc_txt0,
+                  "home v5: 다시 올 이유 한 줄 압축 문구 없음")
+            check("단일 카드 계산기가 아니라" in rc_txt0, "home v5: 단일 카드 계산기 아님 강조 없음")
+            v0 = ssg.wallet_view(site, ssg.MINI_SCENARIOS[0])
+            best_card0 = next(c for c in site.cards if c["slug"] == v0["bestCardSlug"])
+            best_bank0 = next(b for b in site.banks if b["slug"] == v0["bestBankSlug"])
+            check(page.locator('[data-out="officialLink"]').get_attribute("href") == best_card0["official_url"],
+                  "home v5: 공식 안내 링크가 내 조건 1위 카드가 아님")
+            check(page.locator('[data-out="officialName"]').inner_text() == best_card0["display_name"],
+                  "home v5: 공식 안내 카드 이름 불일치")
+            page.click(".checklist-panel > summary")
+            page.wait_for_timeout(100)
+            check(page.locator(f'[data-ck-group="{best_card0["slug"]}"]').is_visible()
+                  and page.locator(f'[data-ck-group="{best_bank0["slug"]}"]').is_visible(),
+                  "home v5: 체크리스트에 카드·파킹통장 그룹이 함께 보이지 않음")
+            # 상황 칩 변경 → 입력값 요약·손실액·공식 링크·체크리스트 즉시 갱신 + 주소 저장
+            page.click('[data-scenario="travel"]')
+            page.wait_for_timeout(150)
+            sc_t = next(x for x in ssg.MINI_SCENARIOS if x["id"] == "travel")
+            cond_t = ssg.receipt_cond_short(sc_t)
+            check(page.locator('[data-out="receiptCond"]').inner_text() == cond_t,
+                  f"home v5 travel receiptCond={page.locator('[data-out=\"receiptCond\"]').inner_text()!r} ≠ {cond_t!r}")
+            v_t = ssg.wallet_view(site, sc_t)
+            check(page.locator('[data-out="receiptLoss"]').inner_text() == ssg.signed_won(v_t["totalDiff"]),
+                  "home v5: 칩 변경 후 receiptLoss 불일치")
+            best_card_t = next(c for c in site.cards if c["slug"] == v_t["bestCardSlug"])
+            best_bank_t = next(b for b in site.banks if b["slug"] == v_t["bestBankSlug"])
+            check(page.locator('[data-out="officialLink"]').get_attribute("href") == best_card_t["official_url"],
+                  "home v5: 칩 변경 후 공식 링크 미갱신")
+            check(page.locator(f'[data-ck-group="{best_card_t["slug"]}"]').is_visible()
+                  and page.locator(f'[data-ck-group="{best_bank_t["slug"]}"]').is_visible(),
+                  "home v5: 칩 변경 후 체크리스트 그룹 미갱신")
+            check("scenario=travel" in page.url and "curCard=shinhan-mr-life" in page.url, f"home v5: URL 쿼리 저장 안 됨 {page.url}")
+            # select 변경 → 내 조건 요약(지금 그대로 vs 갈아타기) 즉시 갱신
+            page.select_option('[data-cur-card]', "samsung-mileage-platinum")
+            page.wait_for_timeout(150)
+            now_txt = page.locator('[data-out="receiptNow"]').inner_text()
+            check("삼성카드" in now_txt and "카카오뱅크 세이프박스" in now_txt, f"home v5: select 변경 후 receiptNow={now_txt!r}")
+            check("curCard=samsung-mileage-platinum" in page.url, f"home v5: select URL 저장 안 됨 {page.url}")
+            # URL 쿼리 복원 — scenario + curCard + curBank
+            page.goto(base + "/?scenario=travel&curCard=samsung-mileage-platinum&curBank=kb-kookmin", wait_until="networkidle")
+            check(page.input_value('[data-cur-card]') == "samsung-mileage-platinum" and page.input_value('[data-cur-bank]') == "kb-kookmin",
+                  "home v5: URL select 복원 실패")
+            check(page.locator('[data-out="receiptCond"]').inner_text() == cond_t, "home v5: URL scenario 복원 실패")
+
+            # ── v5 — ?empty=1 빈 입력 상태 데모 (홈·카드·은행) ──
+            page.goto(base + "/?empty=1", wait_until="networkidle")
+            check(page.locator('[data-out="scEmpty"]').is_visible(), "home ?empty=1: 빈 입력 상태 안내가 안 보임")
+            emp = ssg.wallet_view(site, ssg.EMPTY_CONDITION)
+            check(page.locator('[data-out="receiptCond"]').inner_text() == ssg.receipt_cond_short(ssg.EMPTY_CONDITION),
+                  f"home ?empty=1: receiptCond={page.locator('[data-out=\"receiptCond\"]').inner_text()!r}")
+            check(page.locator('[data-out="receiptLoss"]').inner_text() == ssg.signed_won(emp["totalDiff"]),
+                  f"home ?empty=1: receiptLoss={page.locator('[data-out=\"receiptLoss\"]').inner_text()!r} ≠ {ssg.signed_won(emp['totalDiff'])!r}")
+            check("?empty=1" in page.url, f"home ?empty=1: URL 유지 안 됨 {page.url}")
+            page.click('[data-act="restore-scenario"]')
+            page.wait_for_timeout(150)
+            check(not page.locator('[data-out="scEmpty"]').is_visible() and "scenario=commute" in page.url,
+                  f"home ?empty=1: 기본 시나리오 복원 실패 ({page.url})")
+            page.goto(base + "/card/?empty=1", wait_until="networkidle")
+            check(page.locator('[data-out="empty"]').is_visible(), "card ?empty=1: 빈 결과 안내가 안 보임")
+            check("빈 입력 상태 데모(?empty=1)" in page.locator('[data-out="restoreMsg"]').inner_text(),
+                  f"card ?empty=1: restoreMsg={page.locator('[data-out=\"restoreMsg\"]').inner_text()!r}")
+            check(page.input_value('[data-num="total"]') == "0", "card ?empty=1: 총액이 0원이 아님")
+            page.goto(base + "/bank/?empty=1", wait_until="networkidle")
+            check(page.locator('[data-out="empty"]').is_visible(), "bank ?empty=1: 빈 결과 안내가 안 보임")
+            check("빈 입력 상태 데모(?empty=1)" in page.locator('[data-out="restoreMsg"]').inner_text(),
+                  f"bank ?empty=1: restoreMsg={page.locator('[data-out=\"restoreMsg\"]').inner_text()!r}")
+            check(page.input_value('[data-num="principal"]') == "0", "bank ?empty=1: 예치금이 0원이 아님")
+
+            # ── v5 — ?slow=1 지연·오류 배너 데모 (3초 타임아웃 배너 → 3.6초 뒤 자동 복구) ──
+            for slow_path, ready_sel in (("/?slow=1", '[data-out="receiptLoss"]'), ("/card/?slow=1", '[data-out="sumCats"]')):
+                page.goto(base + slow_path, wait_until="domcontentloaded")
+                page.wait_for_timeout(400)
+                check(not page.locator('[data-out="loadErr"]').is_visible(), f"{slow_path}: 3초 전에 오류 배너가 벌써 보임")
+                page.wait_for_timeout(2900)
+                err_txt = page.locator('[data-out="loadErr"]').inner_text() if page.locator('[data-out="loadErr"]').is_visible() else ""
+                check(page.locator('[data-out="loadErr"]').is_visible() and "지연" in err_txt and "?slow=1" in err_txt,
+                      f"{slow_path}: 3초 지연 배너가 안 보임 ({err_txt!r})")
+                page.wait_for_timeout(1100)
+                check(not page.locator('[data-out="loadErr"]').is_visible(), f"{slow_path}: 지연 후 배너 자동 복구 안 됨")
+                check(page.locator(ready_sel).inner_text() != "", f"{slow_path}: 지연 후 계산 결과 없음")
+                check(page.evaluate("window.__c15ready === true"), f"{slow_path}: 지연 후 __c15ready 아님")
+
             page.goto(base + "/", wait_until="networkidle")
             page.locator("#citation-trace").screenshot(path=str(SHOT_DIR / "citation-trace-desktop.png"))
             page.locator("#citations").screenshot(path=str(SHOT_DIR / "citations-desktop.png"))

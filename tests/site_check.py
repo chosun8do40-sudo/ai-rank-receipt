@@ -364,6 +364,21 @@ def main() -> int:
                    '이 페이지에서 확인할 것', 'cite-urls', 'cite-src'):
         if needle not in home_html:
             failures.append(f"index.html: 문구·요소 누락 '{needle}'")
+    # v5 — 영수증 내부 지금 할 일 3단계·입력값 요약·주간 변화 한 줄·단일 카드 계산기 아님 강조·브랜드 증거·예외 데모 링크
+    for needle in ('data-out="receiptCond"', 'data-out="receiptNow"', 'data-out="receiptWhy"',
+                   'data-out="receiptLossTitle"', 'data-out="officialName"', 'data-out="scEmpty"',
+                   'data-act="restore-scenario"', 'class="action-bar action-bar--steps"', 'class="receipt-cond"',
+                   'class="step-no">1<', 'class="step-no">2<', 'class="step-no">3<',
+                   '내 조건 링크 복사', '1위 상품 공식 안내 확인 →', '우대·전월실적 체크리스트', '영수증 인쇄',
+                   '내 조건 기준 주간 변화', '주간 변동: 은행 1위 역전', '20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨',
+                   '매주 월요일 새 측정 주 갱신', '프로모션 D-9(2026-12-31 종료)',
+                   '단일 카드 계산기가 아니라', '통합 지갑 12개월 누적 순이익 곡선',
+                   'class="brand-proof"', '12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측',
+                   '?empty=1', '?slow=1', '빈 입력 상태 데모(?empty=1)', 'data-ck="bank:'):
+        if needle not in home_html:
+            failures.append(f"index.html: v5 필수 요소 누락 '{needle}'")
+    if home_html.index('data-out="receiptLoss"') > home_html.index('data-action-bar="home"'):
+        failures.append("index.html: 지금 할 일 3단계 바가 결론 금액(receiptLoss) 아래에 있지 않음")
     # 홈의 모든 브랜드·카테고리·질문·에디션 GenRank 링크
     for it in site.cards + site.banks:
         if ssg.e(it["genrank_url"]) not in home_html:
@@ -397,15 +412,20 @@ def main() -> int:
     for needle in ('data-out="empty"', 'data-out="below"', 'data-act="copy-link"', 'data-act="print"',
                    'data-out="officialLink"', 'data-ck="card:', 'data-action-bar="card"', 'data-gap',
                    'data-print-receipt', 'data-out="loadErr"', 'Calculator.parseCardQuery',
-                   'Calculator.buildCardQuery', 'history.replaceState', 'data-out="restoreMsg"'):
+                   'Calculator.buildCardQuery', 'history.replaceState', 'data-out="restoreMsg"',
+                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1'):
         if needle not in card_html:
             failures.append(f"card/index.html: 필수 요소 누락 '{needle}'")
     for needle in ('data-out="empty"', 'data-out="protect"', 'data-act="copy-link"', 'data-act="print"',
                    'data-out="officialLink"', 'data-ck="bank:', 'data-action-bar="bank"', 'data-gap',
                    'data-print-receipt', 'data-out="loadErr"', 'Calculator.parseBankQuery',
-                   'Calculator.buildBankQuery', 'history.replaceState', 'data-out="restoreMsg"'):
+                   'Calculator.buildBankQuery', 'history.replaceState', 'data-out="restoreMsg"',
+                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1'):
         if needle not in bank_html:
             failures.append(f"bank/index.html: 필수 요소 누락 '{needle}'")
+    for needle in ('?slow=1 지연 테스트 데모', 'window.__c15ready = true'):
+        if needle not in card_html or needle not in bank_html or needle not in home_html:
+            failures.append(f"전 페이지 지연·복구 요소 누락 '{needle}'")
     if "월 소비가 0원이라 혜택을 계산할 수 없습니다" not in card_html:
         failures.append("card/index.html: 빈 결과 안내 문구 없음")
     if "예치금이 0원이라 이자를 계산할 수 없습니다" not in bank_html:
@@ -460,7 +480,10 @@ def main() -> int:
                    "예외·오류·빈 상태 처리 검증 결과", "예금자보호", "스크립트 지연", "타임아웃", "기존 스냅샷",
                    "2.0배", "2.1배", "카카오뱅크", "토스뱅크",
                    "AI 오추천 손실액 영수증", "Quickstart", "빠른 실행", "getComputedStyle",
-                   "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-9", "인라인 SVG"):
+                   "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-9", "인라인 SVG",
+                   "지금 할 일 3단계", "receiptCond", "?empty=1", "?slow=1", "빈 입력 상태 데모(?empty=1)",
+                   "단일 카드 계산기가 아니라", "12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측",
+                   "top 806px", "v5"):
         if needle not in readme:
             failures.append(f"README.md: '{needle}' 누락")
     # README 상단(첫 100줄) 구성: 한 줄 소개 → 빠른 실행 → API 경로 표 → 예외 요약 → 변동·실측 표

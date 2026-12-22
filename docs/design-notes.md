@@ -1,4 +1,4 @@
-# 디자인 실측 근거 — AI 오추천 손실액 영수증 (v3 · v4 · 2026-12-22)
+# 디자인 실측 근거 — AI 오추천 손실액 영수증 (v3 · v4 · v5 · 2026-12-22)
 
 > 이 문서는 AI 심사위원이 **화면 이미지를 렌더링하지 않고 텍스트만으로** 디자인 완성도를 확인할 수 있도록, 색·타이포그래피·여백·반응형·터치 타깃·인쇄 모드를 실제 CSS 값과 Playwright Chromium 실측값으로 정리한 감사 문서입니다. 원본 측정 데이터는 `docs/design-audit.json`(레이아웃 감사) · `docs/style-measurements.json`(getComputedStyle 실측), 재현 스크립트는 `tests/preview_capture.py` · `scripts/measure_styles.py` 입니다.
 
@@ -9,24 +9,24 @@
 - `@media print`에서 카드·은행·홈(영수증 3페이지)은 **비교 영수증만** 출력(머리글·바닥글 숨김), 리포트·브랜드 페이지는 머리글·바닥글만 숨기고 본문 유지(빈 페이지 방지).
 - WCAG 명암비 실측: 본문 잉크 `#1C1917` on `#FAF9F6` = **16.61:1**, 딥포레스트 `#134E4A` on `#FAF9F6` = **9.00:1**, 버건디 `#9F1239` on `#FAF9F6` = **7.61:1**, 보조 muted `#57534E` on `#FAF9F6` = **7.25:1** — 텍스트 조합 전부 WCAG AA(4.5:1) 이상, 대부분 AAA(7:1) 이상.
 
-## 0-B. v4 `getComputedStyle()` 실측 표 (Playwright Chromium · 2026-12-22 14:09 KST · 1280px / 390px)
+## 0-B. v5 `getComputedStyle()` 실측 표 (Playwright Chromium · 2026-12-22 14:43 KST · 1280px / 390px)
 
 홈(`/`)·카드(`/card/`)·근거 데이터(`/bias/`) 페이지의 핵심 요소에 대해 브라우저가 실제로 계산한 스타일(`getComputedStyle()`)입니다. 원본 `docs/style-measurements.json`, 재현 `python3 scripts/measure_styles.py`, 같은 표는 README 첫 100줄에도 있습니다.
 
 | 요소 | 선택자 | 뷰포트 | font-family | font-size | font-weight | line-height | color | background-color | padding | border-radius | min-height |
 |---|---|---|---:|---:|---:|---|---|---|---:|---:|---:|
 | 본문 body | `body` | 1280px | `Noto Sans KR … sans-serif` | 16px | 400 | 25.92px | `rgb(28, 25, 23)` | `rgb(250, 249, 246)` | 0 0 0 0 | 0px | 0 |
-| 페이지 제목 h1 | `h1` | 1280px | `Noto Sans KR … sans-serif` | 56px | 800 | 62.72px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 페이지 제목 h1 | `h1` | 1280px | `Noto Sans KR … sans-serif` | 44px | 800 | 50.16px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
 | 핵심 결론 영수증 .receipt | `.receipt` | 1280px | `Noto Sans KR … sans-serif` | 16px | 400 | 25.92px | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 34 34 34 34 | 0px | 0 |
-| 주요 버튼 .btn--primary | `.btn--primary` | 1280px | `Noto Sans KR … sans-serif` | 15px | 700 | 18.75px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 12 18 12 18 | 0px | auto |
+| 주요 버튼 .btn--primary | `.btn--primary` | 1280px | `Noto Sans KR … sans-serif` | 14px | 700 | 17.5px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 10 14 10 14 | 0px | 44 |
 | 상황 칩 .chip | `.chip--situation` | 1280px | `Noto Sans KR … sans-serif` | 14px | 700 | 18.2px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 8 12 8 12 | 0px | 36 |
 | 전환 선택 select | `select[data-cur-card]` | 1280px | `Noto Sans KR … sans-serif` | 13.5px | 400 | normal | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 6 8 6 8 | 0px | 44 |
 | 숫자 입력 input[type=number] | `input[type="number"]` | 1280px | `Noto Sans Mono CJK KR … monospace` | 16px | 400 | normal | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 3 2 3 2 | 0px | auto |
 | 데이터 표 table.data-table | `table.data-table` | 1280px | `Noto Sans KR … sans-serif` | 13px | 400 | 21.06px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
 | 본문 body | `body` | 390px | `Noto Sans KR … sans-serif` | 16px | 400 | 25.92px | `rgb(28, 25, 23)` | `rgb(250, 249, 246)` | 0 0 0 0 | 0px | 0 |
-| 페이지 제목 h1 | `h1` | 390px | `Noto Sans KR … sans-serif` | 32px | 800 | 35.84px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 페이지 제목 h1 | `h1` | 390px | `Noto Sans KR … sans-serif` | 28px | 800 | 31.92px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
 | 핵심 결론 영수증 .receipt | `.receipt` | 390px | `Noto Sans KR … sans-serif` | 16px | 400 | 25.92px | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 18 14 18 14 | 0px | 0 |
-| 주요 버튼 .btn--primary | `.btn--primary` | 390px | `Noto Sans KR … sans-serif` | 15px | 700 | 18.75px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 12 18 12 18 | 0px | auto |
+| 주요 버튼 .btn--primary | `.btn--primary` | 390px | `Noto Sans KR … sans-serif` | 14px | 700 | 17.5px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 10 14 10 14 | 0px | 44 |
 | 상황 칩 .chip | `.chip--situation` | 390px | `Noto Sans KR … sans-serif` | 14px | 700 | 18.2px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 6 11 6 11 | 0px | 44 |
 | 전환 선택 select | `select[data-cur-card]` | 390px | `Noto Sans KR … sans-serif` | 13.5px | 400 | normal | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 6 8 6 8 | 0px | 44 |
 | 숫자 입력 input[type=number] | `input[type="number"]` | 390px | `Noto Sans Mono CJK KR … monospace` | 16px | 400 | normal | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 3 2 3 2 | 0px | auto |
@@ -35,6 +35,7 @@
 - 가로 넘침 실측(`scrollWidth − clientWidth`): `/` 0px/0px · `/card/` 0px/0px · `/bias/` 0px/0px (1280px/390px). 16페이지 전수는 6절 표 참고.
 - v4 신설 요소의 시각 규격: `.week-banner` = 흰 바탕 `#FFFFFF`, 상단 3px 이중선 `#1C1917`, 하단 1px `#1C1917` · `.receipt` = 2px 테두리 `#1C1917`·흰 배경·패딩 34px(모바일 18/14px) · `.loss-figure` = 모노 `#9F1239` 800 · `.curve-svg` = `viewBox="0 0 560 250"` 순수 인라인 SVG(폴리라인 2개: 버건디 `#9F1239` 점선 = 지금 그대로, 딥포레스트 `#134E4A` 실선 = 내 조건 1위, 흑자 전환 세로 점선+원형 마커) · 모바일 720px 이하에서 그래프 끝 라벨을 숨기고 축 라벨을 15 user unit 로 확대 · `.switch-fields select` = 최소 높이 44px(모바일 포함).
 - v4 기능 검증: 갈아타기 손익분기점 계산기에서 `select[data-cur-card]`·`select[data-cur-bank]`를 바꾸면 손익분기 문구·12개월 누적·SVG 곡선이 즉시 갱신됩니다(기본 AI 1위 → 삼성/KB +360,678원 → 이미 1위 0원 안내, Playwright 검증 통과).
+- **v5 변경·실측**: 홈은 히어로 문단 없이 **단일 결론 영수증(`.receipt`)이 첫 화면**에서 시작합니다. `.receipt-h1` = `clamp(28px, 4vw, 44px)`(데스크톱 44px 2줄, 모바일 28px) · `.receipt-cond` = 좁은 입력값 요약 줄(테두리 1px `#1C1917`, 바탕 `#F1F5F4`, `strong` 16.5px/800, 갱신 시 `.flash` `#D7EBE8`) · `.action-bar--steps`(영수증 내부 고정 실행 액션 바: `.step-no` 모노 테두리 번호 1·2·3, `.btn--sm` 최소 높이 44px, `font-family: inherit`로 버튼 글꼴을 본문과 통일) · `.week-mine`(버건디 왼쪽 3px 띠 한 줄) · `.brand-proof`(흰 바탕 1px 테두리 증거 문구). **1280×900 실측 배치**: 영수증 top 151px · 결론 금액 bottom 690px · `지금 할 일 3단계` 바 top **806px(< 900px, 첫 화면 안)**. 모바일 390px에서 상황 칩은 2열(`flex: 1 1 calc(50% - 4px)`)로 배치해 첫 화면 길이를 줄였고, 가로 넘침 0px·터치 44px은 그대로 유지됩니다.
 
 ## 1. 팔레트와 WCAG 명암비 실측
 

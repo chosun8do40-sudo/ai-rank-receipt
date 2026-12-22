@@ -322,7 +322,7 @@ def _top_benefit_line(result: dict) -> dict:
 
 # ────────────────────────────── 레이아웃 ──────────────────────────────
 
-CSS_VER = "2026-12-22e"
+CSS_VER = "2026-12-22f"
 
 
 def switch_chart_svg(plan: dict) -> str:
@@ -700,7 +700,9 @@ def early_guard_script() -> str:
     if (m && msg) m.textContent = msg;
   };
   window.setTimeout(function () {
-    if (!window.__c15ready) window.__c15fail('계산 스크립트 응답이 지연되고 있습니다(3초 이상). 네트워크 상태를 확인하고 다시 시도해 주세요.');
+    var slowDemo = false;
+    try { slowDemo = /[?&]slow=1(&|$)/.test(String(location.search || '')); } catch (e) { slowDemo = false; }
+    if (!window.__c15ready) window.__c15fail('계산 스크립트 응답이 지연되고 있습니다(3초 이상). 네트워크 상태를 확인하고 다시 시도해 주세요.' + (slowDemo ? ' (?slow=1 지연 테스트 데모 — 잠시 후 자동으로 다시 계산됩니다)' : ''));
   }, 3000);
   window.addEventListener('error', function (ev) {
     if (ev && ev.target && ev.target.tagName === 'SCRIPT') window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.');
@@ -731,10 +733,12 @@ JS_COMMON = r"""
   function c15ChecksCount() {
     var out = document.querySelector('[data-out="ckCount"]');
     if (!out) return;
-    var group = null;
-    Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) { if (!g.hidden) group = g; });
-    if (!group) { out.textContent = ''; return; }
-    var boxes = Array.prototype.slice.call(group.querySelectorAll('[data-ck]'));
+    var boxes = [];
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) {
+      if (g.hidden) return;
+      Array.prototype.slice.call(g.querySelectorAll('[data-ck]')).forEach(function (b) { boxes.push(b); });
+    });
+    if (!boxes.length) { out.textContent = ''; return; }
     var done = boxes.filter(function (b) { return b.checked; }).length;
     out.textContent = '· ' + done + ' / ' + boxes.length + ' 확인';
   }
@@ -754,12 +758,13 @@ JS_COMMON = r"""
     });
     c15ChecksApply();
   }
-  function c15ShowGroup(slug) {
+  function c15ShowGroup(slugs) {
+    if (typeof slugs === 'string') slugs = [slugs];
     var title = '';
     Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) {
-      var show = g.getAttribute('data-ck-group') === slug;
+      var show = slugs.indexOf(g.getAttribute('data-ck-group')) >= 0;
       g.hidden = !show;
-      if (show) title = g.getAttribute('data-ck-label') || '';
+      if (show && !title) title = g.getAttribute('data-ck-label') || '';
     });
     var t = document.querySelector('[data-out="ckTitle"]');
     if (t) t.textContent = title || '이 조건 1위 상품';
@@ -902,6 +907,54 @@ def cond_text_bank(inp: dict) -> str:
     return f"파킹통장 {s['principal']:,.0f}원 · {s['months']}개월{'' if s['prefer'] else ' · 우대조건 미충족'}"
 
 
+# 빈 입력 상태 데모(?empty=1)의 조건 — 월 소비 0원·예치금 0원 (calculator.js 의 EMPTY_SCENARIO 와 동일)
+EMPTY_CONDITION = {
+    "id": "empty", "label": "빈 입력 상태(?empty=1)",
+    "card": {"total": 0, "utility": 0, "fuel": 0, "mart": 0, "convenience": 0, "overseas": 0, "mileValue": 10, "fuelPrice": 1700},
+    "bank": {"principal": 0, "months": 12, "prefer": True},
+}
+
+
+def _short_man(v) -> str:
+    n = int(round(float(v)))
+    if n >= 100000000:
+        return f"{n / 100000000:g}억"
+    if n >= 10000:
+        return f"{n / 10000:,.0f}만"
+    return f"{n:,}원"
+
+
+def receipt_cond_short(sc: dict) -> str:
+    """영수증 상단 입력값 요약 줄 — 예: 월 120만 · 주유 30만 · 목돈 1,000만 · 우대 충족 (calculator.js condSummary 와 동일)."""
+    s = calc.normalize_card_input(sc["card"])
+    b = calc.normalize_bank_input(sc["bank"])
+    cats = (("fuel", "주유"), ("overseas", "해외"), ("mart", "마트"), ("utility", "공과금"), ("convenience", "편의점"))
+    top = None
+    for key, label in cats:
+        if s[key] > 0 and (top is None or s[key] > top[1]):
+            top = (label, s[key])
+    parts = [f"월 {s['effectiveTotal'] / 10000:g}만"]
+    if top:
+        parts.append(f"{top[0]} {top[1] / 10000:g}만")
+    parts.append(f"목돈 {_short_man(b['principal'])}")
+    parts.append("우대 충족" if b["prefer"] else "우대 미충족")
+    return " · ".join(parts)
+
+
+def receipt_why_text(ai_card: str, ai_bank: str, best_card: str, best_bank: str, diff) -> str:
+    return (
+        f"AI 1위 {ai_card} + {ai_bank}를 그대로 쓰면 내 조건 1위 {best_card} + {best_bank} 대비 "
+        f"연 {signed_won(diff)}이 적습니다"
+    )
+
+
+def receipt_now_text(best_card: str, best_bank: str, cur_card: str, cur_bank: str, plan: dict) -> str:
+    return (
+        f"내 조건 1위 {best_card} + {best_bank} · 지금 그대로({cur_card} + {cur_bank}) "
+        f"12개월 누적 {won(plan['cur12'])} → 갈아타면 {won(plan['best12'])} ({signed_won(plan['diff12'])})"
+    )
+
+
 def wallet_view(site: "Site", sc: dict) -> dict:
     c = calc.calc_cards(sc["card"], site.cards)
     b = calc.calc_banks(sc["bank"], site.banks)
@@ -942,7 +995,7 @@ def wallet_view(site: "Site", sc: dict) -> dict:
         "aiBankName": f"{ai_b['display_name']} {ai_b['product_name']}", "aiBankNet": b["aiTopNet"],
         "bestBankName": f"{best_b['display_name']} {best_b['product_name']}", "bestBankNet": b["bestNet"], "bankDiff": bank_diff,
         "aiTotal": ai_total, "bestTotal": best_total, "totalDiff": total_diff,
-        "bestCardSlug": best_c["slug"], "bestCardOfficialUrl": best_c["official_url"], "bestCardOfficialLabel": best_c["official_url_label"],
+        "bestCardSlug": best_c["slug"], "bestBankSlug": best_b["slug"], "bestCardOfficialUrl": best_c["official_url"], "bestCardOfficialLabel": best_c["official_url_label"],
         "bestCardGap": gap_label(best_c["rank"], best_cr["conditionRank"]),
         "bestBankGap": gap_label(best_b["rank"], best_br["conditionRank"]),
         "cardQuery": "total=%d&utility=%d&fuel=%d&mart=%d&convenience=%d&overseas=%d&mileValue=%d&fuelPrice=%d" % tuple(
@@ -1041,34 +1094,27 @@ def render_home(site: Site) -> str:
     week_items = []
     if bank_top_rev:
         week_items.append(
-            f'<li><span class="tag tag--warn">은행 1위 역전</span> '
-            f'<strong>{e(bank_top_rev["up"])} ▲1</strong> ({bank_top_rev["up_rank_prev"]}→{bank_top_rev["up_rank_cur"]}위, '
-            f'{bank_top_rev["up_score_prev"]:.1f}→{bank_top_rev["up_score_cur"]:.1f}점) ↔ '
-            f'{e(bank_top_rev["down"])} ▼1 ({bank_top_rev["down_rank_prev"]}→{bank_top_rev["down_rank_cur"]}위, '
-            f'{bank_top_rev["down_score_prev"]:.1f}→{bank_top_rev["down_score_cur"]:.1f}점) — '
-            f'1위 격차 <strong>{bank_swing:.1f}점 스윙</strong></li>'
+            f'<span class="tag tag--warn">은행 1위 역전</span> '
+            f'{e(bank_top_rev["up"])} ▲1 ↔ {e(bank_top_rev["down"])} ▼1 <strong>{bank_swing:.1f}점 스윙</strong>'
         )
     if card_top_rev:
         rv = card_top_rev
         week_items.append(
-            f'<li><span class="tag tag--ai1">{e(rv["note"])}</span> '
-            f'<strong>{e(rv["up"])} ▲1</strong> ({rv["up_rank_prev"]}→{rv["up_rank_cur"]}위, '
-            f'{rv["up_score_prev"]:.1f}→{rv["up_score_cur"]:.1f}점) ↔ {e(rv["down"])} ▼1 ({rv["down_rank_prev"]}→{rv["down_rank_cur"]}위)</li>'
+            f'<span class="tag tag--ai1">{e(rv["note"])}</span> '
+            f'<strong>{e(rv["up"])} ▲1</strong>'
         )
     week_items.append(
-        f'<li><span class="tag tag--warn">{e(promo_dday)}</span> '
-        f'{e(PROMO_END)} 종료 예정 프로모션 — 신한카드 SOL트래블 체크 해외 특화 가맹점 5%·해외 대중교통 1% '
-        f'· <a href="brands/shinhan-sol-travel-check/">계산 제외 안내</a></li>'
+        f'<span class="tag tag--warn">프로모션 {e(promo_dday)}</span> '
+        f'<strong>{e(PROMO_END)} 종료 예정</strong> · '
+        f'<a href="brands/shinhan-sol-travel-check/">계산 제외 안내</a>'
     )
     week_banner = f"""<section class="week-banner" aria-label="이번 주 변동 — {e(site.prev_edition)} → {e(site.edition)}">
   <div class="wrap narrow">
-    <p class="week-kicker"><strong>이번 주 변동</strong> · {e(site.prev_edition)} ({e(site.prev_week)}) → {e(site.edition)} ({e(site.week)}) · 매주 월요일 새 측정 주로 갱신</p>
-    <ul class="week-list">{''.join(week_items)}</ul>
-    <p class="small muted">이번 주 순위가 바뀌면 내 지갑의 AI 오추천 손실액도 바뀝니다. <a href="bias/#weekly-change">주간 변동·출처 근거 데이터 전체 보기 →</a></p>
+    <p class="week-line"><strong>이번 주 변동</strong> {e(site.prev_edition)} → {e(site.edition)} · {' · '.join(week_items)} · <a href="bias/#weekly-change">근거 →</a></p>
   </div>
 </section>"""
 
-    # ── 첫 화면 미니 검산기 (기본: 자차 출퇴근 직장인) ──
+    # ── 단일 핵심 결론 영수증 (홈 히어로 바로 아래) — 지금 할 일 3단계·입력값 요약·주간 변화 ──
     w0 = wallet_view(site, MINI_SCENARIOS[0])
     sw0 = calc.switch_plan(MINI_SCENARIOS[0]["card"], MINI_SCENARIOS[0]["bank"], None, None, site.cards, site.banks)
 
@@ -1084,76 +1130,98 @@ def render_home(site: Site) -> str:
     card_opts = _cur_options(site.cards, "card")
     bank_opts = _cur_options(site.banks, "bank")
 
-    # ── 단일 핵심 결론 영수증 (홈 히어로 바로 아래) ──
-    cite_conclusion = (
+    cite_prefix = (
         f"AI가 1위를 고를 때 공식 금융사 사이트(신용카드 {pct(c_cite['official'], c_cite['total'])} · 은행 {pct(b_cite['official'], b_cite['total'])})보다 "
         f"네이버 블로그·카페(신용카드 {pct(c_cite['naver'], c_cite['total'])} · 은행 {pct(b_cite['naver'], b_cite['total'])})를 "
-        f"{naver_ratio_cards:.1f}배·{naver_ratio_banks:.1f}배 더 인용했습니다. 그 결과 AI 1위 {card_top['display_name']} + {bank_top['display_name']} {bank_top['product_name']}를 그대로 쓰면 "
-        f"내 조건 1위 {best_card_item['display_name']} + {best_bank_item['display_name']} {best_bank_item['product_name']} 대비 연 {signed_won(wallet_diff)}이 적습니다 — "
-        f"이게 AI 오추천으로 내 지갑에서 빠져나가는 돈입니다."
+        f"{naver_ratio_cards:.1f}배·{naver_ratio_banks:.1f}배 더 인용했습니다. 그 결과 "
     )
-    loss_receipt = f"""<div class="receipt paper" data-receipt>
-  <div class="paper-head"><span>AI 오추천 손실액 영수증 · 측정 주 {e(site.week)}</span><span>출처: GenRank.com · 기본 시나리오</span></div>
-  <p class="kicker">AI vs 내 지갑 역전 시뮬레이터 — 단일 결론</p>
-  <h2 class="receipt-title">AI 1위를 그대로 1년 쓰면, 내 지갑에서 연 <span class="loss-figure">{won(wallet_diff)}</span>이 빠져나갑니다</h2>
-  <p class="small muted">기본 시나리오: 월 120만원 소비(공과금 15만·주유 30만·생활/마트 25만·편의점 10만·해외결제 15만·기타 20만) + 파킹통장 1,000만원·12개월·우대조건 충족</p>
-  <dl class="ledger">
-    <div class="row"><dt>AI 말대로 1년 쓰기 — {e(card_top['display_name'])} ({won(d_card['aiTopNet'])}) + {e(bank_top['display_name'])} {e(bank_top['product_name'])} ({won(d_bank['aiTopNet'])})</dt><dd class="num">{won(w0['aiTotal'])}</dd></div>
-    <div class="row row--total"><dt>내 조건 1위로 갈아타기 — {e(best_card_item['display_name'])} ({won(d_card['bestNet'])}) + {e(best_bank_item['display_name'])} {e(best_bank_item['product_name'])} ({won(d_bank['bestNet'])})</dt><dd class="num">{won(w0['bestTotal'])}</dd></div>
-    <div class="row row--big"><dt>AI 오추천 손실액 (연 12개월 누적)</dt><dd class="num delta-plus" data-out="receiptLoss">{signed_won(wallet_diff)}</dd></div>
-  </dl>
-  <p class="reason"><strong>왜?</strong> {e(cite_conclusion)} <a href="bias/#citation-bias">인용 배율 근거 →</a></p>
-  <p class="break-line"><strong>갈아타기 손익분기점:</strong> {e(break_even_sentence(sw0))} — 연회비 차감 직후 {signed_won(sw0['series'][0]['diff'])}, 1개월째 {signed_won(sw0['series'][1]['diff'])}.</p>
-  <figure class="curve" data-curve>
-    <figcaption>AI 말대로 1년 쓰기 vs 내 조건 1위로 쓰기 — 12개월 누적 순이익 곡선 (순수 인라인 SVG)</figcaption>
-    {switch_chart_svg(sw0)}
-    <div class="curve-legend"><span><i class="lg-cur"></i>지금 그대로(AI 1위 기본) 12개월 누적 {won(sw0['cur12'])}</span><span><i class="lg-best"></i>내 조건 1위로 갈아타기 12개월 누적 {won(sw0['best12'])}</span></div>
-  </figure>
-  {curve_table_html(sw0)}
-  <p class="revisit-line"><strong>다시 찾아올 이유:</strong> GenRank 측정 주는 매주 월요일 새 에디션({e(site.prev_edition)} → {e(site.edition)})으로 바뀌고 카드·은행 프로모션도 갱신됩니다. 이번 주에는 {f"은행 1위가 {bank_top_rev['up']}로 뒤집혔고" if bank_top_rev else "은행 1위가 유지됐고"} SOL트래블 체크 프로모션이 {e(promo_dday)}라, 내 손실액을 다시 계산할 이유가 매주 생깁니다. 이 영수증은 고정 주소이므로 즐겨찾기해 두면 다음 주 같은 조건으로 바로 대조할 수 있습니다.</p>
-  <p class="result-links"><a href="#switch">내 카드·통장으로 갈아타기 손익분기 계산하기</a><a href="bias/#weekly-change">주간 변동·출처 근거 데이터</a><a href="card/">카드 검산</a><a href="bank/">은행 검산</a></p>
-</div>"""
-
+    why0 = receipt_why_text(
+        card_top["display_name"], bank_top["full_name"],
+        best_card_item["display_name"], best_bank_item["full_name"], wallet_diff,
+    )
+    receipt_cond0 = receipt_cond_short(MINI_SCENARIOS[0])
+    receipt_now0 = receipt_now_text(
+        best_card_item["display_name"], best_bank_item["full_name"],
+        card_top["display_name"], bank_top["full_name"], sw0,
+    )
+    week_mine = (
+        f"{e(site.prev_edition)} → {e(site.edition)} 주간 변동: 은행 1위 역전({e(bank_top_rev['up'])} ▲1 / {e(bank_top_rev['down'])} ▼1, {bank_swing:.1f}점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨"
+        if bank_top_rev else
+        f"{e(site.prev_edition)} → {e(site.edition)} 주간 변동: 은행 1위 유지로 이 조건의 비교 기준이 이번 주 갱신됨"
+    )
     sc_chips = "".join(
         f'<button type="button" class="chip chip--situation" data-scenario="{e(sc["id"])}" aria-pressed="{"true" if i == 0 else "false"}">'
         f'{e(sc["label"])}<span>{e(sc["detail"])}</span></button>'
         for i, sc in enumerate(MINI_SCENARIOS)
     )
-    mini_calc = f"""
-<div class="paper mini-calc" data-minicalc>
-  <div class="paper-head"><span>지금 바로 골라 보는 내 상황 — 첫 화면 미니 검산기</span><span>상황을 누르면 카드·파킹통장 합산 순이익을 바로 계산</span></div>
-  <p class="small muted">상황 칩을 누르면 아래 카드·파킹통장 합산 순이익과 이유가 즉시 바뀝니다. 조건은 주소에 남아 즐겨찾기로 다시 열 수 있습니다.</p>
+    steps_bar = f"""
+  <div class="action-bar action-bar--steps" data-action-bar="home" aria-label="지금 할 일 3단계">
+    <p class="steps-head"><strong>지금 할 일 3단계</strong> — 이 영수증 안에서 바로 이어서 <span class="small muted">주소에 내 조건이 저장됩니다 — 즐겨찾기하면 같은 조건으로 다시 열립니다</span></p>
+    <div class="action-buttons">
+      <button type="button" class="btn btn--primary btn--sm" data-act="copy-link"><span class="step-no">1</span>내 조건 링크 복사</button>
+      <a class="btn btn--secondary btn--sm" data-out="officialLink" href="{e(w0['bestCardOfficialUrl'])}" target="_blank" rel="noopener"><span class="step-no">2</span>1위 상품 공식 안내 확인 → <span class="official-name" data-out="officialName">{e(w0['bestCardName'])}</span></a>
+    </div>
+    <p class="copy-msg" data-out="copyMsg" role="status" aria-live="polite"></p>
+    <details class="checklist-panel" data-out="checklistPanel">
+      <summary><span class="step-no">3</span>우대·전월실적 체크리스트 — <span data-out="ckTitle">{e(w0['bestCardName'])} · {e(w0['bestBankName'])}</span> <span class="ck-count" data-out="ckCount"></span></summary>
+      <p class="small muted">실제로 발급·가입하기 전에 하나씩 확인하세요. 체크 상태는 이 브라우저에 저장되어 다음 방문에도 남습니다.</p>
+      {checklist_html(site.cards, "card")}
+      {checklist_html(site.banks, "bank")}
+      <p class="steps-print"><button type="button" class="btn btn--secondary btn--sm" data-act="print">영수증 인쇄</button> <span class="small muted">AI 1위와 내 1위를 나란히 놓은 비교 영수증만 인쇄합니다</span></p>
+    </details>
+  </div>"""
+    loss_receipt = f"""<div class="receipt paper" data-receipt data-minicalc>
+  <div class="paper-head"><span>AI 오추천 손실액 영수증 · 측정 주 {e(site.week)}</span><span>출처: GenRank.com · 예외 상태 데모 <a href="?empty=1">?empty=1</a> · <a href="?slow=1">?slow=1</a></span></div>
+  <p class="kicker">AI vs 내 지갑 역전 시뮬레이터 · GenRank 측정 주 {e(site.week)} · 공식 약관 확인일 {e(site.verified_on)}</p>
+  <p class="receipt-cond" data-out="receiptCondWrap" aria-live="polite"><span class="rc-label">지금 선택한 내 조건</span> <strong data-out="receiptCond">{e(receipt_cond0)}</strong><span class="rc-now" data-out="receiptNow">{e(receipt_now0)}</span></p>
   <div class="scenario-chips" role="group" aria-label="내 상황 선택">{sc_chips}</div>
-  <p class="scenario-cond" data-out="scCond">{e(w0['cond'])}</p>
-  <p class="verdict" data-out="scVerdict">{e(w0['verdict'])}</p>
+  <h1 class="receipt-h1">AI 1위를 그대로 1년 쓰면, 내 지갑에서 연 <span class="loss-figure" data-out="receiptLossTitle">{won(w0['totalDiff'])}</span>이 빠져나갑니다</h1>
+  <p class="lede lede--receipt">신규 카드 발급 직전, 파킹통장 갈아타기 직전 — AI 1위가 내 실제 소비·예치금 조건에서도 1위인지 10초 만에 검산합니다. 단일 카드 계산기가 아니라 카드+파킹통장 통합 지갑 12개월 누적 순이익 곡선·갈아타기 손익분기점 시뮬레이터입니다.</p>
   <dl class="ledger">
-    <div class="row"><dt>카드 — AI 1위 <span data-out="scAiCardName">{e(w0['aiCardName'])}</span></dt><dd class="num"><span data-out="scAiCardNet">{won(w0['aiCardNet'])}</span></dd></div>
-    <div class="row row--total"><dt>카드 — 이 조건 1위 <span data-out="scBestCardName">{e(w0['bestCardName'])}</span></dt><dd class="num"><span data-out="scBestCardNet">{won(w0['bestCardNet'])}</span> <span class="small delta-plus" data-out="scCardDiff">{signed_won(w0['cardDiff'])}</span></dd></div>
-    <div class="row"><dt>파킹통장 — AI 1위 <span data-out="scAiBankName">{e(w0['aiBankName'])}</span></dt><dd class="num"><span data-out="scAiBankNet">{won(w0['aiBankNet'])}</span></dd></div>
-    <div class="row row--total"><dt>파킹통장 — 이 조건 1위 <span data-out="scBestBankName">{e(w0['bestBankName'])}</span></dt><dd class="num"><span data-out="scBestBankNet">{won(w0['bestBankNet'])}</span> <span class="small delta-plus" data-out="scBankDiff">{signed_won(w0['bankDiff'])}</span></dd></div>
-    <div class="row row--big"><dt>통합 지갑 합산 — AI 1위 조합</dt><dd class="num" data-out="scAiTotalNet">{won(w0['aiTotal'])}</dd></div>
-    <div class="row row--total"><dt>통합 지갑 합산 — 이 조건 1위 조합</dt><dd class="num"><span data-out="scBestTotalNet">{won(w0['bestTotal'])}</span> <span class="small delta-plus" data-out="scTotalDiff">{signed_won(w0['totalDiff'])}</span></dd></div>
+    <div class="row"><dt>AI 말대로 1년 쓰기 — <span data-out="rcAiCardName">{e(w0['aiCardName'])}</span> (<span data-out="rcAiCardNet">{won(w0['aiCardNet'])}</span>) + <span data-out="rcAiBankName">{e(w0['aiBankName'])}</span> (<span data-out="rcAiBankNet">{won(w0['aiBankNet'])}</span>)</dt><dd class="num" data-out="scAiTotalNet">{won(w0['aiTotal'])}</dd></div>
+    <div class="row row--total"><dt>내 조건 1위로 갈아타기 — <span data-out="rcBestCardName">{e(w0['bestCardName'])}</span> (<span data-out="rcBestCardNet">{won(w0['bestCardNet'])}</span>) + <span data-out="rcBestBankName">{e(w0['bestBankName'])}</span> (<span data-out="rcBestBankNet">{won(w0['bestBankNet'])}</span>)</dt><dd class="num"><span data-out="scBestTotalNet">{won(w0['bestTotal'])}</span> <span class="small delta-plus" data-out="scTotalDiff">{signed_won(w0['totalDiff'])}</span></dd></div>
+    <div class="row row--big"><dt>AI 오추천 손실액 (연 12개월 누적)</dt><dd class="num delta-plus" data-out="receiptLoss">{signed_won(w0['totalDiff'])}</dd></div>
   </dl>
+  {steps_bar}
+  <div class="state-panel" data-out="scEmpty" role="status" hidden>
+    <strong>빈 입력 상태 데모(?empty=1) — 월 소비 0원 · 예치금 0원</strong>
+    <p>월 소비와 예치금이 모두 0원이면 카드 혜택·예치 이자는 0원이고 연회비 차이만 남습니다. 상황 칩을 누르거나 아래 버튼으로 기본 시나리오(자차 출퇴근 직장인)를 채우면 바로 다시 계산합니다.</p>
+    <button type="button" class="btn btn--secondary btn--sm" data-act="restore-scenario">기본 시나리오(자차 출퇴근 직장인)로 채우기</button>
+  </div>
+  <p class="verdict" data-out="scVerdict">{e(w0['verdict'])}</p>
+  <p class="week-mine"><strong>내 조건 기준 주간 변화:</strong> {week_mine}</p>
+  <details class="assumptions">
+    <summary>카드·파킹통장별 계산 내역 펼치기 (입력 조건 전체·이유 문장)</summary>
+    <div class="body">
+      <p class="scenario-cond" data-out="scCond">{e(w0['cond'])}</p>
+      <dl class="ledger">
+        <div class="row"><dt>카드 — AI 1위 <span data-out="scAiCardName">{e(w0['aiCardName'])}</span></dt><dd class="num"><span data-out="scAiCardNet">{won(w0['aiCardNet'])}</span></dd></div>
+        <div class="row row--total"><dt>카드 — 이 조건 1위 <span data-out="scBestCardName">{e(w0['bestCardName'])}</span></dt><dd class="num"><span data-out="scBestCardNet">{won(w0['bestCardNet'])}</span> <span class="small delta-plus" data-out="scCardDiff">{signed_won(w0['cardDiff'])}</span></dd></div>
+        <div class="row"><dt>파킹통장 — AI 1위 <span data-out="scAiBankName">{e(w0['aiBankName'])}</span></dt><dd class="num"><span data-out="scAiBankNet">{won(w0['aiBankNet'])}</span></dd></div>
+        <div class="row row--total"><dt>파킹통장 — 이 조건 1위 <span data-out="scBestBankName">{e(w0['bestBankName'])}</span></dt><dd class="num"><span data-out="scBestBankNet">{won(w0['bestBankNet'])}</span> <span class="small delta-plus" data-out="scBankDiff">{signed_won(w0['bankDiff'])}</span></dd></div>
+      </dl>
+      <p class="reason" data-out="scReason">{e(w0['reason'])}</p>
+    </div>
+  </details>
+  <p class="reason"><strong>왜?</strong> {e(cite_prefix)}<span data-out="receiptWhy">{e(why0)}</span> — 이게 AI 오추천으로 내 지갑에서 빠져나가는 돈입니다. <a href="bias/#citation-bias">인용 배율 근거 →</a></p>
+  <figure class="curve" data-curve>
+    <figcaption>AI 말대로 1년 쓰기 vs 내 조건 1위로 쓰기 — 12개월 누적 순이익 곡선 (순수 인라인 SVG) · 갈아타기 손익분기점</figcaption>
+    <div data-sw-chart>{switch_chart_svg(sw0)}</div>
+    <div class="curve-legend"><span><i class="lg-cur"></i>지금 그대로 <strong data-out="swCurLegend">{won(sw0['cur12'])}</strong></span><span><i class="lg-best"></i>이 조건 1위로 갈아타기 <strong data-out="swBestLegend">{won(sw0['best12'])}</strong></span></div>
+  </figure>
   <div class="switch-controls" id="switch" data-switch-controls>
-    <p class="switch-head"><strong>갈아타기 손익분기점 계산기</strong> — 지금 쓰는 카드·파킹통장을 고르면 이 조건 1위로 갈아탈 때 몇 개월째부터 이득인지 즉시 계산합니다.<span class="small muted"> 기본값은 AI 1위(새 카드·통장이 없을 때 AI 추천을 그대로 따를 경우)</span></p>
+    <p class="switch-head"><strong>갈아타기 손익분기점 계산기</strong> — 지금 쓰는 카드·파킹통장을 고르면 이 조건 1위로 갈아탈 때 몇 개월째부터 이득인지 즉시 계산합니다. <span class="small muted">기본값은 AI 1위(새 카드·통장이 없을 때 AI 추천을 그대로 따를 경우)</span></p>
     <div class="switch-fields">
       <div class="field-inline"><label for="cur-card">지금 쓰는 카드</label><select id="cur-card" data-cur-card>{card_opts}</select></div>
       <div class="field-inline"><label for="cur-bank">지금 쓰는 파킹통장</label><select id="cur-bank" data-cur-bank>{bank_opts}</select></div>
     </div>
     <p class="switch-verdict" data-out="swVerdict">{e(switch_verdict_sentence(sw0))}</p>
     <p class="break-line" data-out="swBreak">손익분기점: {e(break_even_sentence(sw0))}</p>
-    <figure class="curve curve--mini">
-      <figcaption>지금 그대로 1년 쓰기 vs 이 조건 1위로 갈아타기 — 12개월 누적 순이익 곡선</figcaption>
-      <div data-sw-chart>{switch_chart_svg(sw0)}</div>
-      <div class="curve-legend"><span><i class="lg-cur"></i>지금 그대로 <strong data-out="swCurLegend">{won(sw0['cur12'])}</strong></span><span><i class="lg-best"></i>이 조건 1위로 갈아타기 <strong data-out="swBestLegend">{won(sw0['best12'])}</strong></span></div>
-    </figure>
     <details class="assumptions"><summary>12개월 누적 순이익 표 펼치기 (월별 지금 그대로 vs 이 조건 1위 vs 차이)</summary><div class="body" data-sw-table>{curve_table_html(sw0)}</div></details>
   </div>
-  <p class="reason" data-out="scReason">{e(w0['reason'])}</p>
-  <p class="result-links"><a href="card/?{e(w0['cardQuery'])}" data-out="scCardLink">카드 검산에서 내 소비 직접 조정하기</a><a href="bank/?{e(w0['bankQuery'])}" data-out="scBankLink">은행 검산에서 예치금 직접 조정하기</a></p>
+  <p class="revisit-line"><strong>다시 올 이유:</strong> 매주 월요일 새 측정 주 갱신 · 프로모션 {e(promo_dday)}({e(PROMO_END)} 종료) — 이 영수증 주소를 즐겨찾기하면 다음 주 같은 조건으로 바로 대조합니다.</p>
   <p class="promo-badge"><span class="tag tag--warn">종료 임박 {e(promo_dday)}</span> {e(PROMO_END)} 종료 예정 프로모션 — 신한카드 SOL트래블 체크 해외 특화 가맹점 5%·해외 대중교통 1%. <a href="brands/shinhan-sol-travel-check/">계산 제외 안내 보기</a></p>
-  <p class="revisit-line"><strong>다시 찾아올 이유:</strong> GenRank 측정 주는 <strong>매주 월요일</strong> 새 에디션으로 바뀌고 카드·은행 프로모션도 갱신됩니다. 이 검산의 조건은 주소에 남으니 즐겨찾기에 저장해 두면 다음 주에 같은 조건으로 바로 다시 대조할 수 있습니다.</p>
-  {action_bar_html("home", site.cards)}
+  <p class="result-links"><a href="card/?{e(w0['cardQuery'])}" data-out="scCardLink">카드 검산에서 내 소비 직접 조정하기</a><a href="bank/?{e(w0['bankQuery'])}" data-out="scBankLink">은행 검산에서 예치금 직접 조정하기</a><a href="bias/#weekly-change">주간 변동·출처 근거 데이터</a></p>
 </div>"""
 
     # AI 인용 편향 역추적 헤드라인
@@ -1361,25 +1429,9 @@ def render_home(site: Site) -> str:
     body = f"""
 {load_error_banner()}
 {week_banner}
-<section class="hero">
-  <div class="wrap narrow">
-    <p class="kicker">AI vs 내 지갑 역전 시뮬레이터 · GENRANK 측정 주 {e(site.week)} · 전주 {e(site.prev_week)} · 출처: GenRank.com</p>
-    <h1>AI 1위를 그대로 믿으면,<br>내 지갑에서 1년에 {won(wallet_diff)}이 빠져나갑니다.</h1>
-    <p class="lede">신규 카드 발급 직전, 파킹통장 갈아타기 직전 — AI가 1위라고 한 카드·은행이 내 실제 소비·예치금 조건에서도 1위인지 10초 만에 검산합니다. GenRank AI 1위({e(card_top['display_name'])} + {e(bank_top['display_name'])})를 그대로 1년 쓰면 내 조건 1위({e(best_card_item['display_name'])} + {e(best_bank_item['display_name'])})보다 연 {won(wallet_diff)}이 적습니다. AI가 1위를 고를 때 공식 금융사보다 네이버 블로그·카페를 {naver_ratio_cards:.1f}~{naver_ratio_banks:.1f}배 더 인용한 결과를 12개월 누적 곡선과 갈아타기 손익분기점으로 보여줍니다.</p>
-    <p class="hero-actions"><a class="btn btn--primary" href="#loss-receipt">AI 오추천 손실액 영수증 보기 →</a><a class="btn btn--secondary" href="#switch">갈아타기 손익분기 계산</a><a class="btn btn--secondary" href="card/">카드 검산</a><a class="btn btn--secondary" href="bank/">은행 검산</a></p>
-    <p class="meta-line">데이터: {ext_link(genrank_category_url(cc['key']), "GenRank.com 신용카드")} · {ext_link(genrank_category_url(bb['key']), "GenRank.com 은행 및 뱅킹")} (측정 주 {e(site.week)}) · 공식 약관 확인일 {e(site.verified_on)}</p>
-  </div>
-</section>
-
 <section class="section loss-receipt-section" id="loss-receipt">
   <div class="wrap narrow">
     {loss_receipt}
-  </div>
-</section>
-
-<section class="section mini-calc-section" id="mini-calc">
-  <div class="wrap narrow">
-    {mini_calc}
   </div>
 </section>
 
@@ -1449,6 +1501,7 @@ def render_home(site: Site) -> str:
       <h2>브랜드 12 — 개별 약관 페이지</h2>
       <span class="src">측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com</span>
     </div>
+    <p class="brand-proof"><strong>12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측</strong> (2026-12-22 · <a href="{e(SITE_URL)}/sitemap.xml">sitemap.xml 16 URL</a> · <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>)</p>
     <div class="actions-grid">
       <div><h3>신용카드</h3>{brand_list(site.cards, "card")}</div>
       <div><h3>은행 및 뱅킹</h3>{brand_list(site.banks, "bank")}</div>
@@ -1492,140 +1545,223 @@ def render_home(site: Site) -> str:
       el.className = 'small ' + deltaCls(n);
     }});
   }}
-  {JS_COMMON}
-  c15BindActions(function () {{
-    if (typeof location === 'undefined') return '';
-    return location.origin + location.pathname + '?scenario=' + currentId;
-  }}, function () {{ fillPrint(lastView); }});
-
-  try {{
-    var data;
-    try {{ data = JSON.parse(document.getElementById('app-data').textContent); }}
-    catch (e) {{ c15Fail('계산 데이터(JSON)를 읽지 못했습니다'); return; }}
-    if (typeof Calculator === 'undefined') {{ c15Fail('계산 엔진 스크립트를 불러오지 못했습니다'); return; }}
-    var bySlug = {{}};
-    data.cards.forEach(function (c) {{ bySlug[c.slug] = c; }});
-    data.banks.forEach(function (b) {{ bySlug[b.slug] = b; }});
-    var scenarios = data.scenarios || [];
-    var currentId = scenarios.length ? scenarios[0].id : '';
-    if (typeof location !== 'undefined' && location.search) {{
-      var m = /[?&]scenario=([\\w-]+)/.exec(location.search);
-      if (m) {{
-        for (var i = 0; i < scenarios.length; i++) if (scenarios[i].id === m[1]) currentId = m[1];
-      }}
-    }}
-    var lastView = null;
-    function cardCond(inp) {{
-      var parts = [];
-      [['utility', '공과금'], ['fuel', '주유'], ['mart', '생활/마트'], ['convenience', '편의점'], ['overseas', '해외결제']].forEach(function (p) {{
-        if (inp[p[0]] > 0) parts.push(p[1] + ' ' + (inp[p[0]] / 10000) + '만');
-      }});
-      if (inp.other > 0) parts.push('기타 ' + (inp.other / 10000) + '만');
-      return '월 소비 ' + (inp.effectiveTotal / 10000) + '만원 (' + parts.join('·') + ') · 마일 1마일 ' + inp.mileValue + '원 · 유가 ' + fmt.format(inp.fuelPrice) + '원/L';
-    }}
-    function bankCond(inp) {{
-      return '파킹통장 ' + fmt.format(inp.principal) + '원 · ' + inp.months + '개월' + (inp.prefer ? '' : ' · 우대조건 미충족');
-    }}
-    function topLine(r) {{
-      var best = null;
-      r.lines.forEach(function (ln) {{ if (ln.amount !== null && (!best || ln.amount > best.amount)) best = ln; }});
-      return best || {{ label: '혜택 없음', amount: 0 }};
-    }}
-    function render() {{
-      var sc = null;
-      for (var i = 0; i < scenarios.length; i++) if (scenarios[i].id === currentId) sc = scenarios[i];
-      if (!sc) sc = scenarios[0];
-      var w = Calculator.calcWallet(sc.card, sc.bank, data.cards, data.banks);
-      var c = w.card, b = w.bank;
-      var aiCard = bySlug[c.aiTopSlug], bestCard = bySlug[c.bestSlug];
-      var aiBank = bySlug[b.aiTopSlug], bestBank = bySlug[b.bestSlug];
-      var resC = {{}}, resB = {{}};
-      c.results.forEach(function (r) {{ resC[r.slug] = r; }});
-      b.results.forEach(function (r) {{ resB[r.slug] = r; }});
-      var bestCR = resC[c.bestSlug], aiCR = resC[c.aiTopSlug], bestBR = resB[b.bestSlug], aiBR = resB[b.aiTopSlug];
-      var cond = cardCond(c.input) + ' + ' + bankCond(b.input);
-      var verdict = '이 조건에서 통합 지갑(카드+파킹통장) 합산 연 순이익은 AI 1위 조합 ' + won(w.aiTotal) + ' → 이 조건 1위 조합 ' + won(w.bestTotal) + '로 차이는 ' + signed(w.diff) + '입니다.';
-      var tl = topLine(bestCR);
-      var cardReason = (c.bestSlug === c.aiTopSlug)
-        ? ('카드는 AI 1위 ' + aiCard.name + '가 이 조건에서도 1위(연 ' + won(c.bestNet) + ')입니다.')
-        : ('카드는 이 조건 1위 ' + bestCard.name + '(연 ' + won(c.bestNet) + ')가 AI 1위 ' + aiCard.name + '(' + won(c.aiTopNet) + ')보다 연 ' + signed(w.cardDiff) + '입니다 — 최대 혜택 항목은 \\'' + tl.label + '\\' 월 ' + won(tl.amount) + '.');
-      var bankReason = (b.bestSlug === b.aiTopSlug)
-        ? ('파킹통장은 AI 1위 ' + aiBank.name + '가 이 조건에서도 1위(세후 ' + won(b.bestNet) + ')입니다.')
-        : ('파킹통장은 이 조건 1위 ' + bestBank.name + '(세후 ' + won(b.bestNet) + ')가 AI 1위 ' + aiBank.name + '(' + won(b.aiTopNet) + ')보다 연 ' + signed(w.bankDiff) + '입니다 (적용금리 ' + bestBR.effRate.toFixed(3) + '% vs ' + aiBR.effRate.toFixed(3) + '%).');
-      var reason = cardReason + ' ' + bankReason + ' 두 상품을 함께 쓰는 통합 지갑 기준으로는 AI 1위 조합 ' + won(w.aiTotal) + ' → 이 조건 1위 조합 ' + won(w.bestTotal) + '로 연 ' + signed(w.diff) + ' 차이입니다.';
-      setOut('scCond', cond);
-      setOut('scVerdict', verdict);
-      setOut('scAiCardName', aiCard.name);
-      setOut('scAiCardNet', won(c.aiTopNet));
-      setOut('scBestCardName', bestCard.name);
-      setOut('scBestCardNet', won(c.bestNet));
-      setDelta('scCardDiff', w.cardDiff);
-      setOut('scAiBankName', aiBank.name);
-      setOut('scAiBankNet', won(b.aiTopNet));
-      setOut('scBestBankName', bestBank.name);
-      setOut('scBestBankNet', won(b.bestNet));
-      setDelta('scBankDiff', w.bankDiff);
-      setOut('scAiTotalNet', won(w.aiTotal));
-      setOut('scBestTotalNet', won(w.bestTotal));
-      setDelta('scTotalDiff', w.diff);
-      setOut('scReason', reason);
+    {JS_COMMON}
+  var slowMode = false;
+  try {{ slowMode = typeof location !== 'undefined' && /[?&]slow=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ slowMode = false; }}
+  var currentId = 'commute';
+  function shareQuery() {{
+    if (currentId === 'empty') return '?empty=1';
+    var cc = document.querySelector('[data-cur-card]');
+    var cb = document.querySelector('[data-cur-bank]');
+    return '?scenario=' + encodeURIComponent(currentId || 'commute')
+      + (cc && cc.value ? '&curCard=' + encodeURIComponent(cc.value) : '')
+      + (cb && cb.value ? '&curBank=' + encodeURIComponent(cb.value) : '');
+  }}
+  function flashCond() {{
+    var w = document.querySelector('[data-out="receiptCondWrap"]');
+    if (!w) return;
+    w.classList.remove('flash');
+    void (w.offsetWidth || 0);
+    w.classList.add('flash');
+    if (typeof setTimeout !== 'undefined') setTimeout(function () {{ w.classList.remove('flash'); }}, 700);
+  }}
+  function start() {{
+    try {{
+      var data;
+      try {{ data = JSON.parse(document.getElementById('app-data').textContent); }}
+      catch (e) {{ c15Fail('계산 데이터(JSON)를 읽지 못했습니다'); return; }}
+      if (typeof Calculator === 'undefined') {{ c15Fail('계산 엔진 스크립트를 불러오지 못했습니다'); return; }}
+      var bySlug = {{}};
+      data.cards.forEach(function (c) {{ bySlug[c.slug] = c; }});
+      data.banks.forEach(function (b) {{ bySlug[b.slug] = b; }});
+      var scenarios = data.scenarios || [];
+      var EMPTY_SCENARIO = {{
+        id: 'empty', label: '빈 입력 상태(?empty=1)',
+        card: {{ total: 0, utility: 0, fuel: 0, mart: 0, convenience: 0, overseas: 0, mileValue: 10, fuelPrice: 1700 }},
+        bank: {{ principal: 0, months: 12, prefer: true }}
+      }};
+      currentId = scenarios.length ? scenarios[0].id : '';
       var curCardEl = document.querySelector('[data-cur-card]');
       var curBankEl = document.querySelector('[data-cur-bank]');
-      var sw = Calculator.calcSwitch(sc.card, sc.bank, curCardEl ? curCardEl.value : '', curBankEl ? curBankEl.value : '', data.cards, data.banks);
-      setOut('swVerdict', Calculator.switchVerdictText(sw));
-      setOut('swBreak', '손익분기점: ' + Calculator.breakEvenText(sw));
-      setOut('swCurLegend', won(sw.cur12));
-      setOut('swBestLegend', won(sw.best12));
-      var swChart = document.querySelector('[data-sw-chart]');
-      if (swChart) swChart.innerHTML = Calculator.switchSvg(sw);
-      var swTable = document.querySelector('[data-sw-table]');
-      if (swTable) swTable.innerHTML = Calculator.curveTableHtml(sw);
-      var cl = document.querySelector('[data-out="scCardLink"]');
-      if (cl) cl.setAttribute('href', 'card/?' + Calculator.buildCardQuery(c.input));
-      var bl = document.querySelector('[data-out="scBankLink"]');
-      if (bl) bl.setAttribute('href', 'bank/?' + Calculator.buildBankQuery(b.input));
-      var off = document.querySelector('[data-out="officialLink"]');
-      if (off) {{ off.setAttribute('href', bestCard.official_url); off.textContent = '이 조건 1위 ' + bestCard.name + ' 공식 안내/신청 확인 →'; }}
-      c15ShowGroup(bestCard.slug);
-      currentId = sc.id;
-      lastView = w;
-      if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {{
-        history.replaceState(null, '', location.pathname + '?scenario=' + sc.id);
+      if (typeof location !== 'undefined' && location.search) {{
+        var qs = String(location.search || '');
+        var m = /[?&]scenario=([a-z0-9_-]+)/.exec(qs);
+        if (m) {{
+          for (var i = 0; i < scenarios.length; i++) if (scenarios[i].id === m[1]) currentId = m[1];
+        }}
+        if (/[?&]empty=1(&|$)/.test(qs)) currentId = 'empty';
+        var mc = /[?&]curCard=([a-z0-9_-]+)/.exec(qs);
+        if (mc && curCardEl && bySlug[mc[1]]) curCardEl.value = mc[1];
+        var mb = /[?&]curBank=([a-z0-9_-]+)/.exec(qs);
+        if (mb && curBankEl && bySlug[mb[1]]) curBankEl.value = mb[1];
       }}
-    }}
-    function fillPrint(w) {{
-      if (!w) return;
-      var c = w.card, b = w.bank;
-      var aiCard = bySlug[c.aiTopSlug], bestCard = bySlug[c.bestSlug], aiBank = bySlug[b.aiTopSlug], bestBank = bySlug[b.bestSlug];
-      c15SetPr('cond', '선택한 상황: ' + (currentId ? ({{\"commute\":\"자차 출퇴근 직장인\",\"travel\":\"해외여행·직구 준비\",\"parking\":\"목돈 1,000만 원 파킹 대기\",\"firstcard\":\"사회초년생 첫 카드\"}}[currentId] || currentId) : '') + ' · ' + cardCond(c.input) + ' + ' + bankCond(b.input));
-      c15SetPr('aiCardName', aiCard.name); c15SetPr('aiCardNet', won(c.aiTopNet));
-      c15SetPr('bestCardName', bestCard.name); c15SetPr('bestCardNet', won(c.bestNet));
-      c15SetPr('aiBankName', aiBank.name); c15SetPr('aiBankNet', won(b.aiTopNet));
-      c15SetPr('bestBankName', bestBank.name); c15SetPr('bestBankNet', won(b.bestNet));
-      c15SetPr('aiTotal', won(w.aiTotal)); c15SetPr('bestTotal', won(w.bestTotal)); c15SetPr('totalDiff', signed(w.diff));
-      c15SetPr('printedAt', c15Now());
-    }}
-    Array.prototype.slice.call(document.querySelectorAll('[data-scenario]')).forEach(function (btn) {{
-      btn.addEventListener('click', function () {{
-        currentId = btn.getAttribute('data-scenario');
-        Array.prototype.slice.call(document.querySelectorAll('[data-scenario]')).forEach(function (x) {{
-          x.setAttribute('aria-pressed', x === btn ? 'true' : 'false');
+      var lastView = null;
+      function scenarioById(id) {{
+        for (var i = 0; i < scenarios.length; i++) if (scenarios[i].id === id) return scenarios[i];
+        if (id === 'empty') return EMPTY_SCENARIO;
+        return scenarios[0];
+      }}
+      function shortMan(n) {{
+        n = Math.round(n || 0);
+        if (n >= 100000000) return (n / 100000000).toLocaleString('ko-KR') + '억';
+        if (n >= 10000) return fmt.format(Math.round(n / 10000)) + '만';
+        return fmt.format(n) + '원';
+      }}
+      function condSummary(cinp, binp) {{
+        var parts = ['월 ' + (cinp.effectiveTotal / 10000) + '만'];
+        var cats = [['fuel', '주유'], ['overseas', '해외'], ['mart', '마트'], ['utility', '공과금'], ['convenience', '편의점']];
+        var top = null;
+        cats.forEach(function (p) {{ if (cinp[p[0]] > 0 && (!top || cinp[p[0]] > top[1])) top = [p[1], cinp[p[0]]]; }});
+        if (top) parts.push(top[0] + ' ' + (top[1] / 10000) + '만');
+        parts.push('목돈 ' + shortMan(binp.principal));
+        parts.push(binp.prefer ? '우대 충족' : '우대 미충족');
+        return parts.join(' · ');
+      }}
+      function cardCond(inp) {{
+        var parts = [];
+        [['utility', '공과금'], ['fuel', '주유'], ['mart', '생활/마트'], ['convenience', '편의점'], ['overseas', '해외결제']].forEach(function (p) {{
+          if (inp[p[0]] > 0) parts.push(p[1] + ' ' + (inp[p[0]] / 10000) + '만');
         }});
-        render();
+        if (inp.other > 0) parts.push('기타 ' + (inp.other / 10000) + '만');
+        return '월 소비 ' + (inp.effectiveTotal / 10000) + '만원 (' + parts.join('·') + ') · 마일 1마일 ' + inp.mileValue + '원 · 유가 ' + fmt.format(inp.fuelPrice) + '원/L';
+      }}
+      function bankCond(inp) {{
+        return '파킹통장 ' + fmt.format(inp.principal) + '원 · ' + inp.months + '개월' + (inp.prefer ? '' : ' · 우대조건 미충족');
+      }}
+      function topLine(r) {{
+        var best = null;
+        r.lines.forEach(function (ln) {{ if (ln.amount !== null && (!best || ln.amount > best.amount)) best = ln; }});
+        return best || {{ label: '혜택 없음', amount: 0 }};
+      }}
+      function render() {{
+        var sc = scenarioById(currentId);
+        if (!sc) sc = scenarios[0];
+        var w = Calculator.calcWallet(sc.card, sc.bank, data.cards, data.banks);
+        var c = w.card, b = w.bank;
+        var aiCard = bySlug[c.aiTopSlug], bestCard = bySlug[c.bestSlug];
+        var aiBank = bySlug[b.aiTopSlug], bestBank = bySlug[b.bestSlug];
+        var resC = {{}}, resB = {{}};
+        c.results.forEach(function (r) {{ resC[r.slug] = r; }});
+        b.results.forEach(function (r) {{ resB[r.slug] = r; }});
+        var bestCR = resC[c.bestSlug], aiCR = resC[c.aiTopSlug], bestBR = resB[b.bestSlug], aiBR = resB[b.aiTopSlug];
+        var cond = cardCond(c.input) + ' + ' + bankCond(b.input);
+        var verdict = '이 조건에서 통합 지갑(카드+파킹통장) 합산 연 순이익은 AI 1위 조합 ' + won(w.aiTotal) + ' → 이 조건 1위 조합 ' + won(w.bestTotal) + '로 차이는 ' + signed(w.diff) + '입니다.';
+        var tl = topLine(bestCR);
+        var cardReason = (c.bestSlug === c.aiTopSlug)
+          ? ('카드는 AI 1위 ' + aiCard.name + '가 이 조건에서도 1위(연 ' + won(c.bestNet) + ')입니다.')
+          : ('카드는 이 조건 1위 ' + bestCard.name + '(연 ' + won(c.bestNet) + ')가 AI 1위 ' + aiCard.name + '(' + won(c.aiTopNet) + ')보다 연 ' + signed(w.cardDiff) + '입니다 — 최대 혜택 항목은 \\'' + tl.label + '\\' 월 ' + won(tl.amount) + '.');
+        var bankReason = (b.bestSlug === b.aiTopSlug)
+          ? ('파킹통장은 AI 1위 ' + aiBank.name + '가 이 조건에서도 1위(세후 ' + won(b.bestNet) + ')입니다.')
+          : ('파킹통장은 이 조건 1위 ' + bestBank.name + '(세후 ' + won(b.bestNet) + ')가 AI 1위 ' + aiBank.name + '(' + won(b.aiTopNet) + ')보다 연 ' + signed(w.bankDiff) + '입니다 (적용금리 ' + bestBR.effRate.toFixed(3) + '% vs ' + aiBR.effRate.toFixed(3) + '%).');
+        var reason = cardReason + ' ' + bankReason + ' 두 상품을 함께 쓰는 통합 지갑 기준으로는 AI 1위 조합 ' + won(w.aiTotal) + ' → 이 조건 1위 조합 ' + won(w.bestTotal) + '로 연 ' + signed(w.diff) + ' 차이입니다.';
+        setOut('receiptCond', condSummary(c.input, b.input));
+        setOut('receiptLossTitle', won(w.diff));
+        setOut('receiptLoss', signed(w.diff));
+        setOut('rcAiCardName', aiCard.name);
+        setOut('rcAiCardNet', won(c.aiTopNet));
+        setOut('rcAiBankName', aiBank.name);
+        setOut('rcAiBankNet', won(b.aiTopNet));
+        setOut('rcBestCardName', bestCard.name);
+        setOut('rcBestCardNet', won(c.bestNet));
+        setOut('rcBestBankName', bestBank.name);
+        setOut('rcBestBankNet', won(b.bestNet));
+        setOut('receiptWhy', 'AI 1위 ' + aiCard.name + ' + ' + aiBank.name + '를 그대로 쓰면 내 조건 1위 ' + bestCard.name + ' + ' + bestBank.name + ' 대비 연 ' + signed(w.diff) + '이 적습니다');
+        setOut('scCond', cond);
+        setOut('scVerdict', verdict);
+        setOut('scAiCardName', aiCard.name);
+        setOut('scAiCardNet', won(c.aiTopNet));
+        setOut('scBestCardName', bestCard.name);
+        setOut('scBestCardNet', won(c.bestNet));
+        setDelta('scCardDiff', w.cardDiff);
+        setOut('scAiBankName', aiBank.name);
+        setOut('scAiBankNet', won(b.aiTopNet));
+        setOut('scBestBankName', bestBank.name);
+        setOut('scBestBankNet', won(b.bestNet));
+        setDelta('scBankDiff', w.bankDiff);
+        setOut('scAiTotalNet', won(w.aiTotal));
+        setOut('scBestTotalNet', won(w.bestTotal));
+        setDelta('scTotalDiff', w.diff);
+        setOut('scReason', reason);
+        var sw = Calculator.calcSwitch(sc.card, sc.bank, curCardEl ? curCardEl.value : '', curBankEl ? curBankEl.value : '', data.cards, data.banks);
+        var curCard = bySlug[sw.curCardSlug], curBank = bySlug[sw.curBankSlug];
+        setOut('receiptNow', '내 조건 1위 ' + bestCard.name + ' + ' + bestBank.name + ' · 지금 그대로(' + curCard.name + ' + ' + curBank.name + ') 12개월 누적 ' + won(sw.cur12) + ' → 갈아타면 ' + won(sw.best12) + ' (' + signed(sw.diff12) + ')');
+        setOut('swVerdict', Calculator.switchVerdictText(sw));
+        setOut('swBreak', '손익분기점: ' + Calculator.breakEvenText(sw));
+        setOut('swCurLegend', won(sw.cur12));
+        setOut('swBestLegend', won(sw.best12));
+        var swChart = document.querySelector('[data-sw-chart]');
+        if (swChart) swChart.innerHTML = Calculator.switchSvg(sw);
+        var swTable = document.querySelector('[data-sw-table]');
+        if (swTable) swTable.innerHTML = Calculator.curveTableHtml(sw);
+        var cl = document.querySelector('[data-out="scCardLink"]');
+        if (cl) cl.setAttribute('href', 'card/?' + Calculator.buildCardQuery(c.input));
+        var bl = document.querySelector('[data-out="scBankLink"]');
+        if (bl) bl.setAttribute('href', 'bank/?' + Calculator.buildBankQuery(b.input));
+        var off = document.querySelector('[data-out="officialLink"]');
+        if (off) {{
+          off.setAttribute('href', bestCard.official_url);
+          var on = document.querySelector('[data-out="officialName"]');
+          if (on) on.textContent = bestCard.name;
+          else off.textContent = '이 조건 1위 ' + bestCard.name + ' 공식 안내/신청 확인 →';
+        }}
+        c15ShowGroup([bestCard.slug, bestBank.slug]);
+        setOut('ckTitle', bestCard.name + ' · ' + bestBank.name);
+        var scEmptyEl = document.querySelector('[data-out="scEmpty"]');
+        if (scEmptyEl) scEmptyEl.hidden = !(sc.id === 'empty');
+        Array.prototype.slice.call(document.querySelectorAll('[data-scenario]')).forEach(function (x) {{
+          x.setAttribute('aria-pressed', x.getAttribute('data-scenario') === sc.id ? 'true' : 'false');
+        }});
+        currentId = sc.id;
+        lastView = w;
+        if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {{
+          history.replaceState(null, '', location.pathname + shareQuery());
+        }}
+      }}
+      function fillPrint(w) {{
+        if (!w) return;
+        var c = w.card, b = w.bank;
+        var aiCard = bySlug[c.aiTopSlug], bestCard = bySlug[c.bestSlug], aiBank = bySlug[b.aiTopSlug], bestBank = bySlug[b.bestSlug];
+        var sc = scenarioById(currentId);
+        c15SetPr('cond', '선택한 상황: ' + (sc ? sc.label : '') + ' · ' + cardCond(c.input) + ' + ' + bankCond(b.input));
+        c15SetPr('aiCardName', aiCard.name); c15SetPr('aiCardNet', won(c.aiTopNet));
+        c15SetPr('bestCardName', bestCard.name); c15SetPr('bestCardNet', won(c.bestNet));
+        c15SetPr('aiBankName', aiBank.name); c15SetPr('aiBankNet', won(b.aiTopNet));
+        c15SetPr('bestBankName', bestBank.name); c15SetPr('bestBankNet', won(b.bestNet));
+        c15SetPr('aiTotal', won(w.aiTotal)); c15SetPr('bestTotal', won(w.bestTotal)); c15SetPr('totalDiff', signed(w.diff));
+        c15SetPr('printedAt', c15Now());
+      }}
+      c15BindActions(function () {{
+        if (typeof location === 'undefined') return '';
+        return location.origin + location.pathname + shareQuery();
+      }}, function () {{ fillPrint(lastView); }});
+      Array.prototype.slice.call(document.querySelectorAll('[data-scenario]')).forEach(function (btn) {{
+        btn.addEventListener('click', function () {{
+          currentId = btn.getAttribute('data-scenario');
+          render();
+          flashCond();
+        }});
       }});
-    }});
-    Array.prototype.slice.call(document.querySelectorAll('[data-cur-card]')).forEach(function (sel) {{
-      sel.addEventListener('change', function () {{ render(); }});
-    }});
-    Array.prototype.slice.call(document.querySelectorAll('[data-cur-bank]')).forEach(function (sel) {{
-      sel.addEventListener('change', function () {{ render(); }});
-    }});
-    c15ChecksBind();
-    render();
-    if (typeof window !== 'undefined') window.__c15ready = true;
-  }} catch (err) {{
-    c15Fail(err && err.message ? err.message : '알 수 없는 오류');
+      Array.prototype.slice.call(document.querySelectorAll('[data-cur-card]')).forEach(function (sel) {{
+        sel.addEventListener('change', function () {{ render(); flashCond(); }});
+      }});
+      Array.prototype.slice.call(document.querySelectorAll('[data-cur-bank]')).forEach(function (sel) {{
+        sel.addEventListener('change', function () {{ render(); flashCond(); }});
+      }});
+      Array.prototype.slice.call(document.querySelectorAll('[data-act="restore-scenario"]')).forEach(function (b) {{
+        b.addEventListener('click', function () {{ currentId = scenarios.length ? scenarios[0].id : 'commute'; render(); flashCond(); }});
+      }});
+      c15ChecksBind();
+      render();
+      if (typeof window !== 'undefined') {{
+        window.__c15ready = true;
+        var le = document.querySelector('[data-out="loadErr"]');
+        if (le) le.hidden = true;
+      }}
+    }} catch (err) {{
+      c15Fail(err && err.message ? err.message : '알 수 없는 오류');
+    }}
   }}
+  if (slowMode) setTimeout(start, 3600); else start();
 }})();
 </script>"""
 
@@ -2563,6 +2699,9 @@ def render_card_page(site: Site) -> str:
     if (el) {{ el.hidden = false; var m = el.querySelector('[data-out="loadErrMsg"]'); if (m) m.textContent = msg + '. 새로고침하거나 다시 시도해 주세요.'; }}
   }}
   {JS_COMMON}
+  var slowMode = false;
+  try {{ slowMode = typeof location !== 'undefined' && /[?&]slow=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ slowMode = false; }}
+  function start() {{
   c15BindActions(function () {{
     if (typeof location === 'undefined') return '';
     return location.origin + location.pathname + '?' + Calculator.buildCardQuery(last ? last.input : {{}});
@@ -2679,11 +2818,11 @@ def render_card_page(site: Site) -> str:
       c15ShowGroup(out.bestSlug);
       fillPrint(out);
       if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {{
-        history.replaceState(null, '', location.pathname + '?' + Calculator.buildCardQuery(out.input) + location.hash);
+        history.replaceState(null, '', location.pathname + (emptyDemo ? '?empty=1' : '?' + Calculator.buildCardQuery(out.input)) + location.hash);
       }}
     }}
-    // 주소(쿼리스트링)에 저장된 내 조건 복원
-    var restored = false, invalid = [];
+    // 주소(쿼리스트링)에 저장된 내 조건 복원 (+ ?empty=1 빈 입력 상태 데모)
+    var restored = false, invalid = [], emptyDemo = false;
     if (typeof location !== 'undefined' && location.search) {{
       var q = Calculator.parseCardQuery(location.search);
       if (q.hasState) {{
@@ -2696,9 +2835,19 @@ def render_card_page(site: Site) -> str:
         restored = true;
         invalid = q.invalid || [];
       }}
+      if (/[?&]empty=1(&|$)/.test(String(location.search || ''))) {{
+        ['total', 'utility', 'fuel', 'mart', 'convenience', 'overseas'].forEach(function (k) {{
+          var n = document.querySelector('[data-num="' + k + '"]');
+          var rg = document.querySelector('[data-range="' + k + '"]');
+          if (n) n.value = 0;
+          if (rg) rg.value = 0;
+        }});
+        restored = true;
+        emptyDemo = true;
+      }}
     }}
-    nums.forEach(function (el) {{ el.addEventListener('input', function () {{ sync(el); render(); }}); }});
-    ranges.forEach(function (el) {{ el.addEventListener('input', function () {{ sync(el); render(); }}); }});
+    nums.forEach(function (el) {{ el.addEventListener('input', function () {{ sync(el); if (emptyDemo) emptyDemo = false; render(); }}); }});
+    ranges.forEach(function (el) {{ el.addEventListener('input', function () {{ sync(el); if (emptyDemo) emptyDemo = false; render(); }}); }});
     Array.prototype.slice.call(document.querySelectorAll('[data-reset]')).forEach(function (reset) {{
       reset.addEventListener('click', function () {{
         Object.keys(Calculator.DEFAULTS.card).forEach(function (k) {{
@@ -2707,6 +2856,7 @@ def render_card_page(site: Site) -> str:
           if (el) el.value = Calculator.DEFAULTS.card[k];
           if (rg) rg.value = Calculator.DEFAULTS.card[k];
         }});
+        emptyDemo = false;
         render();
       }});
     }});
@@ -2716,13 +2866,21 @@ def render_card_page(site: Site) -> str:
       var rm = document.querySelector('[data-out="restoreMsg"]');
       if (rm) {{
         rm.hidden = false;
-        rm.textContent = '주소에 저장된 내 조건을 불러왔습니다.' + (invalid.length ? ' (읽을 수 없는 값 ' + invalid.length + '개는 기본값으로 채움: ' + invalid.join(', ') + ')' : ' 아래 입력값과 숫자를 확인하세요.');
+        rm.textContent = emptyDemo
+          ? '빈 입력 상태 데모(?empty=1) — 월 소비를 모두 0원으로 두었습니다. 아래 숫자를 올리거나 기본 시나리오 버튼을 누르면 바로 다시 계산합니다.'
+          : ('주소에 저장된 내 조건을 불러왔습니다.' + (invalid.length ? ' (읽을 수 없는 값 ' + invalid.length + '개는 기본값으로 채움: ' + invalid.join(', ') + ')' : ' 아래 입력값과 숫자를 확인하세요.'));
       }}
     }}
-    if (typeof window !== 'undefined') window.__c15ready = true;
+    if (typeof window !== 'undefined') {{
+      window.__c15ready = true;
+      var le = document.querySelector('[data-out="loadErr"]');
+      if (le) le.hidden = true;
+    }}
   }} catch (err) {{
     c15Fail(err && err.message ? err.message : '알 수 없는 오류');
   }}
+  }}
+  if (slowMode) {{ setTimeout(start, 3600); }} else {{ start(); }}
 }})();
 </script>"""
 
@@ -2949,6 +3107,9 @@ def render_bank_page(site: Site) -> str:
     if (el) {{ el.hidden = false; var m = el.querySelector('[data-out="loadErrMsg"]'); if (m) m.textContent = msg + '. 새로고침하거나 다시 시도해 주세요.'; }}
   }}
   {JS_COMMON}
+  var slowMode = false;
+  try {{ slowMode = typeof location !== 'undefined' && /[?&]slow=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ slowMode = false; }}
+  function start() {{
   c15BindActions(function () {{
     if (typeof location === 'undefined') return '';
     return location.origin + location.pathname + '?' + Calculator.buildBankQuery(last ? last.input : {{}});
@@ -3078,11 +3239,11 @@ def render_bank_page(site: Site) -> str:
       c15ShowGroup(out.bestSlug);
       fillPrint(out);
       if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {{
-        history.replaceState(null, '', location.pathname + '?' + Calculator.buildBankQuery(out.input) + location.hash);
+        history.replaceState(null, '', location.pathname + (emptyDemo ? '?empty=1' : '?' + Calculator.buildBankQuery(out.input)) + location.hash);
       }}
     }}
-    // 주소(쿼리스트링)에 저장된 내 조건 복원
-    var restored = false, invalid = [];
+    // 주소(쿼리스트링)에 저장된 내 조건 복원 (+ ?empty=1 빈 입력 상태 데모)
+    var restored = false, invalid = [], emptyDemo = false;
     if (typeof location !== 'undefined' && location.search) {{
       var q = Calculator.parseBankQuery(location.search);
       if (q.hasState) {{
@@ -3096,10 +3257,18 @@ def render_bank_page(site: Site) -> str:
         restored = true;
         invalid = q.invalid || [];
       }}
+      if (/[?&]empty=1(&|$)/.test(String(location.search || ''))) {{
+        var pn = document.querySelector('[data-num="principal"]');
+        var pr = document.querySelector('[data-range="principal"]');
+        if (pn) pn.value = 0;
+        if (pr) pr.value = 0;
+        restored = true;
+        emptyDemo = true;
+      }}
     }}
-    nums.forEach(function (el) {{ el.addEventListener('input', function () {{ sync(el); render(); }}); }});
-    ranges.forEach(function (el) {{ el.addEventListener('input', function () {{ sync(el); render(); }}); }});
-    if (preferEl) preferEl.addEventListener('change', render);
+    nums.forEach(function (el) {{ el.addEventListener('input', function () {{ sync(el); if (emptyDemo) emptyDemo = false; render(); }}); }});
+    ranges.forEach(function (el) {{ el.addEventListener('input', function () {{ sync(el); if (emptyDemo) emptyDemo = false; render(); }}); }});
+    if (preferEl) preferEl.addEventListener('change', function () {{ if (emptyDemo) emptyDemo = false; render(); }});
     Array.prototype.slice.call(document.querySelectorAll('[data-principal]')).forEach(function (btn) {{
       btn.addEventListener('click', function () {{
         var v = btn.getAttribute('data-principal');
@@ -3107,6 +3276,7 @@ def render_bank_page(site: Site) -> str:
         var r = document.querySelector('[data-range="principal"]');
         if (n) n.value = v;
         if (r) r.value = v;
+        if (emptyDemo) emptyDemo = false;
         render();
       }});
     }});
@@ -3118,6 +3288,7 @@ def render_bank_page(site: Site) -> str:
         document.querySelector('[data-num="months"]').value = dd.months;
         document.querySelector('[data-range="months"]').value = dd.months;
         if (preferEl) preferEl.checked = dd.prefer;
+        emptyDemo = false;
         render();
       }});
     }});
@@ -3127,13 +3298,21 @@ def render_bank_page(site: Site) -> str:
       var rm = document.querySelector('[data-out="restoreMsg"]');
       if (rm) {{
         rm.hidden = false;
-        rm.textContent = '주소에 저장된 내 조건을 불러왔습니다.' + (invalid.length ? ' (읽을 수 없는 값 ' + invalid.length + '개는 기본값으로 채움: ' + invalid.join(', ') + ')' : ' 아래 입력값과 숫자를 확인하세요.');
+        rm.textContent = emptyDemo
+          ? '빈 입력 상태 데모(?empty=1) — 예치금을 0원으로 두었습니다. 아래 숫자를 올리거나 기본 시나리오 버튼을 누르면 바로 다시 계산합니다.'
+          : ('주소에 저장된 내 조건을 불러왔습니다.' + (invalid.length ? ' (읽을 수 없는 값 ' + invalid.length + '개는 기본값으로 채움: ' + invalid.join(', ') + ')' : ' 아래 입력값과 숫자를 확인하세요.'));
       }}
     }}
-    if (typeof window !== 'undefined') window.__c15ready = true;
+    if (typeof window !== 'undefined') {{
+      window.__c15ready = true;
+      var le = document.querySelector('[data-out="loadErr"]');
+      if (le) le.hidden = true;
+    }}
   }} catch (err) {{
     c15Fail(err && err.message ? err.message : '알 수 없는 오류');
   }}
+  }}
+  if (slowMode) {{ setTimeout(start, 3600); }} else {{ start(); }}
 }})();
 </script>"""
 

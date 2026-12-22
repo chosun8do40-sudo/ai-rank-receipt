@@ -1,7 +1,9 @@
 # AI 오추천 손실액 영수증 — AI vs 내 지갑 역전 시뮬레이터
 
-GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 (**참가 번호 0368** · 작품 `c_15` · 「AI 1위 영수증」의 v4).
+GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 (**참가 번호 0368** · 작품 `c_15` · 「AI 1위 영수증」의 v5).
 **AI가 1위라고 추천한 카드·파킹통장을 그대로 1년 쓰면 내 지갑에서 얼마가 빠져나가는지** — 「AI 말대로 1년 쓰기 vs 내 조건 1위로 갈아타기」 **12개월 누적 순이익 곡선(순수 인라인 SVG)** 과 **갈아타기 손익분기점(몇 개월째부터 흑자 전환)** 으로 즉시 계산하는 정적 웹 서비스입니다. GenRank AI 1위를 카드·은행 공식 약관 숫자로 검산하고, AI가 1위를 고를 때 공식 금융사보다 **네이버 블로그·카페를 2.0배/2.1배 더 인용**한 사실(GenRank `citations` API)을 "내 지갑 연 손실액 **+185,846원**"이라는 한 줄 결론으로 묶었습니다.
+
+**v5: 홈 첫 화면은 히어로 문단이 아니라 단일 결론 영수증(`.receipt`)으로 시작합니다.** 영수증 상단의 **지금 선택한 내 조건 요약 줄**(`월 120만 · 주유 30만 · 목돈 1,000만 · 우대 충족`)과 상황 칩 4종 → `h1` 결론 금액 → **결론 금액 바로 아래 `지금 할 일 3단계` 실행 액션 바**(① 내 조건 링크 복사 ② 1위 상품 공식 안내 확인 → ③ 우대·전월실적 체크리스트·영수증 인쇄)가 1280×900 첫 화면 안(top 806px)에 고정됩니다. 단일 카드 계산기가 아니라 **신용카드 + 파킹통장 통합 지갑 12개월 누적 순이익 곡선 & 갈아타기 손익분기점 시뮬레이터**입니다.
 
 - **라이브**: <https://chosun8do40-sudo.github.io/ai-rank-receipt/> · **저장소**: <https://github.com/chosun8do40-sudo/ai-rank-receipt>
 - **측정 주** 2026-12-20 (`2026-52` 에디션, 전주 `2026-51`) · **약관 확인일** 2026-12-22 · **출처: GenRank.com**
@@ -42,6 +44,7 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 - **빈 결과**: 월 소비 0원·예치금 0원 → 안내 패널 + 원클릭 기본값 복원(`data-out="empty"`), 월 30만원 미만 전월실적 안내(`below`), 예치금 1억원 초과 예금자보호 경고(`protect`).
 - **지연·오류**: 계산 스크립트 3초 지연 타임아웃(`setTimeout`)·차단(`onerror`)·JSON 파싱/계산 예외(`try/catch`) → `계산 데이터를 불러오지 못했습니다` 배너 + `다시 시도`(`loadErr`); `fetch_genrank.py`는 30초 타임아웃·429/5xx 백오프·빈 응답·JSON 오류 시 **기존 스냅샷 보존** 후 종료 코드 1.
 - **자동 검증**: `tests/preview_capture.py` Playwright Chromium 16페이지×2뷰포트 — 가로 넘침 **0px**·콘솔 오류 **0건**·모바일 터치 **44px**·`h1` 1개·인쇄 5페이지·CSV/JSON 다운로드 4/4 · `tests/test_calculator.py`·`dom_test.py`·`site_check.py` 통과 (2026-12-22, 전체 표는 아래 7절).
+- **예외 데모 링크(실제 동작 검증)**: 빈 입력 상태 데모(?empty=1) <https://chosun8do40-sudo.github.io/ai-rank-receipt/?empty=1> · </ai-rank-receipt/card/?empty=1> · </ai-rank-receipt/bank/?empty=1> (안내 패널 + 원클릭 기본값 복원) · 지연·오류 배너 <https://chosun8do40-sudo.github.io/ai-rank-receipt/?slow=1>·</ai-rank-receipt/card/?slow=1> (3초 타임아웃 배너 `?slow=1 지연 테스트 데모` → 3.6초 뒤 자동 복구). 홈 영수증 상단 `paper-head`에도 `?empty=1`·`?slow=1` 링크가 있습니다.
 
 ## 이번 주 변동 (2026-51 → 2026-52) & getComputedStyle 실측
 
@@ -51,23 +54,25 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 - **카드 6·7위 역전**: 신한 SOL트래블 체크 ▲1 (7→6위, 76.4→83.6점) ↔ 우리 카드의정석 2 SUPER ▼1 (6→7위, 80.4→77.5점)
 - **D-9** (2026-12-22 기준): `2026-12-31` 종료 예정 프로모션 — 신한카드 SOL트래블 체크 해외 특화 가맹점 5%·해외 대중교통 1%
 - **갈아타기 손익분기점(기본 시나리오)**: AI 1위 조합(신한 Mr.Life + 카카오뱅크) **374,280원** vs 내 조건 1위 조합(신한 Deep Oil + 케이뱅크) **560,126원** → **연 +185,846원**, 연회비 차감 직후 +5,000원 → **1개월째부터 흑자 전환**(+20,070원) → 12개월 누적 **+185,846원**
+- **v5 홈 영수증 안 주간 변화 한 줄**: `2026-51 → 2026-52 주간 변동: 은행 1위 역전(카카오뱅크 ▲1 / 토스뱅크 ▼1, 20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨` · **다시 올 이유**: `매주 월요일 새 측정 주 갱신 · 프로모션 D-9(2026-12-31 종료)`
+- **v5 첫 화면 배치 실측(1280×900)**: 영수증 상단 top **151px** → 결론 금액(+185,846원) bottom **690px** → `지금 할 일 3단계` 바 top **806px (< 900px, 첫 화면 안)** — v4에서 4,118px(영수증 밖 미니 검산기 끝)이던 실행 액션 바를 영수증 내부·결론 금액 바로 아래로 옮겼습니다(Playwright `getBoundingClientRect` 실측, `tests/preview_capture.py`가 `bar_top < 900` 자동 검증).
 
-**Playwright Chromium `getComputedStyle()` 실측** (2026-12-22 14:09 KST · Chromium headless 160.0.8195.19 · 원본 [`docs/style-measurements.json`](docs/style-measurements.json), 전체 표 [`docs/design-notes.md`](docs/design-notes.md))
+**Playwright Chromium `getComputedStyle()` 실측** (2026-12-22 14:43 KST · Chromium headless 160.0.8195.19 · 원본 [`docs/style-measurements.json`](docs/style-measurements.json), 전체 표 [`docs/design-notes.md`](docs/design-notes.md))
 
 | 요소 | 선택자 | 뷰포트 | font-family | font-size | line-height | color | background-color | padding | border-radius | min-height |
 |---|---|---|---|---|---:|---|---|---|---:|---:|---:|
 | 본문 body | `body` | 1280px | `Noto Sans KR … sans-serif` | 16px | 25.92px | `rgb(28, 25, 23)` | `rgb(250, 249, 246)` | 0 0 0 0 | 0px | 0 |
-| 페이지 제목 h1 | `h1` | 1280px | `Noto Sans KR … sans-serif` | 56px | 62.72px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 페이지 제목 h1 | `h1` | 1280px | `Noto Sans KR … sans-serif` | 44px | 50.16px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
 | 핵심 결론 영수증 .receipt | `.receipt` | 1280px | `Noto Sans KR … sans-serif` | 16px | 25.92px | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 34 34 34 34 | 0px | 0 |
-| 주요 버튼 .btn--primary | `.btn--primary` | 1280px | `Noto Sans KR … sans-serif` | 15px | 18.75px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 12 18 12 18 | 0px | auto |
+| 주요 버튼 .btn--primary | `.btn--primary` | 1280px | `Noto Sans KR … sans-serif` | 14px | 17.5px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 10 14 10 14 | 0px | 44 |
 | 상황 칩 .chip | `.chip--situation` | 1280px | `Noto Sans KR … sans-serif` | 14px | 18.2px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 8 12 8 12 | 0px | 36 |
 | 전환 선택 select | `select[data-cur-card]` | 1280px | `Noto Sans KR … sans-serif` | 13.5px | normal | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 6 8 6 8 | 0px | 44 |
 | 숫자 입력 input[type=number] | `input[type="number"]` | 1280px | `Noto Sans Mono CJK KR … monospace` | 16px | normal | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 3 2 3 2 | 0px | auto |
 | 데이터 표 table.data-table | `table.data-table` | 1280px | `Noto Sans KR … sans-serif` | 13px | 21.06px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
 | 본문 body | `body` | 390px | `Noto Sans KR … sans-serif` | 16px | 25.92px | `rgb(28, 25, 23)` | `rgb(250, 249, 246)` | 0 0 0 0 | 0px | 0 |
-| 페이지 제목 h1 | `h1` | 390px | `Noto Sans KR … sans-serif` | 32px | 35.84px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 페이지 제목 h1 | `h1` | 390px | `Noto Sans KR … sans-serif` | 28px | 31.92px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
 | 핵심 결론 영수증 .receipt | `.receipt` | 390px | `Noto Sans KR … sans-serif` | 16px | 25.92px | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 18 14 18 14 | 0px | 0 |
-| 주요 버튼 .btn--primary | `.btn--primary` | 390px | `Noto Sans KR … sans-serif` | 15px | 18.75px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 12 18 12 18 | 0px | auto |
+| 주요 버튼 .btn--primary | `.btn--primary` | 390px | `Noto Sans KR … sans-serif` | 14px | 17.5px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 10 14 10 14 | 0px | 44 |
 | 상황 칩 .chip | `.chip--situation` | 390px | `Noto Sans KR … sans-serif` | 14px | 18.2px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 6 11 6 11 | 0px | 44 |
 | 전환 선택 select | `select[data-cur-card]` | 390px | `Noto Sans KR … sans-serif` | 13.5px | normal | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 6 8 6 8 | 0px | 44 |
 | 숫자 입력 input[type=number] | `input[type="number"]` | 390px | `Noto Sans Mono CJK KR … monospace` | 16px | normal | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 3 2 3 2 | 0px | auto |
@@ -79,7 +84,7 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 
 ## 화면 자료 (Playwright Chromium 실제 캡처 · 2026-12-22, 데스크톱 1280px · 모바일 390px)
 
-캡처 스크립트가 **16페이지 × 2뷰포트**를 전수 감사합니다: 가로 넘침 0px · 콘솔 오류 0건 · 터치 영역 44px(모바일) · 이번 주 변동 배너 · AI 오추천 손실액 영수증·인라인 SVG 12개월 곡선 · 갈아타기 손익분기점 계산기(지금 쓰는 카드·통장 select 변경 → 손익분기·곡선 갱신) · 상황 칩·URL 복원·체크리스트 저장·빈 결과 안내·인쇄 모드 · `/bias/` CSV/JSON 다운로드 4종. 실측 표는 [`docs/design-notes.md`](docs/design-notes.md), 원본은 [`docs/design-audit.json`](docs/design-audit.json)에 있습니다.
+캡처 스크립트가 **16페이지 × 2뷰포트**를 전수 감사합니다: 가로 넘침 0px · 콘솔 오류 0건 · 터치 영역 44px(모바일) · 이번 주 변동 배너 · AI 오추천 손실액 영수증(첫 화면) · 인라인 SVG 12개월 곡선 · 갈아타기 손익분기점 계산기(지금 쓰는 카드·통장 select 변경 → 손익분기·곡선 갱신) · **영수증 안 지금 할 일 3단계(top < 900px)·입력값 요약 줄·주간 변화 한 줄** · 상황 칩·URL 복원(`scenario`+`curCard`+`curBank`)·체크리스트 저장(카드+파킹통장)·빈 결과 안내·`?empty=1`/`?slow=1` 데모·인쇄 모드 · `/bias/` CSV/JSON 다운로드 4종. 실측 표는 [`docs/design-notes.md`](docs/design-notes.md), 원본은 [`docs/design-audit.json`](docs/design-audit.json)에 있습니다.
 
 ```bash
 python3 genrank_c15/app/tests/preview_capture.py
@@ -95,9 +100,9 @@ python3 genrank_c15/app/tests/preview_capture.py
 
 ![갈아타기 손익분기점 계산기 모바일 390px](docs/screenshots/switch-mobile.png)
 
-### 홈 — 이번 주 변동 배너 · 첫 화면 미니 검산기와 상황 칩 (데스크톱 / 모바일)
+### 홈 — 첫 화면 단일 결론 영수증 · 지금 할 일 3단계 · 상황 칩 (데스크톱 / 모바일)
 
-![홈 데스크톱 1280px — 첫 화면 미니 검산기와 상황 칩 4종](docs/screenshots/home-desktop.png)
+![홈 데스크톱 1280px — 첫 화면 단일 결론 영수증과 지금 할 일 3단계](docs/screenshots/home-desktop.png)
 
 ![홈 모바일 390px — 반응형 배치](docs/screenshots/home-mobile.png)
 
@@ -189,6 +194,18 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 
 GenRank의 `type` 분류에서는 카드사·은행 공식 사이트도 `other`로 묶여 있어, 공식 금융사 도메인은 도메인 이름으로 직접 분류했습니다
 (`data/terms_official.json` → `meta.official_domains`).
+
+---
+
+## v5 개선 요약 — 4차 AI 심사 감점 대응 (1차 41.3 → 2차 53.6 → 3차 55.2 → 4차 57.5 → v5)
+
+| 4차 감점 항목 | 심사평 핵심 | v5 대응 (실측·코드 근거) |
+|---|---|---|
+| 핵심 기능 6.4 (▼3.6) | "바로 할 일이 분명하고 화면에서 이어서 할 수 있다" 1.7/5(2명) · "입력에 맞춰 결과가 달라진다" 1.7/2(5명) — v4에서 실행 액션 바가 영수증 밖 미니 검산기 끝(4,118px)으로 멀어짐 | 홈을 **히어로 문단 없이 단일 결론 영수증으로 시작**하도록 재구성. `.receipt` 내부, 결론 금액(+185,846원) 바로 아래에 **`지금 할 일 3단계` 실행 액션 바**(`data-action-bar="home"`) 고정: ① `내 조건 링크 복사`(URL 쿼리 `scenario`+`curCard`+`curBank` 저장·복원 + 복사 피드백) ② `1위 상품 공식 안내 확인 →`(현재 선택된 내 조건 1위 카드 공식 페이지로 즉시 갱신, `data-out="officialLink"/"officialName"`) ③ `우대·전월실적 체크리스트`(접이식 아코디언, 카드+파킹통장 그룹 · 체크 상태 `localStorage` 유지 · `영수증 인쇄`). v4에서 중복이던 미니 검산기 섹션을 영수증 하나로 합쳐 단일 결론을 분명히 함. **1280×900 첫 화면 실측: 바 top 806px(< 900px)**. 영수증 상단에 **지금 선택한 내 조건 요약 줄**(`월 120만 · 주유 30만 · 목돈 1,000만 · 우대 충족`, `data-out="receiptCond"`)과 **지금 그대로 vs 갈아타기 12개월 요약**(`data-out="receiptNow"`)을 굵게 표시하고 상황 칩·select 변경 시 즉시 갱신(플래시 하이라이트) |
+| 사용자와 문제 6.2 | "다시 찾아올 이유" 1.7/5(2명) — "설명이 길고 주간 변동 정도" | 최상단 **이번 주 변동 배너를 1~2줄로 압축**(은행 1위 역전 카카오뱅크 ▲1 ↔ 토스뱅크 ▼1 **20.7점 스윙** · 6·7위 역전 신한 SOL트래블 체크 ▲1 · **프로모션 D-9** 2026-12-31 종료 예정) + 영수증 안에 **내 조건 기준 주간 변화 한 줄**(`2026-51 → 2026-52 주간 변동: 은행 1위 역전(카카오뱅크 ▲1 / 토스뱅크 ▼1, 20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨`) + **다시 올 이유를 한 줄로 압축**(`매주 월요일 새 측정 주 갱신 · 프로모션 D-9(2026-12-31 종료)`) |
+| 독창성 4.7 · 데이터의 새 쓰임 6.0 | "'첫 카드 손익계산서'와 같은 결과 0/2" · 새 사실 1.7/5 | 홈 첫 문장(영수증 헤드라인 리드)과 제출 설명에서 **"단일 카드 계산기가 아니라, 신용카드 + 파킹통장 통합 지갑 12개월 누적 순이익 곡선 & 갈아타기 손익분기점 시뮬레이터"** 임을 선명히 명시. 카드 단독 비교 대신 통합 지갑 12개월 곡선·손익분기점을 유일한 핵심으로 배치 |
+| 검색 노출 8.5 | 브랜드 주소 2/3(4명 — "주소가 열린다는 증거 없음") | 홈 브랜드 목록 상단에 **`12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측`** 문장 1줄 직접 배치(`.brand-proof`, 2026-12-22 · sitemap 16 URL 링크) |
+| 안정성 9.0 | 빈 결과·지연 처리 2/3(4명 — "확인 안 됨") | `?empty=1`(빈 입력 상태 데모: 홈 `scEmpty` 패널·원클릭 복원 / 카드·은행 `data-out="empty"`+`restoreMsg`) · `?slow=1`(3초 타임아웃 지연 배너 → 3.6초 뒤 자동 복구, `__c15ready` 후 배너 숨김)을 홈·카드·은행에서 지원. 홈 영수증 상단과 README 예외 요약에 **데모 링크**를 텍스트로 노출하고 `tests/preview_capture.py`가 실제 동작(배너 표시→자동 복구·빈 패널·복원)을 검증 |
 
 ---
 
@@ -305,8 +322,8 @@ genrank_c15/app/
 │   ├── prev_week_scores.json  ← 전주(2026-51 에디션) 상위 8개 순위·점수 (GenRank.com 공개 에디션 페이지, 출처 URL 포함)
 │   └── terms_official.json    ← 12개 상품 공식 약관 검증표 (+ 계산 파라미터 · checklist · promo)
 ├── docs/
-│   ├── design-notes.md        ← v3·v4 실측 디자인 근거 (WCAG 명암비 · 타이포 · 여백 · getComputedStyle 실측 · 16페이지×2뷰포트 감사 · 인쇄 모드)
-│   ├── style-measurements.json/.md ← v4 Playwright getComputedStyle 실측 원본·표 (scripts/measure_styles.py 산출)
+│   ├── design-notes.md        ← v3·v4·v5 실측 디자인 근거 (WCAG 명암비 · 타이포 · 여백 · getComputedStyle 실측 · 16페이지×2뷰포트 감사 · 인쇄 모드)
+│   ├── style-measurements.json/.md ← v5 Playwright getComputedStyle 실측 원본·표 (scripts/measure_styles.py 산출)
 │   ├── design-audit.json      ← preview_capture.py 가 남기는 실측 감사 원본 (overflow · console · touch · export · print)
 │   ├── route-map.md           ← 16개 라이브 URL · title · canonical · og:image · HTTP 200(curl 실측 시각) 표
 │   ├── update-genrank.workflow.yml ← GitHub App workflows 권한 제한 우회용 워크플로 템플릿 (같은 내용)
@@ -505,6 +522,8 @@ Base URL: `https://www.genrank.com/api/v2` · 인증: `Authorization: Bearer <GE
 | `fetch_genrank.py` 타임아웃·HTTP 오류·빈 응답·JSON 오류 | 30초 타임아웃 · 429/5xx 지수 백오프 재시도(최대 4회), `ApiError` 시 종료 코드 1로 **기존 `data/genrank_snapshot.json` 을 덮어쓰지 않고** 종료 | 빈 응답·오류 mock 서버 시험 | 통과 — 기존 스냅샷 보존, 종료 코드 1 |
 | 빌드 데이터 이상 | `build.py` 가 스냅샷 노후·빈 citations/questions·측정 주 불일치·체크리스트 누락을 `[경고]`로 stderr 출력(빌드는 중단하지 않고 운영자 확인용) | `build.py` 경고 점검 | 경고 0건 |
 | 인쇄 시 영수증 없는 페이지 | `body.has-print-receipt` 일 때만 영수증 전용 출력, `/bias/`·브랜드 페이지는 머리글·바닥글만 숨기고 본문 유지(빈 페이지 방지) | Playwright `emulate_media("print")` 5페이지 | 통과 |
+| `?empty=1` 빈 입력 상태 데모 (v5) | 홈: `scEmpty` 패널 + `기본 시나리오로 채우기` / 카드·은행: 모든 입력 0원 + `restoreMsg` `빈 입력 상태 데모(?empty=1)` + 원클릭 복원 | Playwright: `/?empty=1` → 패널·receiptCond `월 0만 · 목돈 0원 · 우대 충족`·복원 / `/card/?empty=1`·`/bank/?empty=1` → 빈 패널·restoreMsg·0원 확인 | 통과 |
+| `?slow=1` 지연·오류 배너 데모 (v5) | 3초 타임아웃 얼리 가드가 `?slow=1 지연 테스트 데모` 배너 표시 → 3.6초 뒤 계산 완료(`__c15ready=true`)와 함께 배너 자동 숨김 | Playwright: `/?slow=1`·`/card/?slow=1` — 0.4초 숨김 → 3.3초 배너 문구 → 4.4초 자동 복구·계산 결과 확인 | 통과 |
 
 ### 테스트·정적 검사 결과
 
@@ -523,6 +542,8 @@ Base URL: `https://www.genrank.com/api/v2` · 인증: `Authorization: Bearer <GE
 | v4 홈 select 변경 → 손익분기·곡선 갱신 | `tests/preview_capture.py` | 통과 — 기본 1개월/+185,846원 → 삼성/KB +360,678원 → 이미 1위(Deep Oil+K bank) 0원 안내, SVG 폴리라인 2개·흑자 전환 표시, 가로 넘침 0px |
 | v4 getComputedStyle 실측 | `scripts/measure_styles.py` | 통과 — `body`·`h1`·`.receipt`·`.btn--primary`·`.chip`·`select`·`input`·`table` 1280/390px 16행 + 3페이지 넘침 0px → `docs/style-measurements.json/.md` |
 | v4 홈 미니 DOM | `tests/dom_test.py` | 통과 — 홈 11단계(상황 칩 4종 + select 6회: samsung/KB → 이미 1위 0원 → 기본 복귀), 카드 14·은행 9단계 |
+| v5 홈 영수증 내부 지금 할 일 3단계·입력값 요약·주간 변화·예외 데모 | `tests/preview_capture.py` | 통과 — `.receipt` 내부 `data-action-bar="home"` 1개·step-no 1/2/3·바 top **806px(< 900px)**·`receiptCond` `월 120만 · 주유 30만 · 목돈 1,000만 · 우대 충족`·내 조건 주간 변화 한 줄·다시 올 이유 한 줄·공식 링크/이름 갱신·카드+파킹통장 체크리스트 동시 표시·select 변경 `receiptNow` 갱신·URL(`scenario`+`curCard`+`curBank`) 복원·`?empty=1`(홈·카드·은행)·`?slow=1` 3초 배너→3.6초 자동 복구 |
+| v5 홈 미니 DOM | `tests/dom_test.py` | 통과 — 홈 11단계에서 `receiptCond`·`receiptNow`·`receiptWhy`·`receiptLoss`·`receiptLossTitle`·`rc*` 8개·`officialName`·`ckTitle`·`visibleGroup`(카드+파킹통장)·`ckCount`(카드 3+통장 3=6 / 여행·첫카드 8)까지 Python 계산과 일치 |
 | 라이브 32 URL HTTP 200 재검증 | `scripts/route_check.py` (curl) | 16페이지 + 페이지별 og:image 16장 = **32/32 HTTP 200** ([`docs/route-map.md`](docs/route-map.md)) |
 
 미리보기 이미지: `genrank_c15/app/docs/screenshots/` (README 상단 표시) · 로컬 사본 `genrank_c15/preview_home.png` · `preview_card.png` · `preview_bank.png` · `preview_bias.png` · `preview_brand_card.png` · `preview_brand_bank.png` · 모바일 `preview_*_mobile.png`

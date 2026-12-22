@@ -211,6 +211,9 @@ def main() -> int:
     site = ssg.Site()
     terms = json.loads((APP_DIR / "data" / "terms_official.json").read_text(encoding="utf-8"))
     ck_len = {c["slug"]: len(c["checklist"]) for c in terms["cards"]}
+    ck_len_bank = {b["slug"]: len(b["checklist"]) for b in terms["banks"]}
+    card_by_slug = {c["slug"]: c for c in site.cards}
+    bank_by_slug = {b["slug"]: b for b in site.banks}
     home_expect = []
     for desc, action, sid, cur in [
         ("initial(commute)", None, "commute", {}),
@@ -234,6 +237,12 @@ def main() -> int:
         sc = next(x for x in ssg.MINI_SCENARIOS if x["id"] == sid)
         v = ssg.wallet_view(site, sc)
         sw = ssg.calc.switch_plan(sc["card"], sc["bank"], cur.get("curCard"), cur.get("curBank"), site.cards, site.banks)
+        ai_card = next(c for c in site.cards if c["display_name"] == v["aiCardName"])
+        best_card = card_by_slug[v["bestCardSlug"]]
+        ai_bank = next(b for b in site.banks if b["full_name"] == v["aiBankName"])
+        best_bank = bank_by_slug[v["bestBankSlug"]]
+        cur_card = card_by_slug[sw["curCardSlug"]]
+        cur_bank = bank_by_slug[sw["curBankSlug"]]
         home_expect.append({
             "desc": desc,
             "action": action,
@@ -247,12 +256,23 @@ def main() -> int:
                 "scBankDiff": ssg.signed_won(v["bankDiff"]),
                 "scAiTotalNet": ssg.won(v["aiTotal"]), "scBestTotalNet": ssg.won(v["bestTotal"]),
                 "scTotalDiff": ssg.signed_won(v["totalDiff"]),
+                "receiptCond": ssg.receipt_cond_short(sc),
+                "receiptLoss": ssg.signed_won(v["totalDiff"]),
+                "receiptLossTitle": ssg.won(v["totalDiff"]),
+                "receiptWhy": ssg.receipt_why_text(ai_card["display_name"], ai_bank["full_name"], best_card["display_name"], best_bank["full_name"], v["totalDiff"]),
+                "receiptNow": ssg.receipt_now_text(best_card["display_name"], best_bank["full_name"], cur_card["display_name"], cur_bank["full_name"], sw),
+                "rcAiCardName": v["aiCardName"], "rcAiCardNet": ssg.won(v["aiCardNet"]),
+                "rcAiBankName": v["aiBankName"], "rcAiBankNet": ssg.won(v["aiBankNet"]),
+                "rcBestCardName": v["bestCardName"], "rcBestCardNet": ssg.won(v["bestCardNet"]),
+                "rcBestBankName": v["bestBankName"], "rcBestBankNet": ssg.won(v["bestBankNet"]),
+                "officialName": best_card["display_name"],
+                "ckTitle": best_card["display_name"] + " · " + best_bank["full_name"],
                 "swVerdict": ssg.switch_verdict_sentence(sw),
                 "swBreak": "손익분기점: " + ssg.break_even_sentence(sw),
                 "swCurLegend": ssg.won(sw["cur12"]), "swBestLegend": ssg.won(sw["best12"]),
             },
-            "visibleGroup": v["bestCardSlug"],
-            "ckCount": f"· 0 / {ck_len[v['bestCardSlug']]} 확인",
+            "visibleGroup": v["bestCardSlug"] + "," + v["bestBankSlug"],
+            "ckCount": f"· 0 / {ck_len[v['bestCardSlug']] + ck_len_bank[v['bestBankSlug']]} 확인",
         })
     rc |= run_dom("home", dist / "index.html", home_expect)
 

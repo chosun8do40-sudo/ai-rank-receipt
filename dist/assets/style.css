@@ -108,7 +108,7 @@ p { margin: 0 0 12px; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 12px 18px; border: 1px solid var(--ink); border-radius: 0;
-  font-size: 15px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25;
+  font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25;
   text-decoration: none; transition: background-color .12s ease, color .12s ease, border-color .12s ease;
 }
 .btn--primary { background: var(--forest); border-color: var(--forest); color: var(--paper); }
@@ -428,16 +428,55 @@ details.assumptions li { margin-bottom: 4px; }
 }
 
 /* ── 이번 주 변동 배너 (홈 최상단) ──────────────────────── */
-.week-banner { background: var(--white); border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); padding: 12px 0 10px; }
+.week-banner { background: var(--white); border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); padding: 9px 0 8px; }
 .week-kicker { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--forest); margin: 0 0 6px; }
 .week-kicker strong { color: var(--ink); }
 .week-list { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 4px; }
 .week-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
 .week-list li strong { color: var(--ink); }
 .week-list a { color: var(--forest); }
+.week-line { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.week-line strong { color: var(--ink); }
+.week-line a { color: var(--forest); }
+
+/* ── 홈: 단일 결론 영수증이 첫 화면 (영수증 헤드라인 h1 · 리드 · 예외 데모 링크) ─ */
+.receipt-h1 { margin: 2px 0 8px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.045em; line-height: 1.14; }
+.receipt > .kicker { margin-bottom: 8px; }
+.lede--receipt { font-size: 15px; max-width: none; margin: 0 0 8px; }
+.paper-head a { color: var(--forest); }
+
+/* ── 영수증 상단 입력값 요약 줄 ──────────────────────────── */
+.receipt-cond {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  margin: 0 0 6px; padding: 6px 10px; border: 1px solid var(--ink); background: #f1f5f4;
+  font-size: 15px; transition: background-color .45s ease;
+}
+.receipt-cond.flash { background: #d7ebe8; }
+.receipt-cond .rc-label { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; color: var(--forest); }
+.receipt-cond strong { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.receipt-cond .rc-now { flex-basis: 100%; font-size: 12.5px; color: var(--ink-2); }
+.week-mine { margin: 8px 0 0; padding: 7px 10px; border-left: 3px solid var(--burgundy); background: #fbf3f4; font-size: 13px; color: var(--ink); }
+.week-mine strong { color: var(--burgundy); }
+
+/* ── 지금 할 일 3단계 (영수증 안 고정 실행 액션 바) ─────────── */
+.action-bar--steps { background: var(--paper); border: 1px solid var(--ink); padding: 14px 16px; margin-top: 14px; }
+.steps-head { margin: 0 0 10px; font-size: 14.5px; line-height: 1.5; }
+.steps-head strong { letter-spacing: -0.02em; }
+.steps-head .small { display: block; margin-top: 2px; }
+.step-no {
+  display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; line-height: 1;
+  padding: 3px 5px; margin-right: 6px; border: 1px solid currentColor; vertical-align: 1px;
+}
+.official-name { font-weight: 800; margin-left: 4px; }
+.steps-print { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 0; }
+.action-bar--steps .copy-msg { min-height: 1.2em; margin: 6px 0 0; }
+.brand-proof { margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--ink); background: var(--white); font-size: 13px; color: var(--ink-2); }
+.brand-proof strong { color: var(--ink); }
+.brand-proof a { color: var(--forest); }
 
 /* ── AI 오추천 손실액 영수증 (단일 핵심 결론) ─────────────── */
-.loss-receipt-section { margin-top: clamp(16px, 2.6vw, 26px); }
+.loss-receipt-section { margin-top: clamp(10px, 1.6vw, 18px); }
+.loss-receipt-section .receipt > .scenario-chips { margin: 6px 0 10px; }
 .receipt { border-width: 2px; }
 .receipt-title { margin: 2px 0 8px; font-size: clamp(20px, 3vw, 28px); line-height: 1.32; letter-spacing: -0.03em; }
 .loss-figure { font-family: var(--mono); color: var(--burgundy); font-weight: 800; white-space: nowrap; }
@@ -496,7 +535,10 @@ details.assumptions li { margin-bottom: 4px; }
   .curve-svg .lbl-axis { font-size: 15px; }
   .curve-svg .lbl-be { font-size: 15px; }
   .week-list li { font-size: 13px; }
-  .chip--situation { flex: 1 1 100%; }
+  .week-line { font-size: 13px; }
+  .receipt-cond strong { font-size: 15.5px; }
+  .steps-head .small { display: block; }
+  .chip--situation { flex: 1 1 calc(50% - 4px); min-width: 0; }
   .action-buttons .btn { flex: 1 1 100%; }
   .chip { min-height: 44px; padding: 6px 11px; }
   .masthead nav a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-22T14:09:05+09:00",
+ "measured_at": "2026-12-22T14:43:38+09:00",
  "browser": "Playwright Chromium headless 160.0.8195.19",
  "viewports": {
   "desktop": 1280,
@@ -38,7 +38,7 @@
    "display": "block",
    "rect": {
     "w": 1280,
-    "h": 13984
+    "h": 11820
    },
    "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
   },
@@ -49,9 +49,9 @@
    "viewport": "desktop",
    "width": 1280,
    "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
-   "fontSize": "56px",
+   "fontSize": "44px",
    "fontWeight": "800",
-   "lineHeight": "62.72px",
+   "lineHeight": "50.16px",
    "color": "rgb(28, 25, 23)",
    "backgroundColor": "rgba(0, 0, 0, 0)",
    "padding": "0 0 0 0",
@@ -59,10 +59,10 @@
    "minHeight": "0",
    "display": "block",
    "rect": {
-    "w": 780,
-    "h": 188
+    "w": 708,
+    "h": 101
    },
-   "textSample": "AI 1위를 그대로 믿으면,내 지갑에서 1년에 185,846원이 빠져나갑니다."
+   "textSample": "AI 1위를 그대로 1년 쓰면, 내 지갑에서 연 185,846원이 빠져나갑니다"
   },
   {
    "page": "/",
@@ -82,9 +82,9 @@
    "display": "block",
    "rect": {
     "w": 780,
-    "h": 1585
+    "h": 2074
    },
-   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 기본 시나리오 AI"
+   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
   },
   {
    "page": "/",
@@ -93,20 +93,20 @@
    "viewport": "desktop",
    "width": 1280,
    "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
-   "fontSize": "15px",
+   "fontSize": "14px",
    "fontWeight": "700",
-   "lineHeight": "18.75px",
+   "lineHeight": "17.5px",
    "color": "rgb(250, 249, 246)",
    "backgroundColor": "rgb(19, 78, 74)",
-   "padding": "12 18 12 18",
+   "padding": "10 14 10 14",
    "borderRadius": "0px",
-   "minHeight": "auto",
+   "minHeight": "44",
    "display": "flex",
    "rect": {
-    "w": 246,
-    "h": 45
+    "w": 162,
+    "h": 44
    },
-   "textSample": "AI 오추천 손실액 영수증 보기 →"
+   "textSample": "1내 조건 링크 복사"
   },
   {
    "page": "/",
@@ -147,7 +147,7 @@
    "minHeight": "44",
    "display": "block",
    "rect": {
-    "w": 346,
+    "w": 345,
     "h": 44
    },
    "textSample": "01. 신한카드 Mr.Life (AI 1위 · 기본값)02. 신한카드 Deep Oil (GenRank 2위)"
@@ -214,7 +214,7 @@
    "display": "block",
    "rect": {
     "w": 390,
-    "h": 20591
+    "h": 18155
    },
    "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
   },
@@ -225,9 +225,9 @@
    "viewport": "mobile",
    "width": 390,
    "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
-   "fontSize": "32px",
+   "fontSize": "28px",
    "fontWeight": "800",
-   "lineHeight": "35.84px",
+   "lineHeight": "31.92px",
    "color": "rgb(28, 25, 23)",
    "backgroundColor": "rgba(0, 0, 0, 0)",
    "padding": "0 0 0 0",
@@ -235,10 +235,10 @@
    "minHeight": "0",
    "display": "block",
    "rect": {
-    "w": 358,
-    "h": 107
+    "w": 326,
+    "h": 128
    },
-   "textSample": "AI 1위를 그대로 믿으면,내 지갑에서 1년에 185,846원이 빠져나갑니다."
+   "textSample": "AI 1위를 그대로 1년 쓰면, 내 지갑에서 연 185,846원이 빠져나갑니다"
   },
   {
    "page": "/",
@@ -258,9 +258,9 @@
    "display": "block",
    "rect": {
     "w": 358,
-    "h": 1905
+    "h": 3136
    },
-   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 기본 시나리오 AI"
+   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
   },
   {
    "page": "/",
@@ -269,20 +269,20 @@
    "viewport": "mobile",
    "width": 390,
    "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
-   "fontSize": "15px",
+   "fontSize": "14px",
    "fontWeight": "700",
-   "lineHeight": "18.75px",
+   "lineHeight": "17.5px",
    "color": "rgb(250, 249, 246)",
    "backgroundColor": "rgb(19, 78, 74)",
-   "padding": "12 18 12 18",
+   "padding": "10 14 10 14",
    "borderRadius": "0px",
-   "minHeight": "auto",
+   "minHeight": "44",
    "display": "flex",
    "rect": {
-    "w": 358,
-    "h": 45
+    "w": 292,
+    "h": 44
    },
-   "textSample": "AI 오추천 손실액 영수증 보기 →"
+   "textSample": "1내 조건 링크 복사"
   },
   {
    "page": "/",
@@ -301,7 +301,7 @@
    "minHeight": "44",
    "display": "flex",
    "rect": {
-    "w": 328,
+    "w": 159,
     "h": 48
    },
    "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
@@ -323,7 +323,7 @@
    "minHeight": "44",
    "display": "block",
    "rect": {
-    "w": 328,
+    "w": 326,
     "h": 44
    },
    "textSample": "01. 신한카드 Mr.Life (AI 1위 · 기본값)02. 신한카드 Deep Oil (GenRank 2위)"
