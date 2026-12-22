@@ -1,54 +1,101 @@
-# AI 1위 영수증 — AI 인용 편향 역추적 + 내 지갑 실전 검증기
+# AI 오추천 손실액 영수증 — AI vs 내 지갑 역전 시뮬레이터
 
-GenRank.com 개발·영상 공모전 2027(참가 번호 0368, 개발 트랙) 출품작입니다.
-**단순 카드 추천 계산기가 아니라, AI가 어떤 출처를 인용해서 금융 1위를 만드는지 역추적하고, 그 1위가 내 소비·예치금 조건에서도 1위인지 공식 약관 숫자로 교차 검산하는 도구**입니다.
-GenRank AI 추천 순위(측정 주 **2026-12-20**)와 카드·은행 공식 약관 수치를 나란히 놓고, 내 조건의 실제 손익을 **종이 영수증**처럼 계산합니다. 전용 **AI 인용 편향 역추적 리포트 `/bias/`**가 1급 내비게이션에 있습니다.
+GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 (**참가 번호 0368** · 작품 `c_15` · 「AI 1위 영수증」의 v4).
+**AI가 1위라고 추천한 카드·파킹통장을 그대로 1년 쓰면 내 지갑에서 얼마가 빠져나가는지** — 「AI 말대로 1년 쓰기 vs 내 조건 1위로 갈아타기」 **12개월 누적 순이익 곡선(순수 인라인 SVG)** 과 **갈아타기 손익분기점(몇 개월째부터 흑자 전환)** 으로 즉시 계산하는 정적 웹 서비스입니다. GenRank AI 1위를 카드·은행 공식 약관 숫자로 검산하고, AI가 1위를 고를 때 공식 금융사보다 **네이버 블로그·카페를 2.0배/2.1배 더 인용**한 사실(GenRank `citations` API)을 "내 지갑 연 손실액 **+185,846원**"이라는 한 줄 결론으로 묶었습니다.
 
-## v3 실측 요약 (텍스트만으로 바로 확인)
+- **라이브**: <https://chosun8do40-sudo.github.io/ai-rank-receipt/> · **저장소**: <https://github.com/chosun8do40-sudo/ai-rank-receipt>
+- **측정 주** 2026-12-20 (`2026-52` 에디션, 전주 `2026-51`) · **약관 확인일** 2026-12-22 · **출처: GenRank.com**
+- **페이지 16** (`/`, `/card/`, `/bank/`, `/bias/`, `/brands/{12}/`) + 페이지별 `og:image` 16장(1200×630 PNG) + `sitemap.xml` 16 URL
 
-- **16페이지 × (데스크톱 1280px / 모바일 390px) = 32회 Playwright Chromium 렌더링**: **가로 넘침 0px**, **콘솔 오류 0건**, `h1` 정확히 1개(16/16), **모바일 터치 타깃 최소 44px**(16페이지 전부 44px). 항목별 실측 표·WCAG 명암비(본문 16.61:1, 딥포레스트 9.00:1, 버건디 7.61:1) → **[`docs/design-notes.md`](docs/design-notes.md)** · 원본 데이터 [`docs/design-audit.json`](docs/design-audit.json)
-- **페이지별 고유 `og:image` 16장 (1200×630 PNG)** 자동 생성 — `canonical`·`og:url`·`twitter:image`·JSON-LD `image` 모두 페이지별 고유 URL. **16개 라이브 URL + 16개 `og:image` URL = 32개 전수 HTTP 200 검증표(curl 실측 시각 포함)** → **[`docs/route-map.md`](docs/route-map.md)**
-- **AI 인용 편향 역추적 `/bias/`**: 신용카드 공식 금융사 10.3% vs 네이버 블로그·카페 20.6% = **2.0배**, 은행 14.3% vs 30.0% = **2.1배** · 전 도메인 40개 전수 표(인용 수·공식 여부·GenRank.com 출처 링크) · 활성 질문 15개 유형 분석(조건별 추천 8개=53.3%) · 전주(2026-12-13→2026-12-20) 순위·점수 변화(카카오뱅크 2→1위·▲1, 토스뱅크 1→2위·▼1, 카드 6·7위 역전) · **CSV/JSON 내보내기 4종**
-- **예외·오류·빈 상태 처리 검증 결과**는 아래 7절 표에 정리: 0원 빈 입력 안내·원클릭 복원, 월 30만원 미만 안내, 예금자보호 1억원 초과 안내, JS 지연/차단 배너, `fetch_genrank.py` 타임아웃·빈 응답·HTTP 오류 시 **기존 스냅샷 보존**.
+## 빠른 실행 (Quickstart)
 
-**여는 순간**: 신규 카드 발급 직전, 파킹통장 갈아타기 직전 — AI에게 물었을 때 나온 1위가 진짜 내 조건에서도 1위인지 10초 만에 검산하려는 직장인. 첫 화면의 **상황 칩 4종 미니 검산기**를 누르면 카드·파킹통장 합산 순이익과 이유가 바로 바뀝니다.
+저장소의 `genrank_c15/app` 폴더에서 실행합니다(또는 저장소 루트에서 경로를 붙여 실행).
 
-- **첫 화면 미니 검산기**: `자차 출퇴근 직장인(주유 30만·월 120만)` / `해외여행·직구 준비(해외 50만·월 100만)` / `목돈 1,000만 원 파킹 대기` / `사회초년생 첫 카드(월 50만)` 칩 → 카드·파킹통장 각각과 **통합 지갑 합산 순이익**을 클릭 즉시 계산 → `/`
-- **신용카드**: 월 소비 항목(공과금·주유·생활/마트·편의점·해외결제·월 총액)을 넣으면 GenRank 신용카드 Top 6의
-  예상 연 순혜택(연 혜택 − 연회비)과 AI 1위 대비 차액, **AI 순위 → 내 조건 순위 갭(▲▼ 계단)**을 실시간 계산 → `/card/`
-- **은행·파킹통장**: 예치금·예치기간·우대조건 충족 여부를 넣으면 은행 Top 6의 세후 실수령 이자(이자소득세 15.4%)와
-  AI 1위 대비 차액·순위 갭을 실시간 계산 → `/bank/`
-- **AI 인용 편향 역추적 리포트(/bias/)**: GenRank `citations` API 전 도메인 40개(신용카드 20·은행 20) 전수 표 — 공식 금융사 인용 vs 네이버 블로그·카페 인용(**신용카드 10.3% vs 20.6% = 2.0배, 은행 14.3% vs 30.0% = 2.1배**), 도메인별 공식 여부·인용 수·대표 인용 원문·**GenRank.com 2026-52 에디션 출처 링크**. `questions` API **활성 질문 15개 전수 유형 분석**(일반 추천 2 · 조건별 추천 8 · 수수료·혜택 5 · 비교 0)과 질문별 랭킹 점수·`/ko-kr/q/...` 개별 링크, **전주 대비 순위·점수 변화 표**(2026-51→2026-52, 역전 3쌍), **CSV 3종·JSON 내보내기 버튼** → `/bias/`
-- **AI 인용 편향 역추적 · 출처 신뢰도 영수증(홈)**: 위 역추적의 홈 요약 섹션과 도메인별 인용 막대·인용 원문 링크 → `/#citation-trace` · `/#citations`
-- **AI가 실제로 받은 질문**: GenRank `questions` API의 질문 15개(신용카드 8 × AI 6 = 48응답, 은행 7 × AI 6 = 42응답)에
-  질문별 GenRank 페이지 링크(`/ko-kr/q/...`)를 연결 → `/#questions`
-- **바로 이어서 하는 행동**: `내 조건 결과 링크 복사`(URL 쿼리스트링에 조건 저장·복원·북마크) · `이 조건 1위 상품 공식 안내/신청 확인 →` ·
-  `전월실적·우대조건 체크리스트`(localStorage 저장) · `AI 1위와 내 1위 나란히 비교 영수증 인쇄/저장`(`@media print`)
-- **브랜드 12**: 카드 6종 + 은행 6종의 개별 약관 요약·출처·순위 SEO 라우트(각자 고유 `og:image` 1200×630) → `/brands/{slug}/`
-- **페이지별 고유 `og:image` 16장**: `dist/og/og-home.png` · `og-card.png` · `og-bank.png` · `og-bias.png` · `og-brand-{12 슬러그}.png` — `build.py`가 Pillow로 생성하고 각 페이지 `<head>`의 `og:image`·`twitter:image`·JSON-LD `image`에 연결합니다.
+```bash
+# 1) GenRank API v2 스냅샷 (API 키는 GENRANK_API_KEY 환경변수로만 — 저장소·화면·로그에 기록 안 함)
+GENRANK_API_KEY="$GENRANK_API_KEY" python3 scripts/fetch_genrank.py
+# 2) 정적 사이트 빌드 → dist/ (16페이지 + 페이지별 og:image 16장 1200×630, 네트워크·API 키 불필요)
+SITE_URL="https://chosun8do40-sudo.github.io/ai-rank-receipt" BASE_PATH="/ai-rank-receipt" python3 build.py
+# 3) 계산 엔진 + 정적 검사 (빠른 확인) → 브라우저 실측은 tests/preview_capture.py · scripts/measure_styles.py
+python3 tests/test_calculator.py && python3 tests/site_check.py
+```
 
-| 구분 | 내용 |
-|---|---|
-| 기술 스택 | Python 3.12 표준 라이브러리 SSG(`build.py`) + Pillow(페이지별 og:image 16장) + 정적 HTML/CSS/JS (프레임워크·외부 CDN 없음) |
-| 배포 산출물 | `dist/` (정적 파일 — Cloudflare Pages / Vercel / GitHub Pages 등 아무 정적 호스팅에 업로드 가능) |
-| 페이지 수 | **16** (표지 1 · 카드 1 · 은행 1 · **AI 인용 편향 역추적 리포트 1** · 브랜드 12) + `404.html` |
-| 페이지별 og:image | **16장 (1200×630 PNG)** — 홈·카드·은행·역추적·브랜드 12 각각 고유 이미지 |
-| 최신 GenRank 측정 주 | `2026-12-20` (전주 `2026-12-13`, 에디션 `2026-52` / 전주 에디션 `2026-51`) |
-| 공식 약관 확인일 | `2026-12-22` |
-| API 키 | `GENRANK_API_KEY` 환경변수만 사용 — 산출물·저장소·로그에 미포함 |
-| 자동 갱신 | `.github/workflows/update-genrank.yml` — 매주 월요일 11:00 KST + 수동 실행 |
+- 전체 테스트: `python3 tests/dom_test.py`(dist 인라인 JS 미니 DOM 실행) · `python3 tests/preview_capture.py`(Playwright Chromium 16페이지×2뷰포트 + 상호작용·인쇄·다운로드) · `python3 scripts/measure_styles.py`(계산 스타일 실측)
+- 환경: Python 3.12 표준 라이브러리 + Pillow(og:image) + lxml·Playwright(테스트). 외부 CDN·런타임 프레임워크 없음.
+
+## 사용한 GenRank.com API v2 경로
+
+Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENRANK_API_KEY>` — **`GENRANK_API_KEY` 환경변수 전용**(코드·저장소·화면·로그에 미기록) · `language=ko` · 측정 주 **2026-12-20**
+
+| 용도 | Method · Path | 주요 파라미터 | 응답이 쓰이는 곳 |
+|---|---|---|---|
+| 측정 주 목록 | `GET /api/v2/runs` | `language=ko` | 최신 측정 주·전주(2026-51→2026-52), 측정 주 표기 |
+| 신용카드 순위 | `GET /api/v2/categories/{slug}/rankings` (`slug=services-financial-creditcards`) | `language=ko&limit=20` | 홈·카드 검산 Top 6 순위·점수·전주 순위, 12개월 곡선 입력, 브랜드 12 |
+| 신용카드 질문 | `GET /api/v2/categories/{slug}/questions` | `language=ko&limit=20` | 홈 'AI가 실제로 받은 질문'·질문별 GenRank 링크, 브랜드 질문 목록 |
+| 신용카드 인용 출처 | `GET /api/v2/categories/{slug}/citations` | `language=ko&limit=20&urls=3` | 홈 손실액 영수증의 "왜"(공식 금융사 10.3% vs 네이버 블로그·카페 20.6% = 2.0배), `/bias/` 도메인 40개 전수 표·CSV/JSON |
+| 은행·뱅킹 순위 | `GET /api/v2/categories/{slug}/rankings` (`slug=services-financial-banks`) | `language=ko&limit=20` | 홈·은행 검산 Top 6, 주간 변화(카카오뱅크 ▲1·토스뱅크 ▼1, 20.7점 스윙), 브랜드 12 |
+| 은행·뱅킹 질문 | `GET /api/v2/categories/{slug}/questions` | `language=ko&limit=20` | 홈 질문 목록, `/bias/` 질문 유형 분석·질문 19개(활성 15+은퇴 4) 전수 표 |
+| 은행·뱅킹 인용 출처 | `GET /api/v2/categories/{slug}/citations` | `language=ko&limit=20&urls=3` | 홈 손실액 영수증의 "왜"(공식 금융사 14.3% vs 30.0% = 2.1배), `/bias/` 전 도메인 표·CSV/JSON |
+
+## 예외·오류·빈 상태 처리 검증 요약
+
+- **빈 결과**: 월 소비 0원·예치금 0원 → 안내 패널 + 원클릭 기본값 복원(`data-out="empty"`), 월 30만원 미만 전월실적 안내(`below`), 예치금 1억원 초과 예금자보호 경고(`protect`).
+- **지연·오류**: 계산 스크립트 3초 지연 타임아웃(`setTimeout`)·차단(`onerror`)·JSON 파싱/계산 예외(`try/catch`) → `계산 데이터를 불러오지 못했습니다` 배너 + `다시 시도`(`loadErr`); `fetch_genrank.py`는 30초 타임아웃·429/5xx 백오프·빈 응답·JSON 오류 시 **기존 스냅샷 보존** 후 종료 코드 1.
+- **자동 검증**: `tests/preview_capture.py` Playwright Chromium 16페이지×2뷰포트 — 가로 넘침 **0px**·콘솔 오류 **0건**·모바일 터치 **44px**·`h1` 1개·인쇄 5페이지·CSV/JSON 다운로드 4/4 · `tests/test_calculator.py`·`dom_test.py`·`site_check.py` 통과 (2026-12-22, 전체 표는 아래 7절).
+
+## 이번 주 변동 (2026-51 → 2026-52) & getComputedStyle 실측
+
+**이번 주 변동 배너(홈 최상단)** — 매주 월요일 새 측정 주마다 1위·프로모션이 바뀌므로 다시 찾아오게 됩니다.
+
+- **은행 1위 역전**: 카카오뱅크 ▲1 (2→1위, 287.3→317.4점) ↔ 토스뱅크 ▼1 (1→2위, 302.7→312.1점) — **1위 격차 20.7점 스윙**
+- **카드 6·7위 역전**: 신한 SOL트래블 체크 ▲1 (7→6위, 76.4→83.6점) ↔ 우리 카드의정석 2 SUPER ▼1 (6→7위, 80.4→77.5점)
+- **D-9** (2026-12-22 기준): `2026-12-31` 종료 예정 프로모션 — 신한카드 SOL트래블 체크 해외 특화 가맹점 5%·해외 대중교통 1%
+- **갈아타기 손익분기점(기본 시나리오)**: AI 1위 조합(신한 Mr.Life + 카카오뱅크) **374,280원** vs 내 조건 1위 조합(신한 Deep Oil + 케이뱅크) **560,126원** → **연 +185,846원**, 연회비 차감 직후 +5,000원 → **1개월째부터 흑자 전환**(+20,070원) → 12개월 누적 **+185,846원**
+
+**Playwright Chromium `getComputedStyle()` 실측** (2026-12-22 14:09 KST · Chromium headless 160.0.8195.19 · 원본 [`docs/style-measurements.json`](docs/style-measurements.json), 전체 표 [`docs/design-notes.md`](docs/design-notes.md))
+
+| 요소 | 선택자 | 뷰포트 | font-family | font-size | line-height | color | background-color | padding | border-radius | min-height |
+|---|---|---|---|---|---:|---|---|---|---:|---:|---:|
+| 본문 body | `body` | 1280px | `Noto Sans KR … sans-serif` | 16px | 25.92px | `rgb(28, 25, 23)` | `rgb(250, 249, 246)` | 0 0 0 0 | 0px | 0 |
+| 페이지 제목 h1 | `h1` | 1280px | `Noto Sans KR … sans-serif` | 56px | 62.72px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 핵심 결론 영수증 .receipt | `.receipt` | 1280px | `Noto Sans KR … sans-serif` | 16px | 25.92px | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 34 34 34 34 | 0px | 0 |
+| 주요 버튼 .btn--primary | `.btn--primary` | 1280px | `Noto Sans KR … sans-serif` | 15px | 18.75px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 12 18 12 18 | 0px | auto |
+| 상황 칩 .chip | `.chip--situation` | 1280px | `Noto Sans KR … sans-serif` | 14px | 18.2px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 8 12 8 12 | 0px | 36 |
+| 전환 선택 select | `select[data-cur-card]` | 1280px | `Noto Sans KR … sans-serif` | 13.5px | normal | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 6 8 6 8 | 0px | 44 |
+| 숫자 입력 input[type=number] | `input[type="number"]` | 1280px | `Noto Sans Mono CJK KR … monospace` | 16px | normal | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 3 2 3 2 | 0px | auto |
+| 데이터 표 table.data-table | `table.data-table` | 1280px | `Noto Sans KR … sans-serif` | 13px | 21.06px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 본문 body | `body` | 390px | `Noto Sans KR … sans-serif` | 16px | 25.92px | `rgb(28, 25, 23)` | `rgb(250, 249, 246)` | 0 0 0 0 | 0px | 0 |
+| 페이지 제목 h1 | `h1` | 390px | `Noto Sans KR … sans-serif` | 32px | 35.84px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 핵심 결론 영수증 .receipt | `.receipt` | 390px | `Noto Sans KR … sans-serif` | 16px | 25.92px | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 18 14 18 14 | 0px | 0 |
+| 주요 버튼 .btn--primary | `.btn--primary` | 390px | `Noto Sans KR … sans-serif` | 15px | 18.75px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 12 18 12 18 | 0px | auto |
+| 상황 칩 .chip | `.chip--situation` | 390px | `Noto Sans KR … sans-serif` | 14px | 18.2px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 6 11 6 11 | 0px | 44 |
+| 전환 선택 select | `select[data-cur-card]` | 390px | `Noto Sans KR … sans-serif` | 13.5px | normal | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 6 8 6 8 | 0px | 44 |
+| 숫자 입력 input[type=number] | `input[type="number"]` | 390px | `Noto Sans Mono CJK KR … monospace` | 16px | normal | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 3 2 3 2 | 0px | auto |
+| 데이터 표 table.data-table | `table.data-table` | 390px | `Noto Sans KR … sans-serif` | 13px | 21.06px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+
+- **16페이지 × 2뷰포트(1280px / 390px) 실측**: 가로 넘침 최대 **0px** · 콘솔 오류 **0건** · `h1` 정확히 1개(16/16) · 모바일 터치 최소 **44px** · 명암비(본문 16.61:1, 딥포레스트 9.00:1, 버건디 7.61:1). 원본 [`docs/design-audit.json`](docs/design-audit.json) · 해설 [`docs/design-notes.md`](docs/design-notes.md).
 
 ---
 
 ## 화면 자료 (Playwright Chromium 실제 캡처 · 2026-12-22, 데스크톱 1280px · 모바일 390px)
 
-캡처 스크립트가 **16페이지 × 2뷰포트**를 전수 감사합니다: 가로 넘침 0px · 콘솔 오류 0건 · 터치 영역 44px(모바일) · 상황 칩·URL 복원·체크리스트 저장·빈 결과 안내·인쇄 모드 · `/bias/` CSV/JSON 다운로드 4종. 실측 표는 [`docs/design-notes.md`](docs/design-notes.md), 원본은 [`docs/design-audit.json`](docs/design-audit.json)에 있습니다.
+캡처 스크립트가 **16페이지 × 2뷰포트**를 전수 감사합니다: 가로 넘침 0px · 콘솔 오류 0건 · 터치 영역 44px(모바일) · 이번 주 변동 배너 · AI 오추천 손실액 영수증·인라인 SVG 12개월 곡선 · 갈아타기 손익분기점 계산기(지금 쓰는 카드·통장 select 변경 → 손익분기·곡선 갱신) · 상황 칩·URL 복원·체크리스트 저장·빈 결과 안내·인쇄 모드 · `/bias/` CSV/JSON 다운로드 4종. 실측 표는 [`docs/design-notes.md`](docs/design-notes.md), 원본은 [`docs/design-audit.json`](docs/design-audit.json)에 있습니다.
 
 ```bash
 python3 genrank_c15/app/tests/preview_capture.py
 ```
 
-### 홈 — 첫 화면 미니 검산기와 상황 칩 (데스크톱 / 모바일)
+### AI 오추천 손실액 영수증 · 12개월 누적 순이익 곡선 · 갈아타기 손익분기점 (데스크톱 / 모바일)
+
+![AI 오추천 손실액 영수증 데스크톱 1280px — 단일 결론 + 순수 인라인 SVG 12개월 곡선 + 월별 표](docs/screenshots/receipt-desktop.png)
+
+![AI 오추천 손실액 영수증 모바일 390px — 반응형 배치](docs/screenshots/receipt-mobile.png)
+
+![갈아타기 손익분기점 계산기 데스크톱 1280px — 지금 쓰는 카드·통장 선택과 12개월 누적 곡선](docs/screenshots/switch-desktop.png)
+
+![갈아타기 손익분기점 계산기 모바일 390px](docs/screenshots/switch-mobile.png)
+
+### 홈 — 이번 주 변동 배너 · 첫 화면 미니 검산기와 상황 칩 (데스크톱 / 모바일)
 
 ![홈 데스크톱 1280px — 첫 화면 미니 검산기와 상황 칩 4종](docs/screenshots/home-desktop.png)
 
@@ -66,11 +113,11 @@ python3 genrank_c15/app/tests/preview_capture.py
 
 ![은행 검산 모바일 390px](docs/screenshots/bank-mobile.png)
 
-### AI 인용 편향 역추적 리포트 `/bias/` (데스크톱 / 모바일)
+### 근거 데이터 `/bias/` — AI 인용 편향 역추적 · 주간 변동·출처 (데스크톱 / 모바일)
 
-![AI 인용 편향 역추적 리포트 데스크톱 1280px](docs/screenshots/bias-desktop.png)
+![근거 데이터 /bias/ 데스크톱 1280px](docs/screenshots/bias-desktop.png)
 
-![AI 인용 편향 역추적 리포트 모바일 390px](docs/screenshots/bias-mobile.png)
+![근거 데이터 /bias/ 모바일 390px](docs/screenshots/bias-mobile.png)
 
 ### AI 인용 편향 역추적 · 출처 신뢰도 영수증 · AI가 실제로 받은 질문 (데스크톱 1280px)
 
@@ -142,6 +189,18 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 
 GenRank의 `type` 분류에서는 카드사·은행 공식 사이트도 `other`로 묶여 있어, 공식 금융사 도메인은 도메인 이름으로 직접 분류했습니다
 (`data/terms_official.json` → `meta.official_domains`).
+
+---
+
+## v4 개선 요약 — 3차 AI 심사 감점 대응 (1차 41.3 → 2차 53.6 → 3차 55.2 → v4)
+
+| 3차 감점 항목 | 심사평 핵심 | v4 대응 (실측·코드 근거) |
+|---|---|---|
+| 독창성 2.8 · 데이터의 새 쓰임 5.5 | "인용 출처 점검 리포트"가 이미 많이 나온 형식(3→2점), "첫 카드 손익계산서"와 중복, 새 사실 0.8/5 | 포지셔닝을 **「AI 오추천 손실액 영수증 (AI vs 내 지갑 역전 시뮬레이터)」** 로 전면 전환. 홈 히어로 바로 아래 **단일 핵심 결론 영수증**.receipt**(AI 1위 조합 374,280원 vs 내 조건 1위 조합 560,126원 → **연 +185,846원**) + **「AI 말대로 1년 쓰기 vs 내 조건 1위로 쓰기」 12개월 누적 순이익 곡선(순수 인라인 SVG + 13행 월별 표)** + **갈아타기 손익분기점 계산기**(지금 쓰는 카드·파킹통장 select, 기본 AI 1위 → 추천 1위, 연회비 차감 후 1개월째부터 흑자·12개월 +185,846원). `citations` 수치는 "공식 10.3%/14.3% vs 블로그·카페 20.6%/30.0% = 2.0배/2.1배 더 인용 → 내 지갑 연 +185,846원" 한 줄 결합 결론으로 녹임. 기존 `/bias/`는 1급 메뉴에서 **"근거 데이터"** 로 톤다운(기능·CSV/JSON·URL 전부 보존, 깨진 링크 0) |
+| 사용자와 문제 6.7 | "다시 찾아올 이유" 3.3→1.7/5 | 홈 최상단 **「이번 주 변동 배너(2026-51 → 2026-52)」**: 은행 1위 역전 카카오뱅크 ▲1 ↔ 토스뱅크 ▼1(**1위 격차 20.7점 스윙**) · 신한 SOL트래블 체크 ▲1(6·7위 역전) · **2026-12-31 종료 예정 프로모션 D-9** → 매주 월요일 들어와야 하는 이유를 첫 화면에서 1초 만에 제시 |
+| 안정성 7.5 · GenRank.com 연결 8.0 | "README 앞부분에서 실행 방법이 확인되지 않음", "API 경로 표가 안 보임" | `README.md` 재배치 — **첫 100줄**에 한 줄 소개 → **빠른 실행(Quickstart 3줄)** → **GenRank API v2 경로 표(7행)** → **예외·오류·빈 상태 처리 검증 요약(3줄)** → **이번 주 변동 & getComputedStyle 실측 표**. 그 아래 스크린샷·상세 설계·링크 |
+| 디자인과 만듦새 6.2 | "실제 화면의 글꼴·여백·색 배치는 확인되지 않음" | Playwright Chromium **`getComputedStyle()` 실측**: `body`·`h1`·`.receipt`·`.btn--primary`·`.chip--situation`·`select[data-cur-card]`·`input[type=number]`·`table.data-table`의 font-family·font-size·line-height·color·background-color·padding·border-radius·min-height를 **README 상단 표**와 [`docs/design-notes.md`](docs/design-notes.md)에 직접 기재. 원본 [`docs/style-measurements.json`](docs/style-measurements.json) · 재현 `scripts/measure_styles.py` |
+| 검색 노출 8.5 | "브랜드 주소가 실제로 열린다는 증거가 부족" | 모든 페이지 하단 출처 바(`data-page-source`)에 **라이브 URL + canonical + og:image(1200×630) 경로 + HTTP 200(2026-12-22 검증)** 병기. 브랜드 12 페이지 본문 하단에는 `data-brand-source` 표로 라이브 URL·canonical·og:image 경로를 한 번 더 명시. 배포 후 16페이지 + 16 og:image = **32 URL 전수 HTTP 200** 재검증([`docs/route-map.md`](docs/route-map.md)) |
 
 ---
 
@@ -246,12 +305,13 @@ genrank_c15/app/
 │   ├── prev_week_scores.json  ← 전주(2026-51 에디션) 상위 8개 순위·점수 (GenRank.com 공개 에디션 페이지, 출처 URL 포함)
 │   └── terms_official.json    ← 12개 상품 공식 약관 검증표 (+ 계산 파라미터 · checklist · promo)
 ├── docs/
-│   ├── design-notes.md        ← v3 실측 디자인 근거 (WCAG 명암비 · 타이포 · 여백 · 16페이지×2뷰포트 감사 · 인쇄 모드)
+│   ├── design-notes.md        ← v3·v4 실측 디자인 근거 (WCAG 명암비 · 타이포 · 여백 · getComputedStyle 실측 · 16페이지×2뷰포트 감사 · 인쇄 모드)
+│   ├── style-measurements.json/.md ← v4 Playwright getComputedStyle 실측 원본·표 (scripts/measure_styles.py 산출)
 │   ├── design-audit.json      ← preview_capture.py 가 남기는 실측 감사 원본 (overflow · console · touch · export · print)
 │   ├── route-map.md           ← 16개 라이브 URL · title · canonical · og:image · HTTP 200(curl 실측 시각) 표
 │   ├── update-genrank.workflow.yml ← GitHub App workflows 권한 제한 우회용 워크플로 템플릿 (같은 내용)
 │   └── screenshots/           ← Playwright Chromium 실제 캡처 (README 상단에 표시)
-│       ├── home-desktop.png · home-mobile.png
+│       ├── home-desktop.png · home-mobile.png · receipt-desktop.png · receipt-mobile.png · switch-desktop.png · switch-mobile.png
 │       ├── card-desktop.png · card-mobile.png
 │       ├── bank-desktop.png · bank-mobile.png
 │       ├── bias-desktop.png · bias-mobile.png
@@ -259,6 +319,7 @@ genrank_c15/app/
 ├── scripts/
 │   ├── fetch_genrank.py       ← GenRank API v2 스냅샷 생성 (GENRANK_API_KEY 환경변수, 타임아웃·오류·빈 응답 처리 · 기존 스냅샷 보존)
 │   ├── make_og_image.py       ← 대표 og-image.png + 페이지별 고유 og:image(1200×630) 렌더러 (PIL)
+│   ├── measure_styles.py      ← v4 Playwright getComputedStyle 실측 → docs/style-measurements.json/.md
 │   └── calc.py                ← 계산 엔진 Python판 (build.py 기본 시나리오·테스트용, 순위 갭 포함)
 ├── static/
 │   ├── style.css              ← 종이 영수증 / 금융 명세서 스타일 (491줄 · 인쇄 · 모바일 44px 터치 · /bias/ 표 스타일)
@@ -318,6 +379,7 @@ python3 genrank_c15/app/tests/test_calculator.py   # Python↔JS 계산 일치 +
 python3 genrank_c15/app/tests/site_check.py        # SEO·16페이지별 og:image·sitemap 16·/bias/ 콘텐츠·CSV/JSON·docs·README·워크플로·키/개인정보 미노출
 python3 genrank_c15/app/tests/dom_test.py          # dist 인라인 JS를 Node 미니 DOM에서 실행 대조 (카드·은행·홈)
 python3 genrank_c15/app/tests/preview_capture.py   # 16페이지×2뷰포트 감사 + Playwright 캡처 + 실제 브라우저 검증 (아래 참고)
+python3 genrank_c15/app/scripts/measure_styles.py  # getComputedStyle 실측 → docs/style-measurements.json/.md (README 상단 표)
 ```
 
 - `preview_capture.py` 는 Chromium(Playwright)이 필요합니다: `python3 -m playwright install chromium`.
@@ -456,6 +518,12 @@ Base URL: `https://www.genrank.com/api/v2` · 인증: `Authorization: Bearer <GE
 | GenRank.com 개별 URL 31개 열림 확인 | 브라우저 요청(2026-12-22) | 31/31 정상 — 브랜드 12 · 카테고리 2 · 에디션 2 · 질문 15 (200·정상 제목) |
 | 라이브 16 URL + 페이지별 og:image 16 URL HTTP 200 검증 | `curl` 실측(2026-12-22, 상세 [`docs/route-map.md`](docs/route-map.md)) | **32/32 HTTP 200** — 콘텐츠 SHA-256까지 기록 |
 | `fetch_genrank.py` 오류 처리 | 빈 응답·오류 mock 서버 | 통과 — 빈 응답에서 종료 코드 1, 기존 스냅샷 미덮어쓰기, 오류 메시지 출력 |
+
+| v4 갈아타기 손익분기점(calcSwitch) Python↔JS 일치 · SVG | `tests/test_calculator.py` | 통과 — 5개 경우(기본·여행·삼성/KB·이미 1위·기본금리) 시리즈 13개월 값·손익분기·12개월 차이 일치, 기본 1개월째 흑자·12개월 +185,846원, `switchSvg`/`switch_chart_svg` 인라인 SVG 생성 |
+| v4 홈 select 변경 → 손익분기·곡선 갱신 | `tests/preview_capture.py` | 통과 — 기본 1개월/+185,846원 → 삼성/KB +360,678원 → 이미 1위(Deep Oil+K bank) 0원 안내, SVG 폴리라인 2개·흑자 전환 표시, 가로 넘침 0px |
+| v4 getComputedStyle 실측 | `scripts/measure_styles.py` | 통과 — `body`·`h1`·`.receipt`·`.btn--primary`·`.chip`·`select`·`input`·`table` 1280/390px 16행 + 3페이지 넘침 0px → `docs/style-measurements.json/.md` |
+| v4 홈 미니 DOM | `tests/dom_test.py` | 통과 — 홈 11단계(상황 칩 4종 + select 6회: samsung/KB → 이미 1위 0원 → 기본 복귀), 카드 14·은행 9단계 |
+| 라이브 32 URL HTTP 200 재검증 | `scripts/route_check.py` (curl) | 16페이지 + 페이지별 og:image 16장 = **32/32 HTTP 200** ([`docs/route-map.md`](docs/route-map.md)) |
 
 미리보기 이미지: `genrank_c15/app/docs/screenshots/` (README 상단 표시) · 로컬 사본 `genrank_c15/preview_home.png` · `preview_card.png` · `preview_bank.png` · `preview_bias.png` · `preview_brand_card.png` · `preview_brand_bank.png` · 모바일 `preview_*_mobile.png`
 

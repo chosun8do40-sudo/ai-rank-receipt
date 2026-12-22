@@ -143,6 +143,11 @@ function applyAction(a) {
     const el = doc.querySelector(a.selector);
     if (!el) throw new Error('selector 없음: ' + a.selector);
     el.dispatch('click');
+  } else if (a.type === 'select') {
+    const el = doc.querySelector(`[${a.attr}]`);
+    if (!el) throw new Error('selector 없음: [' + a.attr + ']');
+    el.value = String(a.value);
+    el.dispatch('change');
   }
 }
 

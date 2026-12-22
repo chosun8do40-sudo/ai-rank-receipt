@@ -84,11 +84,12 @@ BANK_SCENARIOS = [
 ]
 
 
-def run_node_parity(cards, banks, card_scenarios, bank_scenarios):
+def run_node_parity(cards, banks, card_scenarios, bank_scenarios, switch_cases=None):
     node = find_node()
     if not node:
         return None, "node 없음"
-    payload = {"cards": cards, "banks": banks, "cardScenarios": card_scenarios, "bankScenarios": bank_scenarios}
+    payload = {"cards": cards, "banks": banks, "cardScenarios": card_scenarios, "bankScenarios": bank_scenarios,
+               "switchCases": switch_cases or []}
     runner = r"""
 const path = require('path');
 const fs = require('fs');
@@ -99,6 +100,8 @@ const out = {
   banks: input.bankScenarios.map(s => Calculator.calcBanks(s, input.banks)),
   scenarios: Calculator.SCENARIOS,
   wallets: Calculator.SCENARIOS.map(s => Calculator.calcWallet(s.card, s.bank, input.cards, input.banks)),
+  switches: (input.switchCases || []).map(c => Calculator.calcSwitch(c.card, c.bank, c.curCard, c.curBank, input.cards, input.banks)),
+  svg: (input.switchCases && input.switchCases.length) ? Calculator.switchSvg(Calculator.calcSwitch(input.switchCases[0].card, input.switchCases[0].bank, input.switchCases[0].curCard, input.switchCases[0].curBank, input.cards, input.banks)) : '',
   query: {
     cardParsed: Calculator.parseCardQuery('?total=800000&utility=abc&mart=99999999&fuel=100000'),
     cardBuilt: Calculator.buildCardQuery({total: 800000, utility: 100000, fuel: 0, mart: 100000, convenience: 50000, overseas: 400000, mileValue: 10, fuelPrice: 1700}),
@@ -142,7 +145,15 @@ def main() -> int:
     failures: list[str] = []
 
     # --- 1) Python vs JS parity -------------------------------------------------
-    js, err = run_node_parity(cards, banks, CARD_SCENARIOS, BANK_SCENARIOS)
+    switch_cases = [
+        {"card": None, "bank": None, "curCard": None, "curBank": None},
+        {"card": {"total": 1000000, "utility": 80000, "fuel": 0, "mart": 150000, "convenience": 70000, "overseas": 500000, "mileValue": 10, "fuelPrice": 1700},
+         "bank": {"principal": 3000000, "months": 6, "prefer": True}, "curCard": None, "curBank": None},
+        {"card": None, "bank": None, "curCard": "samsung-mileage-platinum", "curBank": "kb-kookmin"},
+        {"card": None, "bank": None, "curCard": "shinhan-deep-oil", "curBank": "k-bank"},
+        {"card": None, "bank": {"principal": 2000000, "months": 12, "prefer": False}, "curCard": "hyundai-zero-edition3", "curBank": "toss-bank"},
+    ]
+    js, err = run_node_parity(cards, banks, CARD_SCENARIOS, BANK_SCENARIOS, switch_cases)
     if err:
         print(f"[skip] JS parity: {err}")
     else:
@@ -174,6 +185,41 @@ def main() -> int:
             if py["bestSlug"] != jsr["bestSlug"] or py["aiTopSlug"] != jsr["aiTopSlug"]:
                 failures.append(f"bank best/aiTop {sc}: py={py['bestSlug']}/{py['aiTopSlug']} js={jsr['bestSlug']}/{jsr['aiTopSlug']}")
         print(f"[ok] JS-Python parity: cards {len(CARD_SCENARIOS)} scenarios, banks {len(BANK_SCENARIOS)} scenarios")
+
+        # --- 1a) 갈아타기 손익분기점(calcSwitch) Python↔JS 일치 + SVG 생성 ---------------------
+        for i, c in enumerate(switch_cases):
+            py = strip_float(calc.switch_plan(c["card"], c["bank"], c["curCard"], c["curBank"], cards, banks))
+            jsw = strip_float(js["switches"][i])
+            for k in ("months", "curCardSlug", "bestCardSlug", "curBankSlug", "bestBankSlug",
+                      "curCardAnnual", "bestCardAnnual", "curBankAnnual", "bestBankAnnual",
+                      "breakEven", "diff12", "cur12", "best12", "cardDiff12", "bankDiff12", "sameCard", "sameBank"):
+                if py[k] != jsw[k]:
+                    failures.append(f"switch parity case {i} {k}: py={py[k]} js={jsw[k]}")
+            if len(py["series"]) != len(jsw["series"]):
+                failures.append(f"switch parity case {i}: series length py={len(py['series'])} js={len(jsw['series'])}")
+            else:
+                for a, b in zip(py["series"], jsw["series"]):
+                    for k in ("m", "curCard", "bestCard", "curBank", "bestBank", "cur", "best", "diff"):
+                        if a[k] != b[k]:
+                            failures.append(f"switch parity case {i} m={a['m']} {k}: py={a[k]} js={b[k]}")
+        if "<svg" not in js.get("svg", "") or "흑자 전환" not in js.get("svg", ""):
+            failures.append("switchSvg: 인라인 SVG 또는 흑자 전환 표시 누락")
+        import build as ssg_svg  # noqa: PLC0415
+        py_svg = ssg_svg.switch_chart_svg(calc.switch_plan(None, None, None, None, cards, banks))
+        if "<svg" not in py_svg or "polyline" not in py_svg or "흑자 전환 1개월" not in py_svg:
+            failures.append("build.switch_chart_svg: 인라인 SVG/폴리라인/손익분기 표시 누락")
+        # 기본 시나리오 손익분기 기대값 (수계산): 0개월 연회비 차이 +5,000 / 1개월 +20,070 / 12개월 +185,846
+        sw0 = calc.switch_plan(None, None, None, None, cards, banks)
+        if sw0["breakEven"] != 1 or sw0["diff12"] != 185846 or sw0["cur12"] != 374280 or sw0["best12"] != 560126:
+            failures.append(f"switch default: be={sw0['breakEven']} diff12={sw0['diff12']} cur12={sw0['cur12']} best12={sw0['best12']}")
+        if sw0["series"][0]["diff"] != 5000 or sw0["series"][1]["diff"] != 20070:
+            failures.append(f"switch default series: m0={sw0['series'][0]['diff']} m1={sw0['series'][1]['diff']}")
+        if sw0["cardDiff12"] != 185000 or sw0["bankDiff12"] != 846:
+            failures.append(f"switch default parts: card={sw0['cardDiff12']} bank={sw0['bankDiff12']}")
+        sw_same = calc.switch_plan(None, None, "shinhan-deep-oil", "k-bank", cards, banks)
+        if not (sw_same["sameCard"] and sw_same["sameBank"]) or sw_same["breakEven"] is not None or sw_same["diff12"] != 0:
+            failures.append(f"switch same-best: {sw_same['breakEven']}/{sw_same['diff12']}")
+        print(f"[ok] 갈아타기 손익분기점(calcSwitch) {len(switch_cases)}종 Python↔JS 일치 · 기본 시나리오 1개월째 흑자 · 12개월 +185,846원 · SVG 생성")
 
         # --- 1b) 미니 검산기 상황 칩(4종) × 통합 지갑 → Python↔JS 일치 ---------------------------------
         import build as ssg  # noqa: PLC0415

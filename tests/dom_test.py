@@ -212,15 +212,28 @@ def main() -> int:
     terms = json.loads((APP_DIR / "data" / "terms_official.json").read_text(encoding="utf-8"))
     ck_len = {c["slug"]: len(c["checklist"]) for c in terms["cards"]}
     home_expect = []
-    for desc, action, sid in [
-        ("initial(commute)", None, "commute"),
-        ("chip travel", {"type": "click", "selector": '[data-scenario="travel"]'}, "travel"),
-        ("chip parking", {"type": "click", "selector": '[data-scenario="parking"]'}, "parking"),
-        ("chip firstcard", {"type": "click", "selector": '[data-scenario="firstcard"]'}, "firstcard"),
-        ("chip commute", {"type": "click", "selector": '[data-scenario="commute"]'}, "commute"),
+    for desc, action, sid, cur in [
+        ("initial(commute)", None, "commute", {}),
+        ("chip travel", {"type": "click", "selector": '[data-scenario="travel"]'}, "travel", {}),
+        ("chip parking", {"type": "click", "selector": '[data-scenario="parking"]'}, "parking", {}),
+        ("chip firstcard", {"type": "click", "selector": '[data-scenario="firstcard"]'}, "firstcard", {}),
+        ("chip commute", {"type": "click", "selector": '[data-scenario="commute"]'}, "commute", {}),
+        ("select current card samsung", {"type": "select", "attr": "data-cur-card", "value": "samsung-mileage-platinum"},
+         "commute", {"curCard": "samsung-mileage-platinum"}),
+        ("select current bank kb", {"type": "select", "attr": "data-cur-bank", "value": "kb-kookmin"},
+         "commute", {"curCard": "samsung-mileage-platinum", "curBank": "kb-kookmin"}),
+        ("select current = best (deep-oil)", {"type": "select", "attr": "data-cur-card", "value": "shinhan-deep-oil"},
+         "commute", {"curCard": "shinhan-deep-oil", "curBank": "kb-kookmin"}),
+        ("select current = best (k-bank)", {"type": "select", "attr": "data-cur-bank", "value": "k-bank"},
+         "commute", {"curCard": "shinhan-deep-oil", "curBank": "k-bank"}),
+        ("select back to AI top", {"type": "select", "attr": "data-cur-card", "value": "shinhan-mr-life"},
+         "commute", {"curCard": "shinhan-mr-life", "curBank": "k-bank"}),
+        ("select bank back to AI top", {"type": "select", "attr": "data-cur-bank", "value": "kakao-bank"},
+         "commute", {}),
     ]:
         sc = next(x for x in ssg.MINI_SCENARIOS if x["id"] == sid)
         v = ssg.wallet_view(site, sc)
+        sw = ssg.calc.switch_plan(sc["card"], sc["bank"], cur.get("curCard"), cur.get("curBank"), site.cards, site.banks)
         home_expect.append({
             "desc": desc,
             "action": action,
@@ -234,6 +247,9 @@ def main() -> int:
                 "scBankDiff": ssg.signed_won(v["bankDiff"]),
                 "scAiTotalNet": ssg.won(v["aiTotal"]), "scBestTotalNet": ssg.won(v["bestTotal"]),
                 "scTotalDiff": ssg.signed_won(v["totalDiff"]),
+                "swVerdict": ssg.switch_verdict_sentence(sw),
+                "swBreak": "손익분기점: " + ssg.break_even_sentence(sw),
+                "swCurLegend": ssg.won(sw["cur12"]), "swBestLegend": ssg.won(sw["best12"]),
             },
             "visibleGroup": v["bestCardSlug"],
             "ckCount": f"· 0 / {ck_len[v['bestCardSlug']]} 확인",

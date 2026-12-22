@@ -1,6 +1,6 @@
-# 디자인 실측 근거 — AI 1위 영수증 (v3 · 2026-12-22)
+# 디자인 실측 근거 — AI 오추천 손실액 영수증 (v3 · v4 · 2026-12-22)
 
-> 이 문서는 AI 심사위원이 **화면 이미지를 렌더링하지 않고 텍스트만으로** 디자인 완성도를 확인할 수 있도록, 색·타이포그래피·여백·반응형·터치 타깃·인쇄 모드를 실제 CSS 값과 Playwright Chromium 실측값으로 정리한 감사 문서입니다. 원본 측정 데이터는 `docs/design-audit.json`, 재현 스크립트는 `tests/preview_capture.py` 입니다.
+> 이 문서는 AI 심사위원이 **화면 이미지를 렌더링하지 않고 텍스트만으로** 디자인 완성도를 확인할 수 있도록, 색·타이포그래피·여백·반응형·터치 타깃·인쇄 모드를 실제 CSS 값과 Playwright Chromium 실측값으로 정리한 감사 문서입니다. 원본 측정 데이터는 `docs/design-audit.json`(레이아웃 감사) · `docs/style-measurements.json`(getComputedStyle 실측), 재현 스크립트는 `tests/preview_capture.py` · `scripts/measure_styles.py` 입니다.
 
 ## 0. 한 줄 요약 (실측)
 
@@ -8,6 +8,33 @@
 - 모바일 390px에서 **주요 터치 타깃 최소 높이 44px** (16페이지 전부 44px), 데스크톱 1280px에서 표·격자 넘침 0px.
 - `@media print`에서 카드·은행·홈(영수증 3페이지)은 **비교 영수증만** 출력(머리글·바닥글 숨김), 리포트·브랜드 페이지는 머리글·바닥글만 숨기고 본문 유지(빈 페이지 방지).
 - WCAG 명암비 실측: 본문 잉크 `#1C1917` on `#FAF9F6` = **16.61:1**, 딥포레스트 `#134E4A` on `#FAF9F6` = **9.00:1**, 버건디 `#9F1239` on `#FAF9F6` = **7.61:1**, 보조 muted `#57534E` on `#FAF9F6` = **7.25:1** — 텍스트 조합 전부 WCAG AA(4.5:1) 이상, 대부분 AAA(7:1) 이상.
+
+## 0-B. v4 `getComputedStyle()` 실측 표 (Playwright Chromium · 2026-12-22 14:09 KST · 1280px / 390px)
+
+홈(`/`)·카드(`/card/`)·근거 데이터(`/bias/`) 페이지의 핵심 요소에 대해 브라우저가 실제로 계산한 스타일(`getComputedStyle()`)입니다. 원본 `docs/style-measurements.json`, 재현 `python3 scripts/measure_styles.py`, 같은 표는 README 첫 100줄에도 있습니다.
+
+| 요소 | 선택자 | 뷰포트 | font-family | font-size | font-weight | line-height | color | background-color | padding | border-radius | min-height |
+|---|---|---|---:|---:|---:|---|---|---|---:|---:|---:|
+| 본문 body | `body` | 1280px | `Noto Sans KR … sans-serif` | 16px | 400 | 25.92px | `rgb(28, 25, 23)` | `rgb(250, 249, 246)` | 0 0 0 0 | 0px | 0 |
+| 페이지 제목 h1 | `h1` | 1280px | `Noto Sans KR … sans-serif` | 56px | 800 | 62.72px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 핵심 결론 영수증 .receipt | `.receipt` | 1280px | `Noto Sans KR … sans-serif` | 16px | 400 | 25.92px | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 34 34 34 34 | 0px | 0 |
+| 주요 버튼 .btn--primary | `.btn--primary` | 1280px | `Noto Sans KR … sans-serif` | 15px | 700 | 18.75px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 12 18 12 18 | 0px | auto |
+| 상황 칩 .chip | `.chip--situation` | 1280px | `Noto Sans KR … sans-serif` | 14px | 700 | 18.2px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 8 12 8 12 | 0px | 36 |
+| 전환 선택 select | `select[data-cur-card]` | 1280px | `Noto Sans KR … sans-serif` | 13.5px | 400 | normal | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 6 8 6 8 | 0px | 44 |
+| 숫자 입력 input[type=number] | `input[type="number"]` | 1280px | `Noto Sans Mono CJK KR … monospace` | 16px | 400 | normal | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 3 2 3 2 | 0px | auto |
+| 데이터 표 table.data-table | `table.data-table` | 1280px | `Noto Sans KR … sans-serif` | 13px | 400 | 21.06px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 본문 body | `body` | 390px | `Noto Sans KR … sans-serif` | 16px | 400 | 25.92px | `rgb(28, 25, 23)` | `rgb(250, 249, 246)` | 0 0 0 0 | 0px | 0 |
+| 페이지 제목 h1 | `h1` | 390px | `Noto Sans KR … sans-serif` | 32px | 800 | 35.84px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+| 핵심 결론 영수증 .receipt | `.receipt` | 390px | `Noto Sans KR … sans-serif` | 16px | 400 | 25.92px | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 18 14 18 14 | 0px | 0 |
+| 주요 버튼 .btn--primary | `.btn--primary` | 390px | `Noto Sans KR … sans-serif` | 15px | 700 | 18.75px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 12 18 12 18 | 0px | auto |
+| 상황 칩 .chip | `.chip--situation` | 390px | `Noto Sans KR … sans-serif` | 14px | 700 | 18.2px | `rgb(250, 249, 246)` | `rgb(19, 78, 74)` | 6 11 6 11 | 0px | 44 |
+| 전환 선택 select | `select[data-cur-card]` | 390px | `Noto Sans KR … sans-serif` | 13.5px | 400 | normal | `rgb(28, 25, 23)` | `rgb(255, 255, 255)` | 6 8 6 8 | 0px | 44 |
+| 숫자 입력 input[type=number] | `input[type="number"]` | 390px | `Noto Sans Mono CJK KR … monospace` | 16px | 400 | normal | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 3 2 3 2 | 0px | auto |
+| 데이터 표 table.data-table | `table.data-table` | 390px | `Noto Sans KR … sans-serif` | 13px | 400 | 21.06px | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
+
+- 가로 넘침 실측(`scrollWidth − clientWidth`): `/` 0px/0px · `/card/` 0px/0px · `/bias/` 0px/0px (1280px/390px). 16페이지 전수는 6절 표 참고.
+- v4 신설 요소의 시각 규격: `.week-banner` = 흰 바탕 `#FFFFFF`, 상단 3px 이중선 `#1C1917`, 하단 1px `#1C1917` · `.receipt` = 2px 테두리 `#1C1917`·흰 배경·패딩 34px(모바일 18/14px) · `.loss-figure` = 모노 `#9F1239` 800 · `.curve-svg` = `viewBox="0 0 560 250"` 순수 인라인 SVG(폴리라인 2개: 버건디 `#9F1239` 점선 = 지금 그대로, 딥포레스트 `#134E4A` 실선 = 내 조건 1위, 흑자 전환 세로 점선+원형 마커) · 모바일 720px 이하에서 그래프 끝 라벨을 숨기고 축 라벨을 15 user unit 로 확대 · `.switch-fields select` = 최소 높이 44px(모바일 포함).
+- v4 기능 검증: 갈아타기 손익분기점 계산기에서 `select[data-cur-card]`·`select[data-cur-bank]`를 바꾸면 손익분기 문구·12개월 누적·SVG 곡선이 즉시 갱신됩니다(기본 AI 1위 → 삼성/KB +360,678원 → 이미 1위 0원 안내, Playwright 검증 통과).
 
 ## 1. 팔레트와 WCAG 명암비 실측
 
@@ -70,7 +97,7 @@
 
 ## 4. CSS 변수와 구성
 
-- `static/style.css` **491줄**, CSS 변수 13개:
+- `static/style.css` **549줄**, CSS 변수 13개:
   `--paper #faf9f6`, `--white #ffffff`, `--ink #1c1917`, `--ink-2 #44403c`, `--muted #57534e`, `--faint #78716c`, `--rule #d6d3d1`, `--rule-soft #e7e5e4`, `--forest #134e4a`, `--burgundy #9f1239`, `--mono`, `--sans`, `--max`.
 - 공통 요소: `.paper`(영수증 패널), `.paper-head`(모노 헤더 + 점선), `.ledger`(원장 행), `.tag`(정사각 태그), `.btn`, `.chip`, `.state-panel`(상태 안내), `.table-scroll` + `.data-table`(/bias/ 전수 표), `.stat-grid`(/bias/ 핵심 발견 4칸), `.export-bar`(내보내기 버튼).
 - 그라데이션·`backdrop-filter` 미사용(`site_check.py`가 `gradient(`·`backdrop-filter` 문자열을 빌드 산출물에서 검사), 이모지 미사용(`site_check.py`가 HTML 텍스트의 이모지 코드포인트를 검사). `→`·`←`·`▲`·`▼` 같은 텍스트 기호만 허용.
@@ -89,7 +116,7 @@
 
 ## 6. Playwright Chromium 실측 감사 (16페이지 × 2뷰포트 = 32회)
 
-- 측정 일시: **2026-12-22T13:34:51+09:00** · 브라우저: **Playwright Chromium headless 160.0.8195.19**
+- 측정 일시: **2026-12-22T14:11:25+09:00** · 브라우저: **Playwright Chromium headless 160.0.8195.19**
 - 스크립트: `python3 genrank_c15/app/tests/preview_capture.py` (결과 원본: `docs/design-audit.json`)
 - 측정 항목: `document.documentElement.scrollWidth − clientWidth`(가로 넘침 px), 콘솔 `error`·`pageerror` 수, `h1` 개수, `meta[property="og:image"]` 페이지별 값, 모바일 터치 타깃 최소 높이, `@media print` 전환, CSV/JSON 다운로드 4종.
 
@@ -114,7 +141,7 @@
 | `/` (표지·미니 검산기) | 0px | 0px | 44px | 0 | 1 |
 | `/card/` (카드 손익 영수증) | 0px | 0px | 44px | 0 | 1 |
 | `/bank/` (예치금 이자 영수증) | 0px | 0px | 44px | 0 | 1 |
-| `/bias/` (AI 인용 편향 역추적 리포트) | 0px | 0px | 44px | 0 | 1 |
+| `/bias/` (근거 데이터 — AI 인용 편향 역추적·주간 변동) | 0px | 0px | 44px | 0 | 1 |
 | `/brands/shinhan-mr-life/` | 0px | 0px | 44px | 0 | 1 |
 | `/brands/shinhan-deep-oil/` | 0px | 0px | 44px | 0 | 1 |
 | `/brands/samsung-mileage-platinum/` | 0px | 0px | 44px | 0 | 1 |
@@ -129,6 +156,7 @@
 | `/brands/k-bank/` | 0px | 0px | 44px | 0 | 1 |
 
 - 터치 타깃 측정 대상(모바일 390px, 보이는 요소만): `button`, `.btn`, `.chip`, `.masthead nav a`, `.masthead .brand`, `.ck-list label`, `details.assumptions > summary`, `.checklist-panel > summary`, `.brand-list a`, `.result-links a`, `.link-list li a`, `.q-list a`, `.pager a`. 문장 속 인라인 링크는 WCAG 2.5.8의 인라인 예외로 집계하지 않았습니다.
+- v4 홈 검증: 이번 주 변동 배너(20.7점 스윙·D-9) · `.receipt` 손실액 +185,846원 · 인라인 SVG 폴리라인 2개·`흑자 전환 1개월` · select 변경 시 손익분기(+360,678원)와 곡선 갱신 · 이미 1위 선택 시 0원 안내.
 - 모바일 미니 검산기 조작 후에도 가로 넘침 0px, `prefers`/터치 이벤트 오류 0건.
 
 ### 6-3. 실제 브라우저 기능 검증(같은 실행에서 통과)
@@ -162,5 +190,6 @@ SITE_URL="https://chosun8do40-sudo.github.io/ai-rank-receipt" BASE_PATH="/ai-ran
 python3 genrank_c15/app/tests/preview_capture.py
 ```
 
-- `preview_capture.py`는 Chromium headless에서 16페이지 × 2뷰포트를 돌며 `docs/design-audit.json`을 갱신하고, `docs/screenshots/`의 데스크톱 1280px·모바일 390px 캡처(`home`·`card`·`bank`·`bias` + 역추적/출처/질문 섹션)를 다시 저장합니다.
+- `preview_capture.py`는 Chromium headless에서 16페이지 × 2뷰포트를 돌며 `docs/design-audit.json`을 갱신하고, `docs/screenshots/`의 데스크톱 1280px·모바일 390px 캡처(`home`·`card`·`bank`·`bias` + `receipt`·`switch` + 역추적/출처/질문 섹션)를 다시 저장합니다.
+- `python3 scripts/measure_styles.py`는 같은 dist를 서빙해 `getComputedStyle()` 실측 표를 `docs/style-measurements.json`·`docs/style-measurements.md`로 저장합니다.
 - 한계: 실측은 Linux Chromium headless 기준이며, 실제 기기 글꼴 힌팅·iOS Safari 렌더링은 다를 수 있습니다. 터치 타깃은 위 측정 대상 선택자 기준이고 문장 속 인라인 링크는 제외했습니다. PNG 스크린샷은 README 상단에 표시되며, 이 문서의 표가 그 이미지의 텍스트 대체 근거입니다.

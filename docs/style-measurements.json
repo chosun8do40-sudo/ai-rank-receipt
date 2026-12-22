@@ -1,0 +1,376 @@
+{
+ "measured_at": "2026-12-22T14:09:05+09:00",
+ "browser": "Playwright Chromium headless 160.0.8195.19",
+ "viewports": {
+  "desktop": 1280,
+  "mobile": 390
+ },
+ "overflow_px": {
+  "/": {
+   "desktop": 0,
+   "mobile": 0
+  },
+  "/bias/": {
+   "desktop": 0,
+   "mobile": 0
+  },
+  "/card/": {
+   "desktop": 0,
+   "mobile": 0
+  }
+ },
+ "rows": [
+  {
+   "page": "/",
+   "label": "본문 body",
+   "selector": "body",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(250, 249, 246)",
+   "padding": "0 0 0 0",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 1280,
+    "h": 13984
+   },
+   "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
+  },
+  {
+   "page": "/",
+   "label": "페이지 제목 h1",
+   "selector": "h1",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "56px",
+   "fontWeight": "800",
+   "lineHeight": "62.72px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "padding": "0 0 0 0",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 780,
+    "h": 188
+   },
+   "textSample": "AI 1위를 그대로 믿으면,내 지갑에서 1년에 185,846원이 빠져나갑니다."
+  },
+  {
+   "page": "/",
+   "label": "핵심 결론 영수증 .receipt",
+   "selector": ".receipt",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "34 34 34 34",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 780,
+    "h": 1585
+   },
+   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 기본 시나리오 AI"
+  },
+  {
+   "page": "/",
+   "label": "주요 버튼 .btn--primary",
+   "selector": ".btn--primary",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "15px",
+   "fontWeight": "700",
+   "lineHeight": "18.75px",
+   "color": "rgb(250, 249, 246)",
+   "backgroundColor": "rgb(19, 78, 74)",
+   "padding": "12 18 12 18",
+   "borderRadius": "0px",
+   "minHeight": "auto",
+   "display": "flex",
+   "rect": {
+    "w": 246,
+    "h": 45
+   },
+   "textSample": "AI 오추천 손실액 영수증 보기 →"
+  },
+  {
+   "page": "/",
+   "label": "상황 칩 .chip",
+   "selector": ".chip--situation",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "14px",
+   "fontWeight": "700",
+   "lineHeight": "18.2px",
+   "color": "rgb(250, 249, 246)",
+   "backgroundColor": "rgb(19, 78, 74)",
+   "padding": "8 12 8 12",
+   "borderRadius": "0px",
+   "minHeight": "36",
+   "display": "flex",
+   "rect": {
+    "w": 146,
+    "h": 52
+   },
+   "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
+  },
+  {
+   "page": "/",
+   "label": "전환 선택 select",
+   "selector": "select[data-cur-card]",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "13.5px",
+   "fontWeight": "400",
+   "lineHeight": "normal",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "6 8 6 8",
+   "borderRadius": "0px",
+   "minHeight": "44",
+   "display": "block",
+   "rect": {
+    "w": 346,
+    "h": 44
+   },
+   "textSample": "01. 신한카드 Mr.Life (AI 1위 · 기본값)02. 신한카드 Deep Oil (GenRank 2위)"
+  },
+  {
+   "page": "/card/",
+   "label": "숫자 입력 input[type=number]",
+   "selector": "input[type=\"number\"]",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans Mono CJK KR\", SFMono-Regular, ui-monospace, Menlo, Consolas, \"Liberation Mono\", monospace",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "normal",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "padding": "3 2 3 2",
+   "borderRadius": "0px",
+   "minHeight": "auto",
+   "display": "block",
+   "rect": {
+    "w": 134,
+    "h": 25
+   },
+   "textSample": ""
+  },
+  {
+   "page": "/bias/",
+   "label": "데이터 표 table.data-table",
+   "selector": "table.data-table",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "13px",
+   "fontWeight": "400",
+   "lineHeight": "21.06px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "padding": "0 0 0 0",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "table",
+   "rect": {
+    "w": 970,
+    "h": 190
+   },
+   "textSample": "카테고리AI 응답(인용)상위 20개 도메인 인용 합계공식 금융사 인용 (도메인별)네이버 블로그·카페 인용배율"
+  },
+  {
+   "page": "/",
+   "label": "본문 body",
+   "selector": "body",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(250, 249, 246)",
+   "padding": "0 0 0 0",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 390,
+    "h": 20591
+   },
+   "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
+  },
+  {
+   "page": "/",
+   "label": "페이지 제목 h1",
+   "selector": "h1",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "32px",
+   "fontWeight": "800",
+   "lineHeight": "35.84px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "padding": "0 0 0 0",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 358,
+    "h": 107
+   },
+   "textSample": "AI 1위를 그대로 믿으면,내 지갑에서 1년에 185,846원이 빠져나갑니다."
+  },
+  {
+   "page": "/",
+   "label": "핵심 결론 영수증 .receipt",
+   "selector": ".receipt",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "18 14 18 14",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 358,
+    "h": 1905
+   },
+   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 기본 시나리오 AI"
+  },
+  {
+   "page": "/",
+   "label": "주요 버튼 .btn--primary",
+   "selector": ".btn--primary",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "15px",
+   "fontWeight": "700",
+   "lineHeight": "18.75px",
+   "color": "rgb(250, 249, 246)",
+   "backgroundColor": "rgb(19, 78, 74)",
+   "padding": "12 18 12 18",
+   "borderRadius": "0px",
+   "minHeight": "auto",
+   "display": "flex",
+   "rect": {
+    "w": 358,
+    "h": 45
+   },
+   "textSample": "AI 오추천 손실액 영수증 보기 →"
+  },
+  {
+   "page": "/",
+   "label": "상황 칩 .chip",
+   "selector": ".chip--situation",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "14px",
+   "fontWeight": "700",
+   "lineHeight": "18.2px",
+   "color": "rgb(250, 249, 246)",
+   "backgroundColor": "rgb(19, 78, 74)",
+   "padding": "6 11 6 11",
+   "borderRadius": "0px",
+   "minHeight": "44",
+   "display": "flex",
+   "rect": {
+    "w": 328,
+    "h": 48
+   },
+   "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
+  },
+  {
+   "page": "/",
+   "label": "전환 선택 select",
+   "selector": "select[data-cur-card]",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "13.5px",
+   "fontWeight": "400",
+   "lineHeight": "normal",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "6 8 6 8",
+   "borderRadius": "0px",
+   "minHeight": "44",
+   "display": "block",
+   "rect": {
+    "w": 328,
+    "h": 44
+   },
+   "textSample": "01. 신한카드 Mr.Life (AI 1위 · 기본값)02. 신한카드 Deep Oil (GenRank 2위)"
+  },
+  {
+   "page": "/card/",
+   "label": "숫자 입력 input[type=number]",
+   "selector": "input[type=\"number\"]",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans Mono CJK KR\", SFMono-Regular, ui-monospace, Menlo, Consolas, \"Liberation Mono\", monospace",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "normal",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "padding": "3 2 3 2",
+   "borderRadius": "0px",
+   "minHeight": "auto",
+   "display": "block",
+   "rect": {
+    "w": 100,
+    "h": 25
+   },
+   "textSample": ""
+  },
+  {
+   "page": "/bias/",
+   "label": "데이터 표 table.data-table",
+   "selector": "table.data-table",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "13px",
+   "fontWeight": "400",
+   "lineHeight": "21.06px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "padding": "0 0 0 0",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "table",
+   "rect": {
+    "w": 820,
+    "h": 225
+   },
+   "textSample": "카테고리AI 응답(인용)상위 20개 도메인 인용 합계공식 금융사 인용 (도메인별)네이버 블로그·카페 인용배율"
+  }
+ ]
+}

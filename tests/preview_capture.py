@@ -152,6 +152,8 @@ def main() -> int:
             page.evaluate("localStorage.clear()")
             page.reload(wait_until="networkidle")
             page.screenshot(path=str(SHOT_DIR / "home-desktop.png"), full_page=True)
+            page.locator("#loss-receipt .receipt").screenshot(path=str(SHOT_DIR / "receipt-desktop.png"))
+            page.locator("#switch").screenshot(path=str(SHOT_DIR / "switch-desktop.png"))
             for sid in ("commute", "travel", "parking", "firstcard", "commute"):
                 page.click(f'[data-scenario="{sid}"]')
                 page.wait_for_timeout(120)
@@ -200,6 +202,32 @@ def main() -> int:
             page.emulate_media(media="screen")
             page.evaluate("localStorage.clear()")
 
+            page.goto(base + "/", wait_until="networkidle")
+            # v4 — 이번 주 변동 배너 · AI 오추천 손실액 영수증 · 12개월 곡선 SVG · 갈아타기 손익분기점 계산기
+            check("20.7점 스윙" in page.locator(".week-banner").inner_text(), "home week-banner: 20.7점 스윙 문구 없음")
+            check("D-9" in page.locator(".week-banner").inner_text(), "home week-banner: D-9 없음")
+            check("+185,846원" in page.locator("[data-out=\"receiptLoss\"]").inner_text(), "home receiptLoss != +185,846원")
+            check(page.locator("#loss-receipt svg.curve-svg polyline").count() == 2, "home receipt: 인라인 SVG 폴리라인 2개 아님")
+            check("흑자 전환 1개월" in (page.locator("#loss-receipt svg.curve-svg").text_content() or ""), "home receipt svg: 흑자 전환 표시 없음")
+            sw_default = page.locator('[data-out="swBreak"]').inner_text()
+            check("1개월째부터 흑자 전환" in sw_default and "+185,846원" in sw_default, f"home swBreak default={sw_default!r}")
+            page.select_option('[data-cur-card]', "samsung-mileage-platinum")
+            page.select_option('[data-cur-bank]', "kb-kookmin")
+            page.wait_for_timeout(150)
+            sw_sel = page.locator('[data-out="swBreak"]').inner_text()
+            check("1개월째부터 흑자 전환" in sw_sel and "+360,678원" in sw_sel, f"home swBreak samsung/kb={sw_sel!r}")
+            sw_v = page.locator('[data-out="swVerdict"]').inner_text()
+            check("199,448원" in sw_v and "560,126원" in sw_v and "+360,678원" in sw_v, f"home swVerdict samsung/kb={sw_v!r}")
+            check(page.locator("[data-sw-chart] svg.curve-svg polyline").count() == 2, "home sw chart: select 변경 후 SVG 폴리라인 2개 아님")
+            page.select_option('[data-cur-card]', "shinhan-deep-oil")
+            page.select_option('[data-cur-bank]', "k-bank")
+            page.wait_for_timeout(150)
+            sw_same = page.locator('[data-out="swBreak"]').inner_text()
+            check("이미 이 조건 1위 상품을 쓰고 있습니다" in sw_same and "0원" in sw_same, f"home swBreak same-best={sw_same!r}")
+            check("0원입니다" in page.locator('[data-out="swVerdict"]').inner_text(), "home swVerdict same-best 문구 없음")
+            overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+            if overflow > 1:
+                failures.append(f"desktop home(after switch select): 가로 넘침 {overflow}px")
             page.goto(base + "/", wait_until="networkidle")
             page.locator("#citation-trace").screenshot(path=str(SHOT_DIR / "citation-trace-desktop.png"))
             page.locator("#citations").screenshot(path=str(SHOT_DIR / "citations-desktop.png"))
@@ -412,6 +440,9 @@ def main() -> int:
                 })
                 if path in mobile_shots:
                     mpage.screenshot(path=str(SHOT_DIR / mobile_shots[path]), full_page=True)
+                if path == "/":
+                    mpage.locator("#loss-receipt .receipt").screenshot(path=str(SHOT_DIR / "receipt-mobile.png"))
+                    mpage.locator("#switch").screenshot(path=str(SHOT_DIR / "switch-mobile.png"))
                 if path in preview_names:
                     mpage.screenshot(path=str(OUT_DIR / f"preview_{preview_names[path]}_mobile.png"), full_page=True)
                 print(f"  감사(390):  {path:<40} overflow={overflow}px  min_touch={min_h}px")

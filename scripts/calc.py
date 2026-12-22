@@ -320,3 +320,92 @@ def calc_banks(inp: dict | None, banks: list[dict]) -> dict:
         "bestSlug": best["slug"] if best else None,
         "bestNet": best["net"] if best else 0,
     }
+
+
+def switch_plan(card_input: dict | None, bank_input: dict | None,
+                cur_card_slug: str | None, cur_bank_slug: str | None,
+                cards: list[dict], banks: list[dict], months: int = 12) -> dict:
+    """갈아타기 손익분기점 시뮬레이션 (calculator.js 의 calcSwitch 와 동일 규칙).
+
+    - 지금 쓰는 카드·통장(기본: AI 1위)을 그대로 1년 쓰는 경우와,
+      이 조건 1위 카드·통장으로 갈아타는 경우의 월별 누적 순이익을 계산한다.
+    - 카드 누적 순이익(m개월) = 월 혜택 × m − 연회비(가입 시점 차감).
+      m=0 이면 −연회비.
+    - 파킹통장 누적 순이익(m개월) = 예치기간 m개월의 세후 실수령 이자(단리 일할).
+    - diff(m) = 갈아탄 쪽 누적 − 지금 그대로 누적. 1..months 중 처음 diff>0 인 m 이 손익분기점.
+    """
+    months = max(1, int(months))
+    c = calc_cards(card_input, cards)
+    b = calc_banks(bank_input, banks)
+    cby = {r["slug"]: r for r in c["results"]}
+    ai_card_slug = c["aiTopSlug"]
+    cur_card_slug = cur_card_slug if cur_card_slug in cby else ai_card_slug
+    cur_card = cby[cur_card_slug]
+    best_card = cby[c["bestSlug"]]
+    bby = {r["slug"]: r for r in b["results"]}
+    ai_bank_slug = b["aiTopSlug"]
+    cur_bank_slug = cur_bank_slug if cur_bank_slug in bby else ai_bank_slug
+    best_bank_slug = b["bestSlug"]
+    base_bank_input = b["input"]
+    term = base_bank_input["months"]
+
+    series = [{
+        "m": 0,
+        "curCard": -cur_card["annualFee"],
+        "bestCard": -best_card["annualFee"],
+        "curBank": 0,
+        "bestBank": 0,
+        "cur": -cur_card["annualFee"],
+        "best": -best_card["annualFee"],
+        "diff": cur_card["annualFee"] - best_card["annualFee"],
+    }]
+    for m in range(1, months + 1):
+        # 예치기간(term)이 지나면 만기 이자 그대로 유지한다(재예치·금리 변동 없음 가정).
+        m_bank = min(m, term)
+        bm = {r["slug"]: r for r in calc_banks({"principal": base_bank_input["principal"], "months": m_bank,
+                                                "prefer": base_bank_input["prefer"]}, banks)["results"]}
+        cur_card_cum = cur_card["monthly"] * m - cur_card["annualFee"]
+        best_card_cum = best_card["monthly"] * m - best_card["annualFee"]
+        cur_bank_net = bm[cur_bank_slug]["net"]
+        best_bank_net = bm[best_bank_slug]["net"]
+        cur_total = cur_card_cum + cur_bank_net
+        best_total = best_card_cum + best_bank_net
+        series.append({
+            "m": m,
+            "curCard": cur_card_cum,
+            "bestCard": best_card_cum,
+            "curBank": cur_bank_net,
+            "bestBank": best_bank_net,
+            "cur": cur_total,
+            "best": best_total,
+            "diff": best_total - cur_total,
+        })
+    break_even = next((p["m"] for p in series if p["m"] >= 1 and p["diff"] > 0), None)
+    last = series[-1]
+    return {
+        "months": months,
+        "bankTerm": term,
+        "curCardSlug": cur_card_slug,
+        "bestCardSlug": best_card["slug"],
+        "curBankSlug": cur_bank_slug,
+        "bestBankSlug": best_bank_slug,
+        "aiCardSlug": ai_card_slug,
+        "aiBankSlug": ai_bank_slug,
+        "curCardMonthly": cur_card["monthly"],
+        "curCardFee": cur_card["annualFee"],
+        "bestCardMonthly": best_card["monthly"],
+        "bestCardFee": best_card["annualFee"],
+        "curCardAnnual": cur_card["net"],
+        "bestCardAnnual": best_card["net"],
+        "curBankAnnual": last["curBank"],
+        "bestBankAnnual": last["bestBank"],
+        "series": series,
+        "breakEven": break_even,
+        "diff12": last["diff"],
+        "cur12": last["cur"],
+        "best12": last["best"],
+        "cardDiff12": best_card["net"] - cur_card["net"],
+        "bankDiff12": last["bestBank"] - last["curBank"],
+        "sameCard": cur_card_slug == best_card["slug"],
+        "sameBank": cur_bank_slug == best_bank_slug,
+    }

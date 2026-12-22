@@ -403,6 +403,185 @@
     };
   }
 
+  /* -------------------- 갈아타기 손익분기점 시뮬레이션 -------------------- */
+
+  /* 지금 쓰는 카드·통장(기본: AI 1위)을 그대로 쓰는 경우와 이 조건 1위로 갈아타는 경우의
+     0~12개월 누적 순이익 시리즈와 손익분기점을 계산한다. (scripts/calc.py switch_plan 과 동일 규칙)
+     - 카드 누적(m) = 월 혜택 × m − 연회비(가입 시점 차감, m=0 이면 −연회비)
+     - 파킹통장 누적(m) = 예치기간 m개월의 세후 실수령 이자 */
+  function calcSwitch(cardInput, bankInput, curCardSlug, curBankSlug, cards, banks, months) {
+    months = Math.max(1, Math.round(num(months, 12) || 12));
+    var c = calcCards(cardInput, cards);
+    var b = calcBanks(bankInput, banks);
+    var cby = {}, bby = {};
+    c.results.forEach(function (r) { cby[r.slug] = r; });
+    b.results.forEach(function (r) { bby[r.slug] = r; });
+    var aiCardSlug = c.aiTopSlug, aiBankSlug = b.aiTopSlug;
+    if (!cby[curCardSlug]) curCardSlug = aiCardSlug;
+    if (!bby[curBankSlug]) curBankSlug = aiBankSlug;
+    var curCard = cby[curCardSlug], bestCard = cby[c.bestSlug];
+    var bestBankSlug = b.bestSlug;
+    var baseBank = b.input;
+    var term = baseBank.months;
+    var series = [{
+      m: 0,
+      curCard: -curCard.annualFee, bestCard: -bestCard.annualFee,
+      curBank: 0, bestBank: 0,
+      cur: -curCard.annualFee, best: -bestCard.annualFee,
+      diff: curCard.annualFee - bestCard.annualFee
+    }];
+    for (var m = 1; m <= months; m++) {
+      // 예치기간(term)이 지나면 만기 이자 그대로 유지한다(재예치·금리 변동 없음 가정).
+      var mBank = Math.min(m, term);
+      var bmOut = calcBanks({ principal: baseBank.principal, months: mBank, prefer: baseBank.prefer }, banks);
+      var bm = {};
+      bmOut.results.forEach(function (r) { bm[r.slug] = r; });
+      var curCardCum = curCard.monthly * m - curCard.annualFee;
+      var bestCardCum = bestCard.monthly * m - bestCard.annualFee;
+      var curBankNet = bm[curBankSlug].net;
+      var bestBankNet = bm[bestBankSlug].net;
+      var curTotal = curCardCum + curBankNet;
+      var bestTotal = bestCardCum + bestBankNet;
+      series.push({
+        m: m, curCard: curCardCum, bestCard: bestCardCum,
+        curBank: curBankNet, bestBank: bestBankNet,
+        cur: curTotal, best: bestTotal, diff: bestTotal - curTotal
+      });
+    }
+    var breakEven = null;
+    for (var k = 0; k < series.length; k++) {
+      if (series[k].m >= 1 && series[k].diff > 0) { breakEven = series[k].m; break; }
+    }
+    var last = series[series.length - 1];
+    return {
+      months: months,
+      bankTerm: term,
+      curCardSlug: curCardSlug, bestCardSlug: bestCard.slug,
+      curBankSlug: curBankSlug, bestBankSlug: bestBankSlug,
+      aiCardSlug: aiCardSlug, aiBankSlug: aiBankSlug,
+      curCardMonthly: curCard.monthly, curCardFee: curCard.annualFee,
+      bestCardMonthly: bestCard.monthly, bestCardFee: bestCard.annualFee,
+      curCardAnnual: curCard.net, bestCardAnnual: bestCard.net,
+      curBankAnnual: last.curBank, bestBankAnnual: last.bestBank,
+      series: series, breakEven: breakEven,
+      diff12: last.diff, cur12: last.cur, best12: last.best,
+      cardDiff12: bestCard.net - curCard.net,
+      bankDiff12: last.bestBank - last.curBank,
+      sameCard: curCardSlug === bestCard.slug,
+      sameBank: curBankSlug === bestBankSlug
+    };
+  }
+
+  /* 순수 인라인 SVG — 12개월 누적 순이익 곡선 (외부 라이브러리 없음).
+     build.py 의 switch_chart_svg 와 같은 좌표 규칙을 사용한다. */
+  function switchSvg(plan) {
+    var W = 560, H = 250, L = 64, R = 20, T = 26, B = 38;
+    var months = plan.months || 12;
+    var ser = plan.series || [];
+    var minV = 0, maxV = 1;
+    ser.forEach(function (p) {
+      if (p.cur < minV) minV = p.cur;
+      if (p.best < minV) minV = p.best;
+      if (p.cur > maxV) maxV = p.cur;
+      if (p.best > maxV) maxV = p.best;
+    });
+    var span = maxV - minV;
+    var rawStep = span / 5;
+    var mag = Math.pow(10, Math.floor(Math.log(rawStep) / Math.LN10));
+    var norm = rawStep / mag;
+    var step = (norm <= 1.5 ? 1 : norm <= 3 ? 2 : norm <= 7 ? 5 : 10) * mag;
+    var yMin = Math.floor(minV / step) * step;
+    var yMax = Math.ceil(maxV / step) * step;
+    if (yMax === yMin) yMax = yMin + step;
+    function x(m) { return L + (W - L - R) * m / months; }
+    function y(v) { return T + (yMax - v) / (yMax - yMin) * (H - T - B); }
+    function r1(v) { return Math.round(v * 10) / 10; }
+    function fmtTick(v) {
+      if (v === 0) return '0';
+      var sign = v < 0 ? '−' : '';
+      var a = Math.abs(v);
+      if (a >= 10000) return sign + Math.round(a / 10000) + '만';
+      return sign + Math.round(a);
+    }
+    function fmtShort(v) {
+      var sign = v < 0 ? '−' : '';
+      var a = Math.abs(Math.round(v));
+      if (a >= 10000) {
+        var man = a / 10000;
+        return sign + (Math.round(man * 10) / 10).toLocaleString('ko-KR') + '만원';
+      }
+      return sign + a.toLocaleString('ko-KR') + '원';
+    }
+    var out = [];
+    out.push('<svg class="curve-svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-labelledby="curveTitle curveDesc" xmlns="http://www.w3.org/2000/svg">');
+    out.push('<title id="curveTitle">지금 그대로 1년 쓰기 vs 이 조건 1위로 갈아타기 — 12개월 누적 순이익 곡선</title>');
+    out.push('<desc id="curveDesc">0개월(연회비 차감 직후) ' + fmtShort(ser[0].cur) + ' 대 ' + fmtShort(ser[0].best) + ', 12개월째 ' + fmtShort(plan.cur12) + ' 대 ' + fmtShort(plan.best12) + ', 12개월 차이 ' + fmtShort(plan.diff12) + (plan.breakEven ? ', ' + plan.breakEven + '개월째부터 흑자 전환.' : ', 12개월 안에 회수되지 않음.') + '</desc>');
+    for (var gv = yMin; gv <= yMax + 0.5; gv += step) {
+      out.push('<line x1="' + L + '" y1="' + r1(y(gv)) + '" x2="' + (W - R) + '" y2="' + r1(y(gv)) + '" stroke="' + (gv === 0 ? '#1c1917' : '#e7e5e4') + '" stroke-width="' + (gv === 0 ? '1.2' : '1') + '"/>');
+      out.push('<text class="lbl-axis" x="' + (L - 6) + '" y="' + r1(y(gv) + 4) + '" text-anchor="end" font-size="11" fill="#57534e">' + fmtTick(gv) + '</text>');
+    }
+    [0, 3, 6, 9, months].forEach(function (m) {
+      out.push('<text class="lbl-axis" x="' + r1(x(m)) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#57534e">' + (m === months ? m + '개월' : m) + '</text>');
+    });
+    var ptsCur = [], ptsBest = [];
+    ser.forEach(function (p) {
+      ptsCur.push(r1(x(p.m)) + ',' + r1(y(p.cur)));
+      ptsBest.push(r1(x(p.m)) + ',' + r1(y(p.best)));
+    });
+    out.push('<polyline fill="none" stroke="#9f1239" stroke-width="2" stroke-dasharray="6 4" points="' + ptsCur.join(' ') + '"/>');
+    out.push('<polyline fill="none" stroke="#134e4a" stroke-width="2.6" points="' + ptsBest.join(' ') + '"/>');
+    if (plan.breakEven) {
+      var be = plan.breakEven;
+      var bp = ser[be];
+      var bx = x(be), by = y(bp.best);
+      out.push('<line x1="' + r1(bx) + '" y1="' + T + '" x2="' + r1(bx) + '" y2="' + (H - B) + '" stroke="#134e4a" stroke-width="1" stroke-dasharray="3 3"/>');
+      out.push('<circle cx="' + r1(bx) + '" cy="' + r1(by) + '" r="4" fill="#134e4a"/>');
+      var tx = Math.min(Math.max(bx, L + 56), W - R - 56);
+      out.push('<text class="lbl-be" x="' + r1(tx) + '" y="' + (T - 8) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#134e4a">흑자 전환 ' + be + '개월</text>');
+    }
+    var hiBest = plan.best12 >= plan.cur12;
+    var gapEnd = Math.abs(y(plan.best12) - y(plan.cur12));
+    var bestDy = -10, curDy = -8;
+    if (gapEnd < 16) { if (hiBest) { curDy = 20; } else { bestDy = 20; } }
+    out.push('<text class="lbl-end" x="' + r1(x(months) - 4) + '" y="' + r1(y(plan.best12) + bestDy) + '" text-anchor="end" font-size="11" font-weight="700" fill="#134e4a">이 조건 1위 ' + fmtShort(plan.best12) + '</text>');
+    out.push('<text class="lbl-end" x="' + r1(x(months) - 4) + '" y="' + r1(y(plan.cur12) + curDy) + '" text-anchor="end" font-size="11" font-weight="700" fill="#9f1239">지금 그대로 ' + fmtShort(plan.cur12) + '</text>');
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* 손익분기점·12개월 누적 표 문구 (build.py 의 break_even_sentence / switch_verdict_sentence 와 동일) */
+  function switchWon(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function switchSigned(n) {
+    n = Math.round(n);
+    if (n > 0) return '+' + n.toLocaleString('ko-KR') + '원';
+    if (n < 0) return '−' + Math.abs(n).toLocaleString('ko-KR') + '원';
+    return '0원';
+  }
+  function breakEvenText(plan) {
+    if (plan.breakEven) {
+      var be = plan.breakEven, row = plan.series[be];
+      return be + '개월째부터 흑자 전환 — ' + be + '개월째 누적 차이 ' + switchSigned(row.diff) + ', 12개월 누적 ' + switchSigned(plan.diff12);
+    }
+    if (plan.diff12 > 0) return '12개월 안에 흑자 전환은 없지만 12개월 누적 차이는 ' + switchSigned(plan.diff12) + '입니다';
+    if (plan.sameCard && plan.sameBank) return '이미 이 조건 1위 상품을 쓰고 있습니다 — 갈아탈 이유 없음 (12개월 차이 ' + switchSigned(plan.diff12) + ')';
+    return '12개월 안에 회수되지 않습니다 — 12개월 누적 차이 ' + switchSigned(plan.diff12);
+  }
+  function switchVerdictText(plan) {
+    if (plan.sameCard && plan.sameBank) return '이미 이 상황의 1위 카드·통장을 쓰고 있습니다 — 연회비·이자 차이로 생기는 오추천 손실액이 0원입니다.';
+    return '지금 쓰는 카드·통장 그대로 1년 쓰면 ' + switchWon(plan.cur12) + ', 이 조건 1위로 갈아타면 ' + switchWon(plan.best12) + ' — 12개월 누적 차이 ' + switchSigned(plan.diff12) + '.';
+  }
+  function curveTableHtml(plan) {
+    var rows = [];
+    plan.series.forEach(function (p) {
+      var label = p.m === 0 ? '0개월 (연회비 차감 직후)' : p.m + '개월';
+      var dcls = p.diff > 0 ? 'delta-plus' : (p.diff < 0 ? 'delta-minus' : 'delta-zero');
+      rows.push('<tr><th scope="row">' + label + '</th><td class="num">' + switchWon(p.cur) + '</td><td class="num">' + switchWon(p.best) + '</td><td class="num ' + dcls + '">' + switchSigned(p.diff) + '</td></tr>');
+    });
+    return '<table class="curve-table"><caption>12개월 누적 순이익 표 — 지금 그대로(AI 1위 기본) vs 이 조건 1위로 갈아타기</caption>' +
+      '<thead><tr><th scope="col">개월</th><th scope="col">지금 그대로 누적</th><th scope="col">이 조건 1위 누적</th><th scope="col">차이</th></tr></thead>' +
+      '<tbody>' + rows.join('') + '</tbody></table>';
+  }
+
   /* -------------------- 주소(쿼리스트링) 저장·복원 -------------------- */
 
   function parseQuery(search, fields) {
@@ -472,6 +651,11 @@
     calcCards: calcCards,
     calcBanks: calcBanks,
     calcWallet: calcWallet,
+    calcSwitch: calcSwitch,
+    switchSvg: switchSvg,
+    curveTableHtml: curveTableHtml,
+    breakEvenText: breakEvenText,
+    switchVerdictText: switchVerdictText,
     parseCardQuery: parseCardQuery,
     parseBankQuery: parseBankQuery,
     buildCardQuery: buildCardQuery,
