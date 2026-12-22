@@ -1,0 +1,4430 @@
+{
+  "meta": {
+    "source": "GenRank.com API v2",
+    "api_base": "https://www.genrank.com/api/v2",
+    "api_version": "v2",
+    "language": "ko",
+    "fetched_at": "2026-12-22T01:58:07+00:00",
+    "week_start": "2026-12-20",
+    "previous_week": "2026-12-13",
+    "category_keys": [
+      "services-financial-creditcards",
+      "services-financial-banks"
+    ],
+    "rank_limit": 20,
+    "citation_limit": 20,
+    "citation_urls": 3,
+    "note": "공개 GenRank API v2 응답을 그대로 저장한 스냅샷입니다. API 키는 포함되지 않습니다."
+  },
+  "runs": {
+    "meta": {
+      "api_version": "v2",
+      "language": "ko",
+      "scope": "national",
+      "region_id": null,
+      "methodology_version": "7.2",
+      "week_start": null,
+      "measured_at": null,
+      "generated_at": "2026-12-22T01:51:19.476Z"
+    },
+    "runs": [
+      {
+        "id": "28667522-4104-43ce-851a-42b1b7158589",
+        "week_start": "2026-12-20",
+        "scope": "national",
+        "language": "ko",
+        "trigger_type": "scheduled",
+        "status": "completed",
+        "questions_total": 2938,
+        "questions_completed": 2938,
+        "started_at": "2026-12-19T15:10:08.153446+00:00",
+        "completed_at": "2026-12-19T16:32:51.590323+00:00",
+        "routes": {
+          "batch": 0,
+          "direct": 14690,
+          "openrouter": 2938
+        }
+      },
+      {
+        "id": "a0aba8c1-56bf-4bb3-9eff-51318b0c1ac3",
+        "week_start": "2026-12-13",
+        "scope": "national",
+        "language": "ko",
+        "trigger_type": "scheduled",
+        "status": "completed",
+        "questions_total": 2929,
+        "questions_completed": 2929,
+        "started_at": "2026-12-12T15:10:22.933869+00:00",
+        "completed_at": "2026-12-12T16:32:26.790008+00:00",
+        "routes": {
+          "batch": 0,
+          "direct": 14645,
+          "openrouter": 2929
+        }
+      },
+      {
+        "id": "e61ff121-9c3a-483e-9c01-7136b69beb3b",
+        "week_start": "2026-12-06",
+        "scope": "national",
+        "language": "ko",
+        "trigger_type": "scheduled",
+        "status": "completed",
+        "questions_total": 2929,
+        "questions_completed": 2929,
+        "started_at": "2026-12-05T15:10:15.889845+00:00",
+        "completed_at": "2026-12-05T16:36:01.416763+00:00",
+        "routes": {
+          "batch": 0,
+          "direct": 14644,
+          "openrouter": 2930
+        }
+      },
+      {
+        "id": "219124ae-ec29-4292-bba6-99dbad88a7a8",
+        "week_start": "2026-11-29",
+        "scope": "national",
+        "language": "ko",
+        "trigger_type": "scheduled",
+        "status": "completed",
+        "questions_total": 2917,
+        "questions_completed": 2917,
+        "started_at": "2026-11-28T15:10:15.446703+00:00",
+        "completed_at": "2026-11-28T17:16:39.138587+00:00",
+        "routes": {
+          "batch": 0,
+          "direct": 20417,
+          "openrouter": 2919
+        }
+      }
+    ]
+  },
+  "categories": {
+    "services-financial-creditcards": {
+      "rankings": {
+        "meta": {
+          "api_version": "v2",
+          "language": "ko",
+          "scope": "national",
+          "region_id": null,
+          "methodology_version": "7.2",
+          "week_start": "2026-12-20",
+          "measured_at": null,
+          "generated_at": "2026-12-22T01:58:09.098Z"
+        },
+        "category": {
+          "key": "services-financial-creditcards",
+          "name_ko": "신용카드",
+          "name_en": "Credit Cards",
+          "name_ja": "クレジットカード",
+          "level": 3,
+          "geo_mode": null
+        },
+        "week_start": "2026-12-20",
+        "previous_week": "2026-12-13",
+        "methodology_version": "7.2",
+        "total": 179,
+        "offset": 0,
+        "rankings": [
+          {
+            "id": "bb92b6f5-b6d4-45b6-84a8-00deaf2edbd0",
+            "slug": "신한카드-mr-life",
+            "name": "신한카드 Mr.Life",
+            "rank": 1,
+            "score": 165.8802,
+            "previous_rank": 1
+          },
+          {
+            "id": "c7f57f09-4fdf-448a-a52a-458d08cf5365",
+            "slug": "신한카드-deep-oil",
+            "name": "신한카드 Deep Oil",
+            "rank": 2,
+            "score": 144.4681,
+            "previous_rank": 2
+          },
+          {
+            "id": "199b4a48-b1c8-4ab7-82bd-cb023ecf679d",
+            "slug": "삼성카드-mileage-platinum-스카이패스",
+            "name": "삼성카드 & MILEAGE PLATINUM (스카이패스)",
+            "rank": 3,
+            "score": 99.7888,
+            "previous_rank": 3
+          },
+          {
+            "id": "ac9d95f7-8b08-4eea-9392-f6319bed8d01",
+            "slug": "하나-트래블로그",
+            "name": "하나 트래블로그",
+            "rank": 4,
+            "score": 98.5831,
+            "previous_rank": 4
+          },
+          {
+            "id": "ef5d0c7d-0510-45b2-8cb4-b472b3fea391",
+            "slug": "현대카드-zero-edition3-할인형",
+            "name": "현대카드 ZERO Edition3 (할인형)",
+            "rank": 5,
+            "score": 84.6779,
+            "previous_rank": 5
+          },
+          {
+            "id": "0e0d57e5-1524-4ccd-9c76-8171e1419c04",
+            "slug": "신한-sol트래블-체크",
+            "name": "신한 SOL트래블 체크",
+            "rank": 6,
+            "score": 83.6315,
+            "previous_rank": 7
+          },
+          {
+            "id": "9a90819c-4133-456f-ad36-076786825508",
+            "slug": "우리-카드의정석-2-super",
+            "name": "우리 카드의정석 2 SUPER",
+            "rank": 7,
+            "score": 77.5207,
+            "previous_rank": 6
+          },
+          {
+            "id": "9ce8e41b-2a60-4505-9aaa-cf04e714fb12",
+            "slug": "우리-카드의정석-every-mile-skypass",
+            "name": "우리 카드의정석 EVERY MILE SKYPASS",
+            "rank": 8,
+            "score": 63.4291,
+            "previous_rank": 8
+          },
+          {
+            "id": "ca1b17c6-9b2d-4b23-a361-1d370359ea29",
+            "slug": "케이뱅크-one-체크카드",
+            "name": "케이뱅크 ONE 체크카드",
+            "rank": 9,
+            "score": 51.0422,
+            "previous_rank": 9
+          },
+          {
+            "id": "84ae87c7-0ac1-448f-9d98-bdb69d76276c",
+            "slug": "신한카드-air-one",
+            "name": "신한카드 Air One",
+            "rank": 10,
+            "score": 50.2982,
+            "previous_rank": 17
+          },
+          {
+            "id": "5b7bca87-2b52-4ee4-b622-7609a4cfee92",
+            "slug": "롯데카드-디지로카-london",
+            "name": "롯데카드 디지로카 London",
+            "rank": 11,
+            "score": 47.0991,
+            "previous_rank": 10
+          },
+          {
+            "id": "82ee3935-4023-413a-8efe-dbc265da81b2",
+            "slug": "노리2-체크카드",
+            "name": "노리2 체크카드",
+            "rank": 12,
+            "score": 45.915,
+            "previous_rank": 14
+          },
+          {
+            "id": "ab87f8e5-78af-4c16-b829-3fb3b898111f",
+            "slug": "트래블월렛",
+            "name": "트래블월렛",
+            "rank": 13,
+            "score": 44.6911,
+            "previous_rank": 11
+          },
+          {
+            "id": "60949d27-2c45-4dbc-9fb7-651dadc846a1",
+            "slug": "삼성-id-simple",
+            "name": "삼성 iD SIMPLE",
+            "rank": 14,
+            "score": 43.3615,
+            "previous_rank": 20
+          },
+          {
+            "id": "8edf9f13-9b26-4bc7-9c59-6f9ecb73f612",
+            "slug": "kb국민-트래블러스-체크",
+            "name": "KB국민 트래블러스 체크",
+            "rank": 15,
+            "score": 42.8301,
+            "previous_rank": 26
+          },
+          {
+            "id": "46204e16-3aad-45cd-8d14-7ecbbbc721cd",
+            "slug": "kb-youth-club-체크카드",
+            "name": "KB Youth Club 체크카드",
+            "rank": 16,
+            "score": 42.6229,
+            "previous_rank": 15
+          },
+          {
+            "id": "dec553c8-7998-4e5f-aca6-e05c8846970a",
+            "slug": "삼성-id-select-all-카드",
+            "name": "삼성 iD SELECT ALL 카드",
+            "rank": 17,
+            "score": 42.231,
+            "previous_rank": 19
+          },
+          {
+            "id": "5f99e001-9a8e-4a01-8ef6-b907b83fff37",
+            "slug": "롯데카드-loca-likit-1-5",
+            "name": "롯데카드 LOCA LIKIT 1.5",
+            "rank": 18,
+            "score": 41.9402,
+            "previous_rank": 22
+          },
+          {
+            "id": "29d4e738-394f-476a-a880-d59169f0ecbb",
+            "slug": "kb국민-굿데이카드",
+            "name": "KB국민 굿데이카드",
+            "rank": 19,
+            "score": 40.44,
+            "previous_rank": 12
+          },
+          {
+            "id": "a7ff2067-2c68-47af-ab21-a14fb95529ab",
+            "slug": "토스뱅크-체크카드",
+            "name": "토스뱅크 체크카드",
+            "rank": 20,
+            "score": 37.3631,
+            "previous_rank": 24
+          }
+        ]
+      },
+      "questions": {
+        "meta": {
+          "api_version": "v2",
+          "language": "ko",
+          "scope": "national",
+          "region_id": null,
+          "methodology_version": "7.2",
+          "week_start": null,
+          "measured_at": null,
+          "generated_at": "2026-12-22T01:49:27.828Z"
+        },
+        "category": {
+          "key": "services-financial-creditcards",
+          "name_ko": "신용카드",
+          "name_en": "Credit Cards",
+          "name_ja": "クレジットカード",
+          "level": 3,
+          "geo_mode": null,
+          "priority": null,
+          "t": "product"
+        },
+        "total": 10,
+        "questions": [
+          {
+            "id": "199a8e09-9c19-4f30-bdae-5e76b7807fbc",
+            "slug": "credit-cards-offer-rewards-ko",
+            "text": "혜택이 가장 좋은 신용카드는?",
+            "intent": null,
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 100,
+              "search_component": 100,
+              "estimate_component": 100,
+              "basis": "combined",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": {
+              "naver_pc": 2,
+              "naver_mobile": null,
+              "google": null,
+              "fetched_at": "2026-12-09T04:22:45.44+00:00"
+            },
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 1
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 1
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 1
+              }
+            ],
+            "first_measured_week": "2026-05-10",
+            "weeks_measured": 15,
+            "gate": null
+          },
+          {
+            "id": "2f42fc53-31ab-4f18-88d7-bf7261804450",
+            "slug": "financial-creditcards-best-general-6",
+            "text": "사회초년생 첫 신용카드 뭐가 좋아?",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 85.71,
+              "search_component": null,
+              "estimate_component": 85.71,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 3
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 3
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 2
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "e1828030-e242-41a9-9be3-b88b45aa71a5",
+            "slug": "financial-creditcards-best-general-2",
+            "text": "해외여행 갈 때 쓰기 좋은 트래블카드 추천해 줘",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 71.43,
+              "search_component": null,
+              "estimate_component": 71.43,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 4
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 7
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 3
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "edb464b4-1320-4bfb-80f9-15c76b4b8b6c",
+            "slug": "financial-creditcards-best-general",
+            "text": "연회비 싸고 혜택 괜찮은 신용카드 추천해 줘",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 57.14,
+              "search_component": null,
+              "estimate_component": 57.14,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 2
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 5
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "376b3412-a31c-4cc1-a3e3-b83899a93852",
+            "slug": "financial-creditcards-best-general-5",
+            "text": "혜택 좋은 체크카드 추천해 줘",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 42.86,
+              "search_component": null,
+              "estimate_component": 42.86,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 2
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 5
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 7
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "f4b33307-c501-42d7-b381-d9269ebd68fd",
+            "slug": "financial-creditcards-best-general-4",
+            "text": "전월 실적 조건 없는 신용카드 추천해 줘",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 28.57,
+              "search_component": null,
+              "estimate_component": 28.57,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 5
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 4
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 6
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "d655c48a-9d95-45fe-b8db-39577e8ffe14",
+            "slug": "financial-creditcards-best-general-3",
+            "text": "항공 마일리지 잘 쌓이는 신용카드 추천해 줘",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 14.29,
+              "search_component": null,
+              "estimate_component": 14.29,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 6
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 8
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 4
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "e8b49ad9-a929-4f49-9b02-c1d623c736e2",
+            "slug": "financial-creditcards-best-general-7",
+            "text": "주유 할인 많이 되는 신용카드 추천해 줘",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 0,
+              "search_component": null,
+              "estimate_component": 0,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 6
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 8
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "2d817d51-86d6-4266-a3a1-a2b277d81307",
+            "slug": "credit-cards-everyday-spending-ko",
+            "text": "일상 소비에 가장 좋은 신용카드는?",
+            "intent": null,
+            "topic": null,
+            "region_id": null,
+            "status": "retired",
+            "retired_at": "2026-10-23T01:39:08.087+00:00",
+            "replaced_by": "financial-creditcards-best-general",
+            "rank": {
+              "score": 75,
+              "search_component": 100,
+              "estimate_component": 50,
+              "basis": "combined",
+              "computed_at": "2026-10-22T06:04:52.502+00:00"
+            },
+            "signals": {
+              "naver_pc": 244,
+              "naver_mobile": null,
+              "google": null,
+              "fetched_at": "2026-10-22T02:56:24.584+00:00"
+            },
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.6-flash",
+                "rank": 2
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 2
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 2
+              }
+            ],
+            "first_measured_week": "2026-05-10",
+            "weeks_measured": 6,
+            "gate": null
+          },
+          {
+            "id": "a45fbd40-25e4-42f3-b70b-48983a60d502",
+            "slug": "credit-cards-travel-ko",
+            "text": "여행에 가장 좋은 신용카드는?",
+            "intent": null,
+            "topic": null,
+            "region_id": null,
+            "status": "retired",
+            "retired_at": "2026-10-23T01:39:08.087+00:00",
+            "replaced_by": "financial-creditcards-best-general-2",
+            "rank": {
+              "score": 25,
+              "search_component": 50,
+              "estimate_component": 0,
+              "basis": "combined",
+              "computed_at": "2026-10-22T06:04:52.502+00:00"
+            },
+            "signals": {
+              "naver_pc": 2,
+              "naver_mobile": null,
+              "google": null,
+              "fetched_at": "2026-10-22T03:20:53.238+00:00"
+            },
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.6-flash",
+                "rank": 3
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 3
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 3
+              }
+            ],
+            "first_measured_week": "2026-05-10",
+            "weeks_measured": 6,
+            "gate": null
+          }
+        ]
+      },
+      "citations": {
+        "meta": {
+          "api_version": "v2",
+          "language": "ko",
+          "scope": "national",
+          "region_id": null,
+          "methodology_version": "7.2",
+          "week_start": "2026-12-20",
+          "measured_at": null,
+          "generated_at": "2026-12-22T01:58:10.810Z"
+        },
+        "category": {
+          "key": "services-financial-creditcards",
+          "name_ko": "신용카드",
+          "name_en": "Credit Cards",
+          "name_ja": "クレジットカード",
+          "level": 3,
+          "geo_mode": null
+        },
+        "week_start": "2026-12-20",
+        "weeks": [
+          "2026-12-20",
+          "2026-12-13",
+          "2026-12-06",
+          "2026-11-29",
+          "2026-11-22",
+          "2026-11-15",
+          "2026-11-08",
+          "2026-11-01",
+          "2026-10-25",
+          "2026-09-27",
+          "2026-08-30",
+          "2026-07-26",
+          "2026-06-28",
+          "2026-05-17",
+          "2026-05-10"
+        ],
+        "answers": [
+          {
+            "model_id": "openai/gpt-6-luna",
+            "asked": 8,
+            "answers": 8,
+            "cited_answers": 8
+          },
+          {
+            "model_id": "serpapi/naver-ai-overview",
+            "asked": 8,
+            "answers": 8,
+            "cited_answers": 8
+          },
+          {
+            "model_id": "anthropic/claude-haiku-5.5",
+            "asked": 8,
+            "answers": 8,
+            "cited_answers": 8
+          },
+          {
+            "model_id": "google/gemini-3.5-flash-lite",
+            "asked": 8,
+            "answers": 8,
+            "cited_answers": 8
+          },
+          {
+            "model_id": "serpapi/google-ai-overview",
+            "asked": 8,
+            "answers": 8,
+            "cited_answers": 8
+          },
+          {
+            "model_id": "serpapi/naver-ai-mode",
+            "asked": 8,
+            "answers": 8,
+            "cited_answers": 6
+          }
+        ],
+        "types": [
+          {
+            "type": "portal",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 8,
+                "questions": 8,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 4,
+                "questions": 4,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 7,
+                "questions": 7,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 6,
+                "questions": 6,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "type": "social",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 3,
+                "questions": 3,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "type": "community",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 2,
+                "questions": 2,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "type": "directory",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "type": "shopping",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "type": "media",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "type": "reference",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "type": "public",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "type": "other",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 8,
+                "questions": 8,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 4,
+                "questions": 4,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 8,
+                "questions": 8,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 8,
+                "questions": 8,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 8,
+                "questions": 8,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 2,
+                "questions": 2,
+                "answers": 8
+              }
+            ]
+          }
+        ],
+        "domains": [
+          {
+            "domain": "blog.naver.com",
+            "type": "portal",
+            "responses": 20,
+            "questions": 8,
+            "models": 3,
+            "urls": [
+              {
+                "url": "https://blog.naver.com/ctgr25/224514731292",
+                "title": "사회초년생 신용카드 추천 TOP5! 할인율부터 월 한도까지 비교",
+                "responses": 2
+              },
+              {
+                "url": "https://blog.naver.com/juj1101/224509736358",
+                "title": "혜택 좋은 신용카드 추천 TOP 5, 할인·적립·무실적 카드 비교",
+                "responses": 2
+              },
+              {
+                "url": "https://blog.naver.com/lenasid/224518386289",
+                "title": "대한항공 마일리지 카드 비교 | 2026년 12월 기준 적립률 정리",
+                "responses": 2
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 8,
+                "questions": 8,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 6,
+                "questions": 6,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 6,
+                "questions": 6,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "card-gorilla.com",
+            "type": "other",
+            "responses": 19,
+            "questions": 8,
+            "models": 5,
+            "urls": [
+              {
+                "url": "https://m.card-gorilla.com/contents/detail/4218",
+                "title": "혜택 좋은 신용카드 추천 TOP10 2026년 12월 카드고릴라 신용카드 인기 ...",
+                "responses": 4
+              },
+              {
+                "url": "https://m.card-gorilla.com/contents/detail/4219",
+                "title": "혜택 좋은 체크카드 추천 TOP10┃2026년 12월 카드고릴라 체크카드 인기 순위",
+                "responses": 3
+              },
+              {
+                "url": "https://m.card-gorilla.com/contents/detail/4168",
+                "title": "주유비 할인 신용카드 인기 순위 TOP5 2026 카드고릴라 주유 할인카드 추천",
+                "responses": 2
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 3,
+                "questions": 3,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 8,
+                "questions": 8,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 6,
+                "questions": 6,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "banksalad.com",
+            "type": "other",
+            "responses": 18,
+            "questions": 8,
+            "models": 3,
+            "urls": [
+              {
+                "url": "https://www.banksalad.com/articles/%EC%A0%84%EC%9B%94%EC%8B%A4%EC%A0%81-%EC%97%86%EB%8A%94-%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C",
+                "title": "2026 전월실적 없는 카드 추천 TOP 3 (무실적 신용카드)",
+                "responses": 4
+              },
+              {
+                "url": "https://www.banksalad.com/articles/%EC%82%AC%ED%9A%8C%EC%B4%88%EB%85%84%EC%83%9D%EC%B9%B4%EB%93%9C",
+                "title": "2026 20대 사회초년생 신용카드 추천",
+                "responses": 3
+              },
+              {
+                "url": "https://www.banksalad.com/articles/%EC%97%B0%ED%9A%8C%EB%B9%84-%EC%97%86%EB%8A%94-%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C-%EC%B6%94%EC%B2%9C",
+                "title": "2026 연회비 없는 신용카드 추천 BEST 3",
+                "responses": 2
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 5,
+                "questions": 5,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 6,
+                "questions": 6,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 7,
+                "questions": 7,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "ajd.co.kr",
+            "type": "other",
+            "responses": 9,
+            "questions": 8,
+            "models": 3,
+            "urls": [
+              {
+                "url": "https://www.ajd.co.kr/contents/basic-tip/detail/2026%EB%85%84_%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C_%EC%B6%94%EC%B2%9C_TOP_%EC%B4%9D%EC%A0%95%EB%A6%AC_%EA%B4%91%EA%B3%A0x_%EB%B0%B0%EB%8B%AC%C2%B7%EC%87%BC%ED%95%91%C2%B7%EC%A3%BC%EC%9C%A0_%ED%95%A0%EC%9D%B8%EC%B9%B4%EB%93%9C_%EB%B9%84%EA%B5%90-86287",
+                "title": "2026년 신용카드 추천 TOP 총정리 (광고x 배달·쇼핑·주유 할인카드 비교)",
+                "responses": 4
+              },
+              {
+                "url": "https://www.ajd.co.kr/contents/basic-tip/detail/%EC%B2%B4%ED%81%AC%EC%B9%B4%EB%93%9C_%EC%B6%94%EC%B2%9C_2026_:_%EC%97%B0%ED%9A%8C%EB%B9%84_%EC%97%86%EC%9D%B4_%ED%98%9C%ED%83%9D_%EC%A2%8B%EC%9D%80_%EC%B9%B4%EB%93%9C_%EC%A0%95%EB%A6%AC-89921",
+                "title": "체크카드 추천 2026 : 연회비 없이 혜택 좋은 카드 정리",
+                "responses": 2
+              },
+              {
+                "url": "https://www.ajd.co.kr/card/search/korean-air",
+                "title": null,
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 5,
+                "questions": 5,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 2,
+                "questions": 2,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 2,
+                "questions": 2,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "shinhancard.com",
+            "type": "other",
+            "responses": 5,
+            "questions": 5,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://www.shinhancard.com/pconts/html/landing/bestCardC.html?epCase=naver",
+                "title": "카드 > 분야별 BEST 카드 > 인기",
+                "responses": 2
+              },
+              {
+                "url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1187901_2207.html",
+                "title": "신한카드 Air One | 카드 | 신한카드",
+                "responses": 1
+              },
+              {
+                "url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html",
+                "title": "신한카드 Mr.Life | 카드 | 신한카드",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 5,
+                "questions": 5,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "card.kbcard.com",
+            "type": "other",
+            "responses": 4,
+            "questions": 4,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://card.kbcard.com/CMN/lounge/cards/travel-card.html",
+                "title": "2026 해외여행 카드 추천, 나에게 맞는 KB국민카드는? | 카드라운지 | KB국민카드",
+                "responses": 2
+              },
+              {
+                "url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=04285&mainCC=a",
+                "title": "스카이패스 티타늄카드 | 신용카드 | KB국민카드",
+                "responses": 1
+              },
+              {
+                "url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=07964&mainCC=a&solicitorcode=7031404016",
+                "title": "카드상품/안내>카드 | 국민의 행복생활 파트너 KB국민카드",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 3,
+                "questions": 3,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "youtube.com",
+            "type": "social",
+            "responses": 4,
+            "questions": 3,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://www.youtube.com/shorts/J1SMps48HY0",
+                "title": "[Samsung Card Tips] Top 3 Must-Have Travel Cards for Your Next Trip Abroad",
+                "responses": 1
+              },
+              {
+                "url": "https://www.youtube.com/shorts/uPaAkSCjMoY",
+                "title": "Shorts 2026 4 Best Travel Cards",
+                "responses": 1
+              },
+              {
+                "url": "https://www.youtube.com/watch?t=124&v=hkzyYC5pDZ0",
+                "title": "No Ad) Check Card Recommendation 2026! You Don't Need a Credit Card!",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 3,
+                "questions": 3,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "genrank.com",
+            "type": "other",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://www.genrank.com/ko-kr/e/%ED%8A%B8%EB%9E%98%EB%B8%94%EC%9B%94%EB%A0%9B",
+                "title": "트래블월렛: GenRank.com 순위 | GenRank.com",
+                "responses": 1
+              },
+              {
+                "url": "https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-5",
+                "title": "혜택 좋은 체크카드 추천해 줘 | GenRank.com",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 2,
+                "questions": 2,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "make2t.kr",
+            "type": "other",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://www.make2t.kr/2026/11/credit-card-benefits-by-spending-2026.html",
+                "title": "2026 신용카드 혜택 비교｜공과금·관리비·쇼핑·마일리지, 내 소비에 맞는 카드 찾기",
+                "responses": 2
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 2,
+                "questions": 2,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "n.news.naver.com",
+            "type": "portal",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://n.news.naver.com/mnews/article/016/0002739186?sid=101",
+                "title": "“5999원 숫자만 봐도 설렜는데”…추모관까지 등장한 ‘혜자카드 대명사’, 무슨 일이? [머니뭐니]",
+                "responses": 1
+              },
+              {
+                "url": "https://n.news.naver.com/mnews/article/081/0003709634?sid=101",
+                "title": "주유비 최대 17%↓… 유가 상승 땐 추가 혜택 [재테크가 힘이다]",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 2,
+                "questions": 2,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "todayzip.co.kr",
+            "type": "other",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://todayzip.co.kr/2026-%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C-%ED%98%9C%ED%83%9D-%EB%B9%84%EA%B5%90-%EC%B6%94%EC%B2%9C-top-5-%EC%97%B0%ED%9A%8C%EB%B9%84%C2%B7%EC%A0%84%EC%9B%94%EC%8B%A4%EC%A0%81%C2%B7%ED%95%A0%EC%9D%B8/",
+                "title": null,
+                "responses": 2
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 2,
+                "questions": 2,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "4pbca.com",
+            "type": "other",
+            "responses": 2,
+            "questions": 1,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://4pbca.com/2026-%EB%AC%B4%EC%A1%B0%EA%B1%B4-%ED%95%A0%EC%9D%B8-%EC%A0%84%EC%9B%94%EC%8B%A4%EC%A0%81-%EC%97%86%EB%8A%94-%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C-top-10-%EB%B9%84%EA%B5%90/",
+                "title": "2026 무조건 할인 전월실적 없는 신용카드 TOP 10 비교 추천 (혜택 정리)",
+                "responses": 2
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "a-ha.io",
+            "type": "community",
+            "responses": 1,
+            "questions": 1,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://www.a-ha.io/questions/4fe58f6909ba757b9e2fea021d20c018",
+                "title": "신용카드 중에 가장 혜택 좋은 카드 있나요? | 궁금할 땐, 아하!",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "allogue.co.kr",
+            "type": "other",
+            "responses": 1,
+            "questions": 1,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://allogue.co.kr/2026%EB%85%84-%ED%98%9C%ED%83%9D-%EC%A2%8B%EC%9D%80-%EC%8B%A0%EC%9A%A9%EC%B9%B4%EB%93%9C-%EC%B6%94%EC%B2%9C-%EC%88%9C%EC%9C%84/",
+                "title": "2026년 혜택 좋은 신용카드 추천 순위 TOP 5: 실질 피킹률과 실적 제외 함정 비교 분석 - 올로그 ALLOGUE",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "bccard.com",
+            "type": "other",
+            "responses": 1,
+            "questions": 1,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://www.bccard.com/app/card/ContentsLinkActn.do?pgm_id=ind0503",
+                "title": null,
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "blhyo-maksim.tistory.com",
+            "type": "portal",
+            "responses": 1,
+            "questions": 1,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://blhyo-maksim.tistory.com/entry/%ED%8A%B8%EB%9E%98%EB%B8%94%EC%B9%B4%EB%93%9C-6%EC%A2%85-%EB%B9%84%EA%B5%90-%ED%98%9C%ED%83%9D-%EC%88%98%EC%88%98%EB%A3%8C-%EC%9E%90%EB%8F%99%ED%99%98%EC%A0%84-%EA%B3%B5%ED%95%AD%EB%9D%BC%EC%9A%B4%EC%A7%80-%EC%A0%84%EC%9B%94%EC%8B%A4%EC%A0%81-%EC%97%B0%ED%9A%8C%EB%B9%84",
+                "title": "tistory.com",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "blog.breakingcube.com",
+            "type": "other",
+            "responses": 1,
+            "questions": 1,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://blog.breakingcube.com/2026/03/09/2026-credit-card-recommendation-comparison/",
+                "title": "2026 신용카드 추천 비교, 30만 원 날린 후 직접 뽑은 4장",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "bongbongjus.com",
+            "type": "other",
+            "responses": 1,
+            "questions": 1,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://bongbongjus.com/%EC%B2%B4%ED%81%AC%EC%B9%B4%EB%93%9C-%EC%B6%94%EC%B2%9C/",
+                "title": "체크카드 추천 - 2026년 소비 패턴별 제대로 고르는 법 - 봉봉주스의 지식 정보",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "brunch.co.kr",
+            "type": "portal",
+            "responses": 1,
+            "questions": 1,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://brunch.co.kr/@finda/417",
+                "title": "20대 사회초년생들을 위한 신용카드 4종! - 브런치",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          },
+          {
+            "domain": "byline.network",
+            "type": "media",
+            "responses": 1,
+            "questions": 1,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://byline.network/2025/01/24-378/",
+                "title": null,
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 8
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "services-financial-banks": {
+      "rankings": {
+        "meta": {
+          "api_version": "v2",
+          "language": "ko",
+          "scope": "national",
+          "region_id": null,
+          "methodology_version": "7.2",
+          "week_start": "2026-12-20",
+          "measured_at": null,
+          "generated_at": "2026-12-22T01:58:11.655Z"
+        },
+        "category": {
+          "key": "services-financial-banks",
+          "name_ko": "은행 및 뱅킹",
+          "name_en": "Banks & Banking",
+          "name_ja": "銀行",
+          "level": 3,
+          "geo_mode": null
+        },
+        "week_start": "2026-12-20",
+        "previous_week": "2026-12-13",
+        "methodology_version": "7.2",
+        "total": 89,
+        "offset": 0,
+        "rankings": [
+          {
+            "id": "4c9cd6ee-3039-42c5-a3c4-dfe6f8085d94",
+            "slug": "카카오뱅크",
+            "name": "카카오뱅크",
+            "rank": 1,
+            "score": 317.3673,
+            "previous_rank": 2
+          },
+          {
+            "id": "b5e3a152-67df-4016-9dc3-d815af9bab87",
+            "slug": "토스뱅크",
+            "name": "토스뱅크",
+            "rank": 2,
+            "score": 312.0836,
+            "previous_rank": 1
+          },
+          {
+            "id": "72d85d23-02cd-4294-b457-198c59011441",
+            "slug": "kb국민은행",
+            "name": "KB국민은행",
+            "rank": 3,
+            "score": 228.7804,
+            "previous_rank": 3
+          },
+          {
+            "id": "30019ac8-3e7f-46f1-a948-eca62be4d9c7",
+            "slug": "신한은행",
+            "name": "신한은행",
+            "rank": 4,
+            "score": 173.0652,
+            "previous_rank": 4
+          },
+          {
+            "id": "c95221c5-1ed7-4d20-bb0f-6b289081b368",
+            "slug": "하나은행",
+            "name": "하나은행",
+            "rank": 5,
+            "score": 140.4684,
+            "previous_rank": 5
+          },
+          {
+            "id": "cd526481-cb06-4376-8182-6acb7403a602",
+            "slug": "케이뱅크",
+            "name": "케이뱅크",
+            "rank": 6,
+            "score": 116.1223,
+            "previous_rank": 6
+          },
+          {
+            "id": "4c90dbb3-20e8-4808-a95e-fa2ad747244e",
+            "slug": "우리은행",
+            "name": "우리은행",
+            "rank": 7,
+            "score": 82.4398,
+            "previous_rank": 8
+          },
+          {
+            "id": "f375d30a-41b7-4435-98c4-f0bc81cf4298",
+            "slug": "ibk기업은행",
+            "name": "IBK기업은행",
+            "rank": 8,
+            "score": 65.7687,
+            "previous_rank": 7
+          },
+          {
+            "id": "97337a7b-ce96-425e-afbf-447531bc2fc6",
+            "slug": "다올저축은행",
+            "name": "다올저축은행",
+            "rank": 9,
+            "score": 56.3317,
+            "previous_rank": 10
+          },
+          {
+            "id": "40bec49a-1623-4d1e-ba9f-8db1a2b74749",
+            "slug": "nh농협은행",
+            "name": "NH농협은행",
+            "rank": 10,
+            "score": 55.6554,
+            "previous_rank": 9
+          },
+          {
+            "id": "3c0c7589-62b3-40c6-b06a-ce2061e1a827",
+            "slug": "ok저축은행",
+            "name": "OK저축은행",
+            "rank": 11,
+            "score": 45.6925,
+            "previous_rank": 11
+          },
+          {
+            "id": "d2309268-e0fe-416b-aecf-5b8684addbaa",
+            "slug": "전북은행",
+            "name": "전북은행",
+            "rank": 12,
+            "score": 41.0359,
+            "previous_rank": 12
+          },
+          {
+            "id": "baa2c475-d53e-4527-a129-77993ea86800",
+            "slug": "kb저축은행",
+            "name": "KB저축은행",
+            "rank": 13,
+            "score": 37.4855,
+            "previous_rank": 13
+          },
+          {
+            "id": "e984b890-134d-4fa1-9120-7ba3f15a9a01",
+            "slug": "sc제일은행",
+            "name": "SC제일은행",
+            "rank": 14,
+            "score": 36.4118,
+            "previous_rank": 17
+          },
+          {
+            "id": "41262098-a7e1-4058-ac63-112b93ae6fd6",
+            "slug": "hb저축은행",
+            "name": "HB저축은행",
+            "rank": 15,
+            "score": 35.409,
+            "previous_rank": 14
+          },
+          {
+            "id": "0552173c-c328-4013-8a1c-f84bc39b3836",
+            "slug": "bnk경남은행",
+            "name": "BNK경남은행",
+            "rank": 16,
+            "score": 26.8258,
+            "previous_rank": 16
+          },
+          {
+            "id": "ecec57c9-434d-4974-99d0-47219c7ae21d",
+            "slug": "우리",
+            "name": "우리",
+            "rank": 17,
+            "score": 23.2467,
+            "previous_rank": 15
+          },
+          {
+            "id": "a5b94d03-0382-4e7e-950d-7688a4333439",
+            "slug": "ibk저축은행",
+            "name": "IBK저축은행",
+            "rank": 18,
+            "score": 23.0113,
+            "previous_rank": 19
+          },
+          {
+            "id": "a38a7679-f9fe-4108-b173-e0ab79307f63",
+            "slug": "부산은행",
+            "name": "부산은행",
+            "rank": 19,
+            "score": 21.8965,
+            "previous_rank": 18
+          },
+          {
+            "id": "47dc9a3d-bb0e-402d-a507-8b2e28e9b834",
+            "slug": "nubank-2",
+            "name": "Nubank",
+            "rank": 20,
+            "score": 19,
+            "previous_rank": 23
+          }
+        ]
+      },
+      "questions": {
+        "meta": {
+          "api_version": "v2",
+          "language": "ko",
+          "scope": "national",
+          "region_id": null,
+          "methodology_version": "7.2",
+          "week_start": null,
+          "measured_at": null,
+          "generated_at": "2026-12-22T01:49:29.609Z"
+        },
+        "category": {
+          "key": "services-financial-banks",
+          "name_ko": "은행 및 뱅킹",
+          "name_en": "Banks & Banking",
+          "name_ja": "銀行",
+          "level": 3,
+          "geo_mode": null,
+          "priority": null,
+          "t": "organization"
+        },
+        "total": 9,
+        "questions": [
+          {
+            "id": "ed4c9bd3-5c37-4b81-b36a-2dafc2558ffe",
+            "slug": "financial-banks-transactional-general",
+            "text": "예적금 금리 높은 은행 추천해 줘",
+            "intent": "transactional",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 100,
+              "search_component": null,
+              "estimate_component": 100,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 1
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 2
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 1
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "41db733d-22c9-4f9d-aa85-77d77afe4ab9",
+            "slug": "financial-banks-transactional-general-2",
+            "text": "파킹통장 이자 많이 주는 은행 어디야?",
+            "intent": "transactional",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 83.33,
+              "search_component": null,
+              "estimate_component": 83.33,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 2
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 1
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 2
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "0a894125-0f44-4050-ad3c-232cbac77283",
+            "slug": "financial-banks-best-general-3",
+            "text": "모임통장 만들기 좋은 은행 추천해 줘",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 66.67,
+              "search_component": null,
+              "estimate_component": 66.67,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 3
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 5
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 3
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "e8a903f7-13d3-4bd2-91ed-bb1709f23244",
+            "slug": "banks-offer-digital-banking-experience-ko",
+            "text": "디지털 뱅킹이 가장 잘 되어 있는 은행은?",
+            "intent": null,
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 50,
+              "search_component": 100,
+              "estimate_component": 0,
+              "basis": "combined",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": {
+              "naver_pc": 1,
+              "naver_mobile": null,
+              "google": null,
+              "fetched_at": "2026-12-09T04:34:45.451+00:00"
+            },
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 6
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 7
+              }
+            ],
+            "first_measured_week": "2026-05-10",
+            "weeks_measured": 15,
+            "gate": null
+          },
+          {
+            "id": "f8a7a7fa-4a9a-4386-8e5c-7cf592944014",
+            "slug": "financial-banks-transactional-general-3",
+            "text": "해외여행 갈 때 환전 수수료 싼 은행 어디야?",
+            "intent": "transactional",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 50,
+              "search_component": null,
+              "estimate_component": 50,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 4
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 3
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 4
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "dbcc0f94-50ae-4fcc-9b09-0b7f85e3a688",
+            "slug": "financial-banks-best-general",
+            "text": "주거래 은행 어디가 좋아?",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 33.33,
+              "search_component": null,
+              "estimate_component": 33.33,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 5
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 4
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 5
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "7170f468-9dd2-42e6-bd9b-ececd6bd0299",
+            "slug": "financial-banks-best-general-2",
+            "text": "개인사업자 통장 만들기 좋은 은행 어디야?",
+            "intent": "best",
+            "topic": null,
+            "region_id": null,
+            "status": "active",
+            "retired_at": null,
+            "replaced_by": null,
+            "rank": {
+              "score": 16.67,
+              "search_component": null,
+              "estimate_component": 16.67,
+              "basis": "estimate_only",
+              "computed_at": "2026-12-09T05:02:46.076+00:00"
+            },
+            "signals": null,
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "rank": 6
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 7
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 6
+              }
+            ],
+            "first_measured_week": "2026-10-25",
+            "weeks_measured": 9,
+            "gate": null
+          },
+          {
+            "id": "b2847044-28a8-472e-9b59-675a5f977806",
+            "slug": "banks-everyday-banking-ko",
+            "text": "일상 거래에 가장 좋은 은행은?",
+            "intent": null,
+            "topic": null,
+            "region_id": null,
+            "status": "retired",
+            "retired_at": "2026-10-23T01:39:08.087+00:00",
+            "replaced_by": "financial-banks-best-general",
+            "rank": {
+              "score": 100,
+              "search_component": 100,
+              "estimate_component": 100,
+              "basis": "combined",
+              "computed_at": "2026-10-22T06:04:52.502+00:00"
+            },
+            "signals": {
+              "naver_pc": 7,
+              "naver_mobile": null,
+              "google": null,
+              "fetched_at": "2026-10-22T03:20:53.238+00:00"
+            },
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.6-flash",
+                "rank": 1
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 1
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 1
+              }
+            ],
+            "first_measured_week": "2026-05-10",
+            "weeks_measured": 6,
+            "gate": null
+          },
+          {
+            "id": "53075157-f0fb-42c5-ab8f-0d8bc61e824e",
+            "slug": "banks-small-business-accounts-ko",
+            "text": "소상공인 계좌에 가장 좋은 은행은?",
+            "intent": null,
+            "topic": null,
+            "region_id": null,
+            "status": "retired",
+            "retired_at": "2026-10-23T01:39:08.087+00:00",
+            "replaced_by": "financial-banks-best-general-2",
+            "rank": {
+              "score": 0,
+              "search_component": 0,
+              "estimate_component": 0,
+              "basis": "combined",
+              "computed_at": "2026-10-22T06:04:52.502+00:00"
+            },
+            "signals": {
+              "naver_pc": 0,
+              "naver_mobile": null,
+              "google": null,
+              "fetched_at": "2026-10-22T02:56:24.585+00:00"
+            },
+            "estimates": [
+              {
+                "model_id": "google/gemini-3.6-flash",
+                "rank": 3
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "rank": 2
+              },
+              {
+                "model_id": "openai/gpt-6-luna",
+                "rank": 3
+              }
+            ],
+            "first_measured_week": "2026-05-10",
+            "weeks_measured": 6,
+            "gate": null
+          }
+        ]
+      },
+      "citations": {
+        "meta": {
+          "api_version": "v2",
+          "language": "ko",
+          "scope": "national",
+          "region_id": null,
+          "methodology_version": "7.2",
+          "week_start": "2026-12-20",
+          "measured_at": null,
+          "generated_at": "2026-12-22T01:58:13.179Z"
+        },
+        "category": {
+          "key": "services-financial-banks",
+          "name_ko": "은행 및 뱅킹",
+          "name_en": "Banks & Banking",
+          "name_ja": "銀行",
+          "level": 3,
+          "geo_mode": null
+        },
+        "week_start": "2026-12-20",
+        "weeks": [
+          "2026-12-20",
+          "2026-12-13",
+          "2026-12-06",
+          "2026-11-29",
+          "2026-11-22",
+          "2026-11-15",
+          "2026-11-08"
+        ],
+        "answers": [
+          {
+            "model_id": "openai/gpt-6-luna",
+            "asked": 7,
+            "answers": 7,
+            "cited_answers": 7
+          },
+          {
+            "model_id": "serpapi/naver-ai-overview",
+            "asked": 7,
+            "answers": 7,
+            "cited_answers": 7
+          },
+          {
+            "model_id": "anthropic/claude-haiku-5.5",
+            "asked": 7,
+            "answers": 7,
+            "cited_answers": 7
+          },
+          {
+            "model_id": "google/gemini-3.5-flash-lite",
+            "asked": 7,
+            "answers": 7,
+            "cited_answers": 7
+          },
+          {
+            "model_id": "serpapi/google-ai-overview",
+            "asked": 7,
+            "answers": 7,
+            "cited_answers": 6
+          },
+          {
+            "model_id": "serpapi/naver-ai-mode",
+            "asked": 7,
+            "answers": 7,
+            "cited_answers": 7
+          }
+        ],
+        "types": [
+          {
+            "type": "portal",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 6,
+                "questions": 6,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 4,
+                "questions": 4,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 6,
+                "questions": 6,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 6,
+                "questions": 6,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "type": "social",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "type": "community",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "type": "directory",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "type": "shopping",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "type": "media",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 4,
+                "questions": 4,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 5,
+                "questions": 5,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "type": "reference",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "type": "public",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "type": "other",
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 6,
+                "questions": 6,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 4,
+                "questions": 4,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 7,
+                "questions": 7,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 7,
+                "questions": 7,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 4,
+                "questions": 4,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              }
+            ]
+          }
+        ],
+        "domains": [
+          {
+            "domain": "blog.naver.com",
+            "type": "portal",
+            "responses": 17,
+            "questions": 7,
+            "models": 3,
+            "urls": [
+              {
+                "url": "https://blog.naver.com/lastchongchong/224412459083",
+                "title": "모임통장 어디가 좋을까? 카카오뱅크·토스·시중은행 비교",
+                "responses": 2
+              },
+              {
+                "url": "https://blog.naver.com/shineloha/224491972924",
+                "title": "주거래은행 뜻과 혜택 총정리! 주거래은행 추천 TOP 3 어디가 좋을까?",
+                "responses": 2
+              },
+              {
+                "url": "https://blog.naver.com/3134201/224497572588",
+                "title": "모임통장 비교, 부부 생활비 통장 만들어야 할까? 만들 때 볼 것, 은행별 차이 정리",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 6,
+                "questions": 6,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 5,
+                "questions": 5,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 6,
+                "questions": 6,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "cafe.naver.com",
+            "type": "community",
+            "responses": 4,
+            "questions": 3,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://cafe.naver.com/10billiondad/2824?art=ZXh0ZXJuYWwtc2VydmljZS1uYXZlci1haS1icmllZmluZw.eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjYWZlVHlwZSI6IkNBRkVfVVJMIiwiYXJ0aWNsZUlkIjoyODI0LCJjYWZlVXJsIjoiMTBiaWxsaW9uZGFkIiwiaXNzdWVkQXQiOjE3OTc2OTUyMDY5Nzl9.zX1Fj86WJv3pnr4BEimqwH_Wo1lup5avu-pMC2nV-ZI&tc=naver_search_aib",
+                "title": "개인사업자 통장 추천 은행 비교 2026",
+                "responses": 1
+              },
+              {
+                "url": "https://cafe.naver.com/10billiondad/2824?art=ZXh0ZXJuYWwtc2VydmljZS1uYXZlci1haXRhYg.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjYWZlVXJsIjoiMTBiaWxsaW9uZGFkIiwiYXJ0aWNsZUlkIjoyODI0LCJjYWZlVHlwZSI6IkNBRkVfVVJMIiwiaXNzdWVkQXQiOjE3OTc2OTUyMDAwNDd9.cvXsk03ISDGns9bcxMM1vEWwHASbsf2EKf0b6Twrr9U",
+                "title": "개인사업자 통장 추천 은행 비교 2026",
+                "responses": 1
+              },
+              {
+                "url": "https://cafe.naver.com/10billiondad/4503?art=ZXh0ZXJuYWwtc2VydmljZS1uYXZlci1haXRhYg.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjYWZlVXJsIjoiMTBiaWxsaW9uZGFkIiwiYXJ0aWNsZUlkIjo0NTAzLCJjYWZlVHlwZSI6IkNBRkVfVVJMIiwiaXNzdWVkQXQiOjE3OTc2OTUyMDAwNDd9.2YBDb3BZ_OnIuPK7PtwETRTD6TEDcxMJIh85D9PCZ1g",
+                "title": "국민은행 파킹통장 추천, 사업자·개인 금리 비교",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "kakaobank.com",
+            "type": "other",
+            "responses": 4,
+            "questions": 3,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://www.kakaobank.com/products/moim",
+                "title": "모임통장 | 카카오뱅크",
+                "responses": 2
+              },
+              {
+                "url": "https://www.kakaobank.com/products/sohoAccounts",
+                "title": "개인사업자통장 | 카카오뱅크",
+                "responses": 1
+              },
+              {
+                "url": "https://www.kakaobank.com/products/withdrawal",
+                "title": "입출금통장 | 카카오뱅크",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "tossbank.com",
+            "type": "other",
+            "responses": 4,
+            "questions": 3,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://www.tossbank.com/articles/group-bank-account",
+                "title": "토스뱅크 | 회비 내역 공유와 모임카드 혜택까지 토스뱅크 모임통장 활용 가이드 | 토스뱅크",
+                "responses": 1
+              },
+              {
+                "url": "https://www.tossbank.com/articles/self-employed-bank",
+                "title": "토스뱅크 | 토스뱅크 개인사업자 통장으로 이체 수수료 전액 면제·국세청 등록까지 한 번에 챙겨요 | 토스뱅크",
+                "responses": 1
+              },
+              {
+                "url": "https://www.tossbank.com/articles/selfemployed",
+                "title": null,
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "youtube.com",
+            "type": "social",
+            "responses": 4,
+            "questions": 3,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://www.youtube.com/shorts/Jr07yPl8Xeo",
+                "title": "[Straight to Issue] Free currency exchange fees with a 'Travel Card' when traveling abroad? #shor...",
+                "responses": 1
+              },
+              {
+                "url": "https://www.youtube.com/shorts/NMVbhPB7zYU",
+                "title": null,
+                "responses": 1
+              },
+              {
+                "url": "https://www.youtube.com/shorts/QSQWgix_T3w",
+                "title": "환전 수수료 없는 여행, 토스뱅크 # ...",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "hankyung.com",
+            "type": "media",
+            "responses": 4,
+            "questions": 2,
+            "models": 3,
+            "urls": [
+              {
+                "url": "https://www.hankyung.com/article/2025111667721",
+                "title": "年4.1% 금리에 AI총무까지…연말에 어떤 모임통장 써볼까",
+                "responses": 3
+              },
+              {
+                "url": "https://www.hankyung.com/article/2026121519361",
+                "title": null,
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "v.daum.net",
+            "type": "portal",
+            "responses": 3,
+            "questions": 3,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://v.daum.net/v/20260106211500662",
+                "title": "“계통장 아니에요?” 했더니 10조원 쌓였다…카뱅 독주에 안달난 은행들",
+                "responses": 1
+              },
+              {
+                "url": "https://v.daum.net/v/20260424060234616",
+                "title": "AI·슈퍼앱 전쟁 격화…모바일뱅킹 앱 판 뒤집히나",
+                "responses": 1
+              },
+              {
+                "url": "https://v.daum.net/v/BWbhnWOcvQ?f=p",
+                "title": "年4.1% 금리에 AI총무까지…연말에 어떤 모임통장 써볼까",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 3,
+                "questions": 3,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "card-gorilla.com",
+            "type": "other",
+            "responses": 3,
+            "questions": 2,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://m.card-gorilla.com/contents/detail/2549",
+                "title": "[비교] 당신에게 모임통장·카드가 하나쯤 필요한 이유 (카카오뱅크vs토스뱅크vsKB국민 모임통장)",
+                "responses": 2
+              },
+              {
+                "url": "https://m.card-gorilla.com/contents/detail/2867",
+                "title": null,
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "bankboard.kr",
+            "type": "other",
+            "responses": 3,
+            "questions": 1,
+            "models": 3,
+            "urls": [
+              {
+                "url": "https://www.bankboard.kr/parking",
+                "title": "파킹통장 금리 비교",
+                "responses": 3
+              },
+              {
+                "url": "https://www.bankboard.kr/",
+                "title": "뱅보드 차트",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "greened.kr",
+            "type": "other",
+            "responses": 3,
+            "questions": 1,
+            "models": 3,
+            "urls": [
+              {
+                "url": "https://www.greened.kr/news/articleView.html?idxno=333532",
+                "title": "카카오·토스에 신한·하나은행까지 '모임통장 경쟁'…소비자 \"뭘 골라야 하나\" - 녹색경제신문",
+                "responses": 3
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "magazine.hankyung.com",
+            "type": "media",
+            "responses": 3,
+            "questions": 1,
+            "models": 3,
+            "urls": [
+              {
+                "url": "https://magazine.hankyung.com/business/article/202604165507b",
+                "title": "AI·슈퍼앱 전쟁 격화…모바일뱅킹 앱 판 뒤집히나 │ 한경매거진&북",
+                "responses": 2
+              },
+              {
+                "url": "https://magazine.hankyung.com/money/article/202505191774c",
+                "title": "hankyung.com",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "a-ha.io",
+            "type": "community",
+            "responses": 2,
+            "questions": 2,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://www.a-ha.io/questions/44edc0b4a29b0404b424e0b574f92450",
+                "title": "환전을 가장 싸게 하는 사이트가 있나요? | 궁금할 땐, 아하!",
+                "responses": 1
+              },
+              {
+                "url": "https://www.a-ha.io/questions/4a670908479b3a8fb49ce81df5d61a1d",
+                "title": "보통 주거래은행 어디세요?????",
+                "responses": 1
+              },
+              {
+                "url": "https://www.a-ha.io/questions/4ca39940705aedb292755fcd9d3c03ba",
+                "title": "해외여행갈때 환전은 어디서 하는게 가장 효율적인가요? - 아하",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "dustink.tistory.com",
+            "type": "portal",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://dustink.tistory.com/390",
+                "title": "파킹통장 금리 비교 TOP 6, 연 2.50% (2026년 12월 3주)",
+                "responses": 1
+              },
+              {
+                "url": "https://dustink.tistory.com/412",
+                "title": "적금 금리 비교 TOP 10, 최고 7.00% (2026년 12월 3주)",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "fluorite94.tistory.com",
+            "type": "portal",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://fluorite94.tistory.com/565",
+                "title": "2026년 12월 고금리 적금 TOP 5 비교 · 연 26% 적금 실제 이자 계산과 ...",
+                "responses": 1
+              },
+              {
+                "url": "https://fluorite94.tistory.com/568",
+                "title": "2026년 12월 고금리 파킹통장 TOP 5 비교 - 향삭",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "fsc.go.kr",
+            "type": "public",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://www.fsc.go.kr/no010101/84974?curPage=35&srchBeginDt=&srchCtgry=&srchEndDt=&srchKey=all&srchText=%ED%88%AC%EC%9E%90",
+                "title": "보도자료 - 위원회 소식 - 알림마당 - 금융위원회",
+                "responses": 1
+              },
+              {
+                "url": "https://www.fsc.go.kr/po010106/85200",
+                "title": "자본시장정책 - 정책일반 - 정책마당 - 금융위원회",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "genrank.com",
+            "type": "other",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://www.genrank.com/ko-kr/c/services-financial-banks",
+                "title": "은행 및 뱅킹 GenRank.com 순위 | GenRank.com",
+                "responses": 1
+              },
+              {
+                "url": "https://www.genrank.com/ko-kr/e/bnk%EC%A0%80%EC%B6%95%EC%9D%80%ED%96%89",
+                "title": "BNK저축은행: GenRank.com 순위 | GenRank.com",
+                "responses": 1
+              },
+              {
+                "url": "https://www.genrank.com/ko-kr/q/banks-offer-digital-banking-experience-ko",
+                "title": "디지털 뱅킹이 가장 잘 되어 있는 은행은? | GenRank.com",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "kbthink.com",
+            "type": "other",
+            "responses": 2,
+            "questions": 2,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://kbthink.com/saving-guide/gathering-account.html",
+                "title": null,
+                "responses": 1
+              },
+              {
+                "url": "https://kbthink.com/startup/kb-sajangnim-plus-account.html",
+                "title": "KB사장님+통장 | 수수료 면제부터 자금 관리까지 가능한 사업자 통장",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "mk.co.kr",
+            "type": "media",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://www.mk.co.kr/news/economy/12228606",
+                "title": null,
+                "responses": 1
+              },
+              {
+                "url": "https://www.mk.co.kr/news/economy/12233655",
+                "title": null,
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "search.naver.com",
+            "type": "portal",
+            "responses": 2,
+            "questions": 2,
+            "models": 1,
+            "urls": [
+              {
+                "url": "https://search.naver.com/search.naver?query=%EA%B3%A0%EA%B8%88%EB%A6%AC+%EC%98%88%EC%A0%81%EA%B8%88&pkid=661&mra=bkVI",
+                "title": "고금리 예적금",
+                "responses": 1
+              },
+              {
+                "url": "https://search.naver.com/search.naver?query=%ED%8C%8C%ED%82%B9%ED%86%B5%EC%9E%A5&pkid=661&mra=bkVI",
+                "title": "파킹통장",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 2,
+                "questions": 2,
+                "answers": 7
+              }
+            ]
+          },
+          {
+            "domain": "siseboda.com",
+            "type": "other",
+            "responses": 2,
+            "questions": 2,
+            "models": 2,
+            "urls": [
+              {
+                "url": "https://siseboda.com/fx/guide/bank-exchange-fee-comparison",
+                "title": "은행별 환전 수수료 비교 — 수수료율 최저 은행과 우대 후 순위",
+                "responses": 1
+              },
+              {
+                "url": "https://siseboda.com/interest/no-condition",
+                "title": "우대조건 없는 예금·적금 금리 — 1년 만기 은행·저축은행 기본금리 순",
+                "responses": 1
+              }
+            ],
+            "by_model": [
+              {
+                "model_id": "openai/gpt-6-luna",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "anthropic/claude-haiku-5.5",
+                "responses": 1,
+                "questions": 1,
+                "answers": 7
+              },
+              {
+                "model_id": "google/gemini-3.5-flash-lite",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/google-ai-overview",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              },
+              {
+                "model_id": "serpapi/naver-ai-mode",
+                "responses": 0,
+                "questions": 0,
+                "answers": 7
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""빌드된 dist/card/index.html · dist/bank/index.html 의 인라인 JS를
+미니 DOM 스텁(Node)에서 실행해 입력 변경 → DOM 출력이 Python 계산과 같은지 대조한다.
+
+실행: python3 genrank_c15/app/tests/dom_test.py
+"""
+from __future__ import annotations
+
+import glob
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from lxml import html as LH
+
+APP_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(APP_DIR))
+sys.path.insert(0, str(APP_DIR / "scripts"))
+
+import build as ssg  # noqa: E402
+import calc  # noqa: E402
+
+TESTS_DIR = Path(__file__).resolve().parent
+
+
+def find_node() -> str | None:
+    candidates: list[str] = []
+    try:
+        import playwright  # noqa: PLC0415
+        candidates.append(str(Path(playwright.__file__).resolve().parent / "driver" / "node"))
+    except Exception:  # noqa: BLE001
+        pass
+    candidates += ["/usr/local/bin/node", "/usr/bin/node"]
+    for c in candidates:
+        if c and Path(c).is_file():
+            return c
+    return None
+
+
+def dom_snapshot(html_path: Path) -> dict:
+    tree = LH.parse(str(html_path))
+    root = tree.getroot()
+    elems = [el for el in root.iter() if isinstance(el.tag, str)]
+    idx = {id(el): i for i, el in enumerate(elems)}
+    nodes = []
+    scripts = []
+    for el in elems:
+        parent = el.getparent()
+        attrs = {k: v for k, v in el.attrib.items()}
+        raw_text = el.text or ""
+        nodes.append({
+            "tag": el.tag,
+            "attrs": attrs,
+            "text": raw_text if el.tag in ("script", "style") else raw_text.strip(),
+            "parent": idx.get(id(parent), -1) if parent is not None else -1,
+        })
+        if (el.tag == "script" and "src" not in attrs
+                and attrs.get("type", "text/javascript") in ("text/javascript", "application/javascript", "module")):
+            scripts.append(raw_text)
+    return {"nodes": nodes, "scripts": scripts}
+
+
+def expect_cards(desc: str, scenario: dict, cards: list[dict]) -> dict:
+    out = calc.calc_cards(scenario, cards)
+    by_slug = {c["slug"]: c for c in cards}
+    return {
+        "desc": desc,
+        "input": out["input"],
+        "bestNet": out["bestNet"],
+        "bestName": by_slug[out["bestSlug"]]["display_name"],
+        "results": [
+            {
+                "slug": r["slug"],
+                "isBest": r["slug"] == out["bestSlug"],
+                "fields": {
+                    "annualBenefit": ssg.won(r["annualBenefit"]),
+                    "annualFee": "−" + ssg.won(r["annualFee"]),
+                    "net": ssg.won(r["net"]),
+                    "diff": ssg.signed_won(r["diff"]),
+                },
+                "lines": [{"label": ln["label"], "amount": ln["amount"]} for ln in r["lines"]],
+            }
+            for r in out["results"]
+        ],
+    }
+
+
+def expect_banks(desc: str, scenario: dict, banks: list[dict]) -> dict:
+    out = calc.calc_banks(scenario, banks)
+    by_slug = {b["slug"]: b for b in banks}
+    results = []
+    for r in out["results"]:
+        bank = by_slug[r["slug"]]
+        r2 = dict(r)
+        r2["lines"] = ssg.bank_tier_lines(r, out["input"])
+        results.append({
+            "slug": r["slug"],
+            "isBest": r["slug"] == out["bestSlug"],
+            "fields": {
+                "effRate": f"{r['effRate']:.3f}%",
+                "preTax": ssg.won(r["preTax"]),
+                "tax": "−" + ssg.won(r["tax"]),
+                "net": ssg.won(r["net"]),
+                "diff": ssg.signed_won(r["diff"]),
+                "applied": ssg.applied_text(r, bank),
+            },
+            "lines": [{"label": ln["label"], "amount": ln["amount"]} for ln in r2["lines"]],
+        })
+    return {
+        "desc": desc,
+        "input": out["input"],
+        "days": out["input"]["days"],
+        "bestNet": out["bestNet"],
+        "bestName": f"{by_slug[out['bestSlug']]['display_name']} {by_slug[out['bestSlug']]['product_name']}",
+        "results": results,
+    }
+
+
+def run_dom(page: str, html_path: Path, expect_steps: list[dict]) -> int:
+    node = find_node()
+    if not node:
+        print(f"[skip] node 없음 — {page} DOM 테스트")
+        return 0
+    snap = dom_snapshot(html_path)
+    snap["page"] = page
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        snap_path = td / "snap.json"
+        exp_path = td / "expect.json"
+        snap_path.write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
+        exp_path.write_text(json.dumps({"steps": expect_steps}, ensure_ascii=False), encoding="utf-8")
+        proc = subprocess.run(
+            [node, str(TESTS_DIR / "dom_runner.js"), str(snap_path), str(APP_DIR / "static" / "calculator.js"), str(exp_path)],
+            capture_output=True, text=True, timeout=120,
+        )
+        if proc.returncode != 0:
+            print(proc.stdout.strip())
+            print(proc.stderr.strip())
+            return 1
+        print(proc.stdout.strip())
+    return 0
+
+
+def main() -> int:
+    site = ssg.Site()
+    dist = APP_DIR / "dist"
+    if not (dist / "card" / "index.html").exists():
+        raise SystemExit("dist 가 없습니다. 먼저 python3 genrank_c15/app/build.py 를 실행하세요.")
+
+    rc = 0
+    # ── 카드 페이지 ──
+    scenarios = [
+        ("initial", None, {}),
+        ("utility=500000", {"type": "set", "attr": "data-num", "name": "utility", "value": "500000"},
+         {"utility": 500000}),
+        ("fuel=600000(range)", {"type": "set", "attr": "data-range", "name": "fuel", "value": "600000"},
+         {"utility": 500000, "fuel": 600000}),
+        ("mileValue=20", {"type": "set", "attr": "data-num", "name": "mileValue", "value": "20"},
+         {"utility": 500000, "fuel": 600000, "mileValue": 20}),
+        ("total=100000(합계 경고)", {"type": "set", "attr": "data-num", "name": "total", "value": "100000"},
+         {"utility": 500000, "fuel": 600000, "mileValue": 20, "total": 100000}),
+        ("reset", {"type": "click", "selector": "[data-reset]"}, {}),
+    ]
+    card_expect = []
+    for desc, action, sc in scenarios:
+        exp = expect_cards(desc, sc, site.cards)
+        exp["action"] = action
+        card_expect.append(exp)
+    rc |= run_dom("card", dist / "card" / "index.html", card_expect)
+
+    # ── 은행 페이지 ──
+    bank_scenarios = [
+        ("initial", None, {}),
+        ("우대조건 해제", {"type": "toggle", "id": "chk-prefer", "value": False}, {"prefer": False}),
+        ("예치금 200만원", {"type": "click", "selector": '[data-principal="2000000"]'}, {"principal": 2000000, "prefer": False}),
+        ("우대조건 재충족", {"type": "toggle", "id": "chk-prefer", "value": True}, {"principal": 2000000, "prefer": True}),
+        ("예치기간 6개월", {"type": "set", "attr": "data-num", "name": "months", "value": "6"}, {"principal": 2000000, "months": 6, "prefer": True}),
+        ("reset", {"type": "click", "selector": "[data-reset]"}, {}),
+    ]
+    bank_expect = []
+    for desc, action, sc in bank_scenarios:
+        exp = expect_banks(desc, sc, site.banks)
+        exp["action"] = action
+        bank_expect.append(exp)
+    rc |= run_dom("bank", dist / "bank" / "index.html", bank_expect)
+
+    if rc == 0:
+        print("DOM 테스트 통과")
+    return rc
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

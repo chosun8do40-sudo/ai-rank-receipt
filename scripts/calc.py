@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""카드·은행 손익 계산 (Python) — static/calculator.js 와 동일한 규칙.
+
+build.py가 기본 시나리오 요약을 서버 렌더링할 때 사용하고,
+tests/parity.js 가 브라우저 JS 계산과 이 Python 계산을 비교한다.
+"""
+from __future__ import annotations
+
+import math
+
+TAX_RATE = 0.154
+EPS = 1e-7
+
+DEFAULTS = {
+    "card": {
+        "total": 1200000,
+        "utility": 150000,
+        "fuel": 300000,
+        "mart": 250000,
+        "convenience": 100000,
+        "overseas": 150000,
+        "mileValue": 10,
+        "fuelPrice": 1700,
+    },
+    "bank": {"principal": 10000000, "months": 12, "prefer": True},
+}
+
+
+def floor_won(x: float) -> int:
+    return math.floor(x + EPS)
+
+
+def _num(v, fallback):
+    try:
+        if v is None:
+            return fallback
+        s = str(v).strip().replace(",", "")
+        return float(s)
+    except (TypeError, ValueError):
+        return fallback
+
+
+def normalize_card_input(src: dict | None) -> dict:
+    d = DEFAULTS["card"]
+    src = src or {}
+    total = max(0.0, _num(src.get("total"), d["total"]))
+    utility = max(0.0, _num(src.get("utility"), d["utility"]))
+    fuel = max(0.0, _num(src.get("fuel"), d["fuel"]))
+    mart = max(0.0, _num(src.get("mart"), d["mart"]))
+    convenience = max(0.0, _num(src.get("convenience"), d["convenience"]))
+    overseas = max(0.0, _num(src.get("overseas"), d["overseas"]))
+    mile_value = max(1.0, _num(src.get("mileValue"), d["mileValue"]))
+    fuel_price = max(500.0, _num(src.get("fuelPrice"), d["fuelPrice"]))
+    sum_cats = utility + fuel + mart + convenience + overseas
+    effective_total = max(total, sum_cats)
+    other = max(0.0, effective_total - sum_cats)
+    return {
+        "total": total,
+        "utility": utility,
+        "fuel": fuel,
+        "mart": mart,
+        "convenience": convenience,
+        "overseas": overseas,
+        "mileValue": mile_value,
+        "fuelPrice": fuel_price,
+        "sumCats": sum_cats,
+        "effectiveTotal": effective_total,
+        "other": other,
+        "totalAdjusted": total < sum_cats,
+    }
+
+
+def _calc_mr_life(s: dict, p: dict) -> dict:
+    lines = []
+    t = s["effectiveTotal"]
+    if t < p["threshold"]:
+        return {"qualified": False, "monthly": 0,
+                "lines": [{"label": "전월 이용금액 30만원 미만 — 할인 없음", "amount": 0}]}
+    bucket = None
+    for b in p["buckets"]:
+        if t >= b["min"] and (b["max"] is None or t < b["max"]):
+            bucket = b
+            break
+    if bucket is None:
+        bucket = p["buckets"][-1]
+
+    util = min(s["utility"] * p["util_rate"], p["util_tx_cap"], bucket["util_cap"])
+    conv = min(s["convenience"] * p["conv_rate"], p["conv_month_cap"], bucket["time_cap"])
+    mart = min(s["mart"] * p["mart_rate"], p["mart_tx_cap"])
+    fuel_base = min(s["fuel"], p["fuel_month_base"])
+    fuel = fuel_base * (p["fuel_per_liter"] / s["fuelPrice"])
+    weekend = min(mart + fuel, bucket["weekend_cap"])
+
+    util, conv, weekend = floor_won(util), floor_won(conv), floor_won(weekend)
+    if util > 0:
+        lines.append({"label": "공과금 10% 할인 (월 1회·1회 5만원 상한)", "amount": util})
+    if conv > 0:
+        lines.append({"label": "TIME 할인 10% — 편의점", "amount": conv})
+    if weekend > 0:
+        lines.append({"label": "주말 할인 — 마트 10%·주유 리터당 60원", "amount": weekend})
+    if not lines:
+        lines.append({"label": "할인 대상 지출 없음", "amount": 0})
+    if bucket["max"] is None:
+        bmax = f"{bucket['min'] / 10000:g}만원 이상"
+        seg = bmax
+    else:
+        seg = f"{bucket['min'] / 10000:g}만~{bucket['max'] / 10000:g}만 미만"
+    lines.append({"label": f"적용 구간: {seg}", "amount": None})
+    return {"qualified": True, "monthly": util + conv + weekend, "lines": lines}
+
+
+def _calc_deep_oil(s: dict, p: dict) -> dict:
+    lines = []
+    perf = max(0.0, s["effectiveTotal"] - s["fuel"]) if p.get("exclude_fuel_from_perf") else s["effectiveTotal"]
+    if perf < p["threshold"]:
+        return {"qualified": False, "monthly": 0,
+                "lines": [{"label": "전월 이용금액 30만원 미만 — 할인 없음 (주유비는 실적 제외)", "amount": 0}]}
+    limit = p["limit_high"] if perf >= p["limit_high_from"] else p["limit_low"]
+    fuel = floor_won(min(s["fuel"], limit) * p["fuel_rate"])
+    life = floor_won(min(s["convenience"], limit) * p["life_rate"])
+    if fuel > 0:
+        lines.append({"label": f"주유 10% — 선택 정유사 1곳 (월 이용금액 한도 {limit / 10000:g}만원)", "amount": fuel})
+    if life > 0:
+        lines.append({"label": f"생활 5% — 편의점 (월 이용금액 한도 {limit / 10000:g}만원)", "amount": life})
+    if not lines:
+        lines.append({"label": "할인 대상 지출 없음", "amount": 0})
+    lines.append({"label": f"적용 구간: 실적 {perf / 10000:.0f}만원 (주유 제외)", "amount": None})
+    return {"qualified": True, "monthly": fuel + life, "lines": lines}
+
+
+def _calc_samsung(s: dict, p: dict) -> dict:
+    lines = []
+    eligible = max(0.0, s["effectiveTotal"] - (s["utility"] if p.get("utility_excluded") else 0.0))
+    base_miles = math.floor(eligible / 1000)
+    dom_extra = math.floor((s["fuel"] + s["convenience"]) / 1000)
+    ovs_extra = math.floor(s["overseas"] / 1000)
+    pick_overseas = ovs_extra > dom_extra
+    extra_raw = ovs_extra if pick_overseas else dom_extra
+    extra = min(extra_raw, p["extra_month_cap"])
+    total_miles = base_miles + extra
+    benefit = floor_won(total_miles * s["mileValue"])
+    lines.append({"label": f"기본 적립 {base_miles:,}마일 × {s['mileValue']:g}원",
+                  "amount": floor_won(base_miles * s["mileValue"])})
+    if extra > 0:
+        opt = "해외형" if pick_overseas else "국내형 — 주유·편의점"
+        lines.append({"label": f"특별 적립 {extra:,}마일 ({opt}, 월 2,000마일 한도)",
+                      "amount": floor_won(extra * s["mileValue"])})
+    lines.append({"label": f"적립 대상 금액: 월 {eligible:,.0f}원 (공과금 제외)", "amount": None})
+    return {"qualified": True, "monthly": benefit, "lines": lines}
+
+
+def _calc_hana(s: dict, p: dict) -> dict:
+    lines = []
+    eligible = max(0.0, s["effectiveTotal"] - (s["utility"] if p.get("utility_excluded") else 0.0))
+    domestic = max(0.0, eligible - s["overseas"])
+    dom_reward = floor_won(domestic * p["domestic_rate"])
+    credit_overseas = min(s["overseas"] * p["overseas_rate"], p["overseas_month_cap"]) - s["overseas"] * p["fx_fee_rate"]
+    fx_waiver = s["overseas"] * p["fx_fee_rate"]
+    use_credit = credit_overseas >= fx_waiver
+    overseas_benefit = floor_won(max(0.0, credit_overseas if use_credit else fx_waiver))
+    if dom_reward > 0:
+        lines.append({"label": "국내 가맹점 1.0% 하나머니 적립", "amount": dom_reward})
+    if overseas_benefit > 0:
+        label = ("해외 3% 적립 − 해외 이용수수료 1.2% (통합 월 5만 하나머니 한도)" if use_credit
+                 else "외화 하나머니 결제 — 해외 이용수수료 1.2% 면제")
+        lines.append({"label": label, "amount": overseas_benefit})
+    if not lines:
+        lines.append({"label": "적립 대상 지출 없음", "amount": 0})
+    lines.append({"label": f"적립 대상 금액: 월 {eligible:,.0f}원 (공과금 제외)", "amount": None})
+    return {"qualified": True, "monthly": dom_reward + overseas_benefit, "lines": lines}
+
+
+def _calc_hyundai(s: dict, p: dict) -> dict:
+    eligible = max(0.0, s["effectiveTotal"] - (s["utility"] if p.get("utility_excluded") else 0.0))
+    benefit = floor_won(eligible * p["rate"])
+    return {
+        "qualified": True,
+        "monthly": benefit,
+        "lines": [
+            {"label": "국내외 가맹점 0.8% 청구 할인", "amount": benefit},
+            {"label": f"할인 대상 금액: 월 {eligible:,.0f}원 (공과금 제외 · 한도 없음)", "amount": None},
+        ],
+    }
+
+
+def _calc_sol_check(s: dict, p: dict) -> dict:
+    lines = []
+    domestic_perf = max(0.0, s["effectiveTotal"] - s["utility"] - s["overseas"])
+    qualified = domestic_perf >= p["domestic_threshold"]
+    conv = floor_won(min(s["convenience"] * p["conv_rate"], p["conv_month_cap"])) if qualified else 0
+    fx = floor_won(s["overseas"] * p["fx_fee_saved"])
+    if fx > 0:
+        lines.append({"label": "해외 결제 수수료 1.2% 면제 (실적 무관)", "amount": fx})
+    if conv > 0:
+        lines.append({"label": "국내 편의점 5% (전월 국내 30만원 이상 · 월 3,000원 한도)", "amount": conv})
+    if not qualified and fx == 0:
+        lines.append({"label": "적용되는 혜택 없음", "amount": 0})
+    lines.append({
+        "label": f"전월 국내 이용금액: {domestic_perf:,.0f}원 — " + ("30만원 충족" if qualified else "30만원 미만 (국내 혜택 없음)"),
+        "amount": None,
+    })
+    return {"qualified": qualified, "monthly": conv + fx, "lines": lines}
+
+
+CARD_CALC = {
+    "shinhan-mr-life": _calc_mr_life,
+    "shinhan-deep-oil": _calc_deep_oil,
+    "samsung-mileage-platinum": _calc_samsung,
+    "hana-travlog": _calc_hana,
+    "hyundai-zero-edition3": _calc_hyundai,
+    "shinhan-sol-travel-check": _calc_sol_check,
+}
+
+
+def calc_cards(inp: dict | None, cards: list[dict]) -> dict:
+    """cards: [{slug, rank, calc_params, ...}] (terms_official.json 카드 항목)"""
+    s = normalize_card_input(inp)
+    results = []
+    for card in cards:
+        p = card["calc_params"]
+        r = CARD_CALC[card["slug"]](s, p)
+        annual_fee = _num(p.get("annual_fee"), 0)
+        annual_benefit = r["monthly"] * 12
+        results.append({
+            "slug": card["slug"],
+            "rank": card["rank"],
+            "annualFee": int(annual_fee),
+            "monthly": r["monthly"],
+            "annualBenefit": annual_benefit,
+            "net": annual_benefit - int(annual_fee),
+            "qualified": r["qualified"],
+            "lines": r["lines"],
+            "diff": 0,
+        })
+    ai_top = next((r for r in results if r["rank"] == 1), None)
+    best = max(results, key=lambda r: r["net"]) if results else None
+    if ai_top:
+        for r in results:
+            r["diff"] = r["net"] - ai_top["net"]
+    results.sort(key=lambda r: r["rank"])
+    return {
+        "input": s,
+        "results": results,
+        "aiTopSlug": ai_top["slug"] if ai_top else None,
+        "aiTopNet": ai_top["net"] if ai_top else 0,
+        "bestSlug": best["slug"] if best else None,
+        "bestNet": best["net"] if best else 0,
+    }
+
+
+def tier_interest(principal: float, tiers: list, days: int) -> int:
+    remaining = principal
+    interest = 0
+    for cap, rate in tiers:
+        if remaining <= 0:
+            break
+        portion = remaining if cap is None else min(remaining, cap)
+        interest += floor_won(portion * (rate / 100.0) * days / 365.0)
+        remaining -= portion
+    return interest
+
+
+def normalize_bank_input(src: dict | None) -> dict:
+    d = DEFAULTS["bank"]
+    src = src or {}
+    principal = max(0.0, _num(src.get("principal"), d["principal"]))
+    # JS Math.round 와 같은 반올림(0.5는 올림)을 사용한다.
+    months = min(120, max(1, math.floor(_num(src.get("months"), d["months"]) + 0.5)))
+    prefer = d["prefer"] if src.get("prefer") is None else bool(src.get("prefer"))
+    return {"principal": principal, "months": months, "prefer": prefer,
+            "days": math.floor(months * 365 / 12 + 0.5)}
+
+
+def calc_banks(inp: dict | None, banks: list[dict]) -> dict:
+    s = normalize_bank_input(inp)
+    results = []
+    for b in banks:
+        spec = b["calc_spec"]
+        tiers = spec["best_tiers"] if (s["prefer"] and spec["bonus_affects_calc"]) else spec["base_tiers"]
+        pre_tax = tier_interest(s["principal"], tiers, s["days"])
+        tax = floor_won(pre_tax * TAX_RATE)
+        net = pre_tax - tax
+        eff_rate = (pre_tax / s["principal"]) * (365 / s["days"]) * 100 if s["principal"] > 0 else 0.0
+        results.append({
+            "slug": b["slug"],
+            "rank": b["rank"],
+            "tiers": tiers,
+            "preTax": pre_tax,
+            "tax": tax,
+            "net": net,
+            "effRate": eff_rate,
+            "bonusApplied": bool(s["prefer"] and spec["bonus_affects_calc"]),
+            "diff": 0,
+        })
+    ai_top = next((r for r in results if r["rank"] == 1), None)
+    best = max(results, key=lambda r: r["net"]) if results else None
+    if ai_top:
+        for r in results:
+            r["diff"] = r["net"] - ai_top["net"]
+    results.sort(key=lambda r: r["rank"])
+    return {
+        "input": s,
+        "results": results,
+        "aiTopSlug": ai_top["slug"] if ai_top else None,
+        "aiTopNet": ai_top["net"] if ai_top else 0,
+        "bestSlug": best["slug"] if best else None,
+        "bestNet": best["net"] if best else 0,
+    }

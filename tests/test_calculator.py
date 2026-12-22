@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""계산 엔진 검증 — Python(scripts/calc.py) 결과와 브라우저 JS(static/calculator.js) 결과가
+같은지 여러 시나리오에서 비교하고, 공식 약관 숫자에 대한 기대값(손계산)을 검증한다.
+
+실행: python3 genrank_c15/app/tests/test_calculator.py
+"""
+from __future__ import annotations
+
+import glob
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+APP_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(APP_DIR / "scripts"))
+
+import calc  # noqa: E402
+
+
+def find_node() -> str | None:
+    candidates: list[str] = []
+    try:
+        import playwright  # noqa: PLC0415
+        candidates.append(str(Path(playwright.__file__).resolve().parent / "driver" / "node"))
+    except Exception:  # noqa: BLE001
+        pass
+    candidates += ["/usr/local/bin/node", "/usr/bin/node"]
+    for c in candidates:
+        if c and Path(c).is_file():
+            return c
+    return None
+
+
+def load_data():
+    terms = json.loads((APP_DIR / "data" / "terms_official.json").read_text(encoding="utf-8"))
+    cards = terms["cards"]
+    banks = terms["banks"]
+    return cards, banks
+
+
+def with_rank(items: list[dict], snapshot: dict, key: str) -> list[dict]:
+    """terms 항목에 GenRank rank를 붙여 rank 순으로 정렬한다."""
+    rk = {r["slug"]: r for r in snapshot["categories"][key]["rankings"]["rankings"]}
+    out = []
+    for it in items:
+        row = rk.get(it["genrank_slug"])
+        if not row:
+            raise SystemExit(f"GenRank slug 없음: {it['genrank_slug']}")
+        it2 = dict(it)
+        it2["rank"] = row["rank"]
+        it2["score"] = row["score"]
+        it2["previous_rank"] = row["previous_rank"]
+        out.append(it2)
+    out.sort(key=lambda x: x["rank"])
+    return out
+
+
+CARD_SCENARIOS = [
+    {},  # defaults
+    {"total": 0, "utility": 0, "fuel": 0, "mart": 0, "convenience": 0, "overseas": 0},
+    {"total": 290000, "utility": 50000, "fuel": 50000, "mart": 80000, "convenience": 30000, "overseas": 0},
+    {"total": 400000, "utility": 100000, "fuel": 60000, "mart": 60000, "convenience": 20000, "overseas": 30000},
+    {"total": 800000, "utility": 150000, "fuel": 100000, "mart": 200000, "convenience": 50000, "overseas": 100000},
+    {"total": 800000, "utility": 100000, "fuel": 0, "mart": 100000, "convenience": 50000, "overseas": 400000},
+    {"total": 1500000, "utility": 200000, "fuel": 600000, "mart": 300000, "convenience": 120000, "overseas": 100000},
+    {"total": 2000000, "utility": 300000, "fuel": 800000, "mart": 400000, "convenience": 200000, "overseas": 300000, "mileValue": 15, "fuelPrice": 1500},
+    {"total": 100000, "utility": 200000, "fuel": 50000, "mart": 50000, "convenience": 0, "overseas": 0},  # totalAdjusted
+    {"total": 1000000, "utility": 150000, "fuel": 250000, "mart": 200000, "convenience": 80000, "overseas": 50000, "mileValue": 20, "fuelPrice": 1900},
+]
+
+BANK_SCENARIOS = [
+    {},
+    {"principal": 0, "months": 12, "prefer": True},
+    {"principal": 2000000, "months": 12, "prefer": True},
+    {"principal": 2000000, "months": 12, "prefer": False},
+    {"principal": 10000000, "months": 12, "prefer": False},
+    {"principal": 30000000, "months": 6, "prefer": True},
+    {"principal": 100000000, "months": 24, "prefer": True},
+    {"principal": 150000000, "months": 12, "prefer": False},
+    {"principal": 5000000, "months": 1, "prefer": True},
+]
+
+
+def run_node_parity(cards, banks, card_scenarios, bank_scenarios):
+    node = find_node()
+    if not node:
+        return None, "node 없음"
+    payload = {"cards": cards, "banks": banks, "cardScenarios": card_scenarios, "bankScenarios": bank_scenarios}
+    runner = r"""
+const path = require('path');
+const fs = require('fs');
+const input = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const Calculator = require(path.join(process.argv[3], 'static', 'calculator.js'));
+const out = {
+  cards: input.cardScenarios.map(s => Calculator.calcCards(s, input.cards)),
+  banks: input.bankScenarios.map(s => Calculator.calcBanks(s, input.banks)),
+};
+fs.writeFileSync(process.argv[4], JSON.stringify(out));
+"""
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        inp = td / "in.json"
+        outp = td / "out.json"
+        runjs = td / "run.js"
+        inp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        runjs.write_text(runner, encoding="utf-8")
+        proc = subprocess.run([node, str(runjs), str(inp), str(APP_DIR), str(outp)],
+                              capture_output=True, text=True, timeout=60)
+        if proc.returncode != 0:
+            return None, f"node 실패: {proc.stderr[:500]}"
+        return json.loads(outp.read_text(encoding="utf-8")), None
+
+
+def strip_float(o):
+    if isinstance(o, float):
+        return round(o, 9)
+    if isinstance(o, dict):
+        return {k: strip_float(v) for k, v in o.items() if k != "score"}
+    if isinstance(o, list):
+        return [strip_float(v) for v in o]
+    return o
+
+
+def main() -> int:
+    snapshot = json.loads((APP_DIR / "data" / "genrank_snapshot.json").read_text(encoding="utf-8"))
+    cards_t, banks_t = load_data()
+    cards = with_rank(cards_t, snapshot, "services-financial-creditcards")
+    banks = with_rank(banks_t, snapshot, "services-financial-banks")
+
+    failures: list[str] = []
+
+    # --- 1) Python vs JS parity -------------------------------------------------
+    js, err = run_node_parity(cards, banks, CARD_SCENARIOS, BANK_SCENARIOS)
+    if err:
+        print(f"[skip] JS parity: {err}")
+    else:
+        for i, sc in enumerate(CARD_SCENARIOS):
+            py = strip_float(calc.calc_cards(sc, cards))
+            jsr = strip_float(js["cards"][i])
+            # compare the meaningful numeric fields
+            for a, b in zip(py["results"], jsr["results"]):
+                for f in ("annualFee", "monthly", "annualBenefit", "net", "diff"):
+                    if a[f] != b[f]:
+                        failures.append(f"card parity {sc} {a['slug']} {f}: py={a[f]} js={b[f]}")
+                if json.dumps(strip_float(a["lines"]), ensure_ascii=False) != json.dumps(b["lines"], ensure_ascii=False):
+                    failures.append(f"card lines parity {sc} {a['slug']}: py={a['lines']} js={b['lines']}")
+            if py["bestSlug"] != jsr["bestSlug"] or py["aiTopSlug"] != jsr["aiTopSlug"]:
+                failures.append(f"card best/aiTop {sc}: py={py['bestSlug']}/{py['aiTopSlug']} js={jsr['bestSlug']}/{jsr['aiTopSlug']}")
+        for i, sc in enumerate(BANK_SCENARIOS):
+            py = strip_float(calc.calc_banks(sc, banks))
+            jsr = strip_float(js["banks"][i])
+            for a, b in zip(py["results"], jsr["results"]):
+                for f in ("preTax", "tax", "net", "diff", "effRate"):
+                    if abs((a[f] or 0) - (b[f] or 0)) > 1e-6:
+                        failures.append(f"bank parity {sc} {a['slug']} {f}: py={a[f]} js={b[f]}")
+                if bool(a["bonusApplied"]) != bool(b["bonusApplied"]):
+                    failures.append(f"bank bonusApplied parity {sc} {a['slug']}")
+            if py["bestSlug"] != jsr["bestSlug"] or py["aiTopSlug"] != jsr["aiTopSlug"]:
+                failures.append(f"bank best/aiTop {sc}: py={py['bestSlug']}/{py['aiTopSlug']} js={jsr['bestSlug']}/{jsr['aiTopSlug']}")
+        print(f"[ok] JS-Python parity: cards {len(CARD_SCENARIOS)} scenarios, banks {len(BANK_SCENARIOS)} scenarios")
+
+    # --- 2) 손계산 기대값 ---------------------------------------------------------
+    # 기본 카드 시나리오: 월 120만 / 공과금 15만 / 주유 30만 / 마트 25만 / 편의점 10만 / 해외 15만 / 기타 20만
+    d = calc.calc_cards(None, cards)
+    by = {r["slug"]: r for r in d["results"]}
+    checks = {
+        "shinhan-mr-life": {"monthly": 20000, "annualBenefit": 240000, "net": 222000},
+        "shinhan-deep-oil": {"monthly": 35000, "annualBenefit": 420000, "net": 407000},
+        "samsung-mileage-platinum": {"monthly": 14500, "annualBenefit": 174000, "net": 125000},
+        "hana-travlog": {"monthly": 11700, "annualBenefit": 140400, "net": 120400},
+        "hyundai-zero-edition3": {"monthly": 8400, "annualBenefit": 100800, "net": 85800},
+        "shinhan-sol-travel-check": {"monthly": 4800, "annualBenefit": 57600, "net": 57600},
+    }
+    for slug, exp in checks.items():
+        r = by[slug]
+        for k, v in exp.items():
+            if r[k] != v:
+                failures.append(f"default card {slug} {k}: expected {v}, got {r[k]}")
+    if d["bestSlug"] != "shinhan-deep-oil":
+        failures.append(f"default card best: expected shinhan-deep-oil, got {d['bestSlug']}")
+    if d["aiTopSlug"] != "shinhan-mr-life":
+        failures.append(f"default aiTop: expected shinhan-mr-life, got {d['aiTopSlug']}")
+    if by["shinhan-deep-oil"]["diff"] != 185000:
+        failures.append(f"default deep-oil diff: expected 185000, got {by['shinhan-deep-oil']['diff']}")
+
+    # 기본 은행 시나리오: 1,000만원 · 12개월 · 우대조건 충족
+    b = calc.calc_banks(None, banks)
+    bby = {r["slug"]: r for r in b["results"]}
+    bchecks = {
+        "kakao-bank": {"preTax": 180000, "tax": 27720, "net": 152280, "diff": 0},
+        "toss-bank": {"preTax": 100000, "tax": 15400, "net": 84600, "diff": -67680},
+        "kb-kookmin": {"preTax": 88000, "tax": 13552, "net": 74448, "diff": -77832},
+        "shinhan-bank": {"preTax": 67000, "tax": 10318, "net": 56682, "diff": -95598},
+        "hana-bank": {"preTax": 48000, "tax": 7392, "net": 40608, "diff": -111672},
+        "k-bank": {"preTax": 181000, "tax": 27874, "net": 153126, "diff": 846},
+    }
+    for slug, exp in bchecks.items():
+        r = bby[slug]
+        for k, v in exp.items():
+            if r[k] != v:
+                failures.append(f"default bank {slug} {k}: expected {v}, got {r[k]}")
+    if b["bestSlug"] != "k-bank":
+        failures.append(f"default bank best: expected k-bank, got {b['bestSlug']}")
+
+    # 200만원 · 12개월 · 우대 충족 → KB 4.0% 200만원: 세전 80,000 / 세후 67,680
+    b2 = {r["slug"]: r for r in calc.calc_banks({"principal": 2000000, "months": 12, "prefer": True}, banks)["results"]}
+    if b2["kb-kookmin"]["net"] != 67680 or b2["kb-kookmin"]["diff"] != 67680 - 30456:
+        failures.append(f"200만원 KB: {b2['kb-kookmin']}")
+    # 우대 미충족 200만원: KB 기본 0.10% → 2,000 → 세후 1,692
+    b3 = {r["slug"]: r for r in calc.calc_banks({"principal": 2000000, "months": 12, "prefer": False}, banks)["results"]}
+    if b3["kb-kookmin"]["net"] != 1692:
+        failures.append(f"200만원 KB(미충족): {b3['kb-kookmin']}")
+    if b3["kakao-bank"]["net"] != b3["kakao-bank"]["net"]:
+        pass
+
+    # 1억원 · 12개월 · 우대 충족: 카카오 1억×1.8%=1,800,000 → 세후 1,522,800 / 케이뱅크 5천만×1.81%+5천만×2.5%=2,155,000 → 세후 1,823,130
+    b4 = {r["slug"]: r for r in calc.calc_banks({"principal": 100000000, "months": 12, "prefer": True}, banks)["results"]}
+    if b4["kakao-bank"]["net"] != 1522800 or b4["k-bank"]["net"] != 1823130:
+        failures.append(f"1억원: kakao={b4['kakao-bank']['net']} kbank={b4['k-bank']['net']}")
+    # 1억 5천만원: 카카오 1억×1.8% + 5천만×2.7% = 1,800,000+1,350,000 = 3,150,000 → 세후 2,664,900
+    b5 = {r["slug"]: r for r in calc.calc_banks({"principal": 150000000, "months": 12, "prefer": True}, banks)["results"]}
+    if b5["kakao-bank"]["preTax"] != 3150000:
+        failures.append(f"1.5억 카카오: {b5['kakao-bank']}")
+
+    print(f"default cards: best={d['bestSlug']} ({d['bestNet']:,}) · aiTop={d['aiTopSlug']} ({d['aiTopNet']:,})")
+    print(f"default banks: best={b['bestSlug']} ({b['bestNet']:,}) · aiTop={b['aiTopSlug']} ({b['aiTopNet']:,})")
+    for r in d["results"]:
+        print(f"  card rank{r['rank']} {r['slug']:<28} monthly={r['monthly']:>7,} annual={r['annualBenefit']:>8,} fee={r['annualFee']:>6,} net={r['net']:>8,} diff={r['diff']:>+8,}")
+    for r in b["results"]:
+        print(f"  bank rank{r['rank']} {r['slug']:<14} pre={r['preTax']:>9,} tax={r['tax']:>8,} net={r['net']:>9,} diff={r['diff']:>+9,} eff={r['effRate']:.3f}%")
+
+    if failures:
+        print("\nFAILURES:")
+        for f in failures:
+            print("  -", f)
+        return 1
+    print("\nALL CALC TESTS PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

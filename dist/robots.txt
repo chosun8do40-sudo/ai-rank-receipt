@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chosun8do40-sudo.github.io/ai-rank-receipt/sitemap.xml
