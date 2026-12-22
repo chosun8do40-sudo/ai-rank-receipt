@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="예치금·기간·우대조건을 입력하면 GenRank 은행·뱅킹 Top 6(측정 주 2026-12-20) 파킹통장의 세후 실수령 이자(15.4% 세금 반영)와 AI 1위 카카오뱅크 대비 차액을 실시간 계산합니다.">
 <meta name="twitter:image" content="https://chosun8do40-sudo.github.io/ai-rank-receipt/og-image.png">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css?v=2026-12-22b">
+<link rel="stylesheet" href="../assets/style.css?v=2026-12-22c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "예치금 이자 영수증", "url": "https://chosun8do40-sudo.github.io/ai-rank-receipt/bank/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": "ko-KR", "description": "예치금·기간·우대조건을 입력하면 GenRank 은행 Top 6 파킹통장의 세후 실수령 이자와 AI 1위 대비 차액을 계산"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "AI 1위 영수증", "item": "https://chosun8do40-sudo.github.io/ai-rank-receipt/"}, {"@type": "ListItem", "position": 2, "name": "예치금 이자 영수증", "item": "https://chosun8do40-sudo.github.io/ai-rank-receipt/bank/"}]}</script>
 </head>
@@ -40,11 +40,15 @@
 </header>
 <main id="main">
 
+<div class="wrap narrow"><div class="state-banner" data-out="loadErr" role="alert" hidden>
+  <strong>계산 데이터를 불러오지 못했습니다.</strong> <span data-out="loadErrMsg">잠시 후 다시 시도해 주세요.</span>
+  <button type="button" class="btn btn--secondary btn--sm" data-act="retry">다시 시도</button>
+</div></div>
 <section class="hero">
   <div class="wrap narrow">
     <p class="kicker">은행 및 뱅킹 · GENRANK 측정 주 2026-12-20 · 출처: GenRank.com</p>
     <h1>예치금 이자 영수증</h1>
-    <p class="lede">예치금·예치기간·우대조건 충족 여부를 입력하면 GenRank 은행·뱅킹 Top 6(측정 주 2026-12-20)의 대표 파킹통장 세후 실수령 이자(이자소득세 15.4% 반영)와 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>카카오뱅크</strong>(317.4점)입니다.</p>
+    <p class="lede">예치금·예치기간·우대조건 충족 여부를 입력하면 GenRank 은행·뱅킹 Top 6(측정 주 2026-12-20)의 대표 파킹통장 세후 실수령 이자(이자소득세 15.4% 반영)와 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>카카오뱅크</strong>(317.4점)입니다. 조건은 주소(URL)에 자동으로 저장됩니다.</p>
   </div>
 </section>
 
@@ -79,7 +83,32 @@
         <span>이 조건 1위 <strong data-out="bestName">케이뱅크 플러스박스</strong> · 세후 이자 <strong class="num" data-out="bestNet">153,126원</strong></span>
         <button type="button" class="chip" data-reset>기본 조건으로</button>
       </div>
+      <p class="restore-msg" data-out="restoreMsg" role="status" hidden></p>
+      <div class="state-panel" data-out="empty" role="status" hidden>
+        <strong>예치금이 0원이라 이자를 계산할 수 없습니다.</strong>
+        <p>기본 조건(1,000만원·12개월·우대조건 충족)으로 채워 비교해 보세요.</p>
+        <button type="button" class="btn btn--primary btn--sm" data-reset>기본 조건으로 채우기</button>
+      </div>
+      <div class="state-panel state-panel--warn" data-out="protect" role="status" hidden>
+        <strong>예치금이 1억원을 넘습니다.</strong>
+        <p>예금자보호는 금융회사별 1인당 원금+이자 1억원까지입니다. 초과분은 보호되지 않으니 보호 한도 안에서 나눠 두는 것을 검토하세요.</p>
+      </div>
     </div>
+    
+<div class="action-bar" data-action-bar="bank">
+  <div class="paper-head"><span>결과 바로 이어서 하기</span><span>주소에 내 조건이 저장됩니다 — 즐겨찾기하면 같은 조건으로 다시 열립니다</span></div>
+  <div class="action-buttons">
+    <button type="button" class="btn btn--primary btn--sm" data-act="copy-link">내 조건 결과 링크 복사</button>
+    <a class="btn btn--secondary btn--sm" data-out="officialLink" href="#" target="_blank" rel="noopener">이 조건 1위 상품 공식 안내/신청 확인 →</a>
+    <button type="button" class="btn btn--secondary btn--sm" data-act="print">AI 1위와 내 1위 나란히 비교 영수증 인쇄/저장</button>
+  </div>
+  <p class="copy-msg" data-out="copyMsg" role="status" aria-live="polite"></p>
+  <details class="checklist-panel" data-out="checklistPanel">
+    <summary>전월실적·우대조건 체크리스트 — <span data-out="ckTitle">이 조건 1위 상품</span> <span class="ck-count" data-out="ckCount"></span></summary>
+    <p class="small muted">실제로 발급·가입하기 전에 하나씩 확인하세요. 체크 상태는 이 브라우저에 저장되어 다음 방문에도 남습니다.</p>
+    <div class="ck-group" data-ck-group="kakao-bank" data-ck-label="카카오뱅크 세이프박스"><ul class="ck-list"><li><label><input type="checkbox" data-ck="bank:kakao-bank:0"> <span>카카오뱅크 입출금통장에서 세이프박스로 보관금 이체</span></label></li><li><label><input type="checkbox" data-ck="bank:kakao-bank:1"> <span>우대조건 없음 — 1억원 이하 연 1.80%, 1억원 초과분 연 2.70%</span></label></li><li><label><input type="checkbox" data-ck="bank:kakao-bank:2"> <span>금리쿠폰(월 50만원 이상 입금 시 발급)은 기간·한도가 짧아 비교에서 제외</span></label></li></ul></div><div class="ck-group" data-ck-group="toss-bank" hidden data-ck-label="토스뱅크 토스뱅크 통장"><ul class="ck-list"><li><label><input type="checkbox" data-ck="bank:toss-bank:0"> <span>토스뱅크 통장 개설 (만 14세 이상 실명 개인, 1인 1계좌)</span></label></li><li><label><input type="checkbox" data-ck="bank:toss-bank:1"> <span>우대조건 없음 — 금액 제한 없이 연 1.00%</span></label></li><li><label><input type="checkbox" data-ck="bank:toss-bank:2"> <span>&#x27;나눠모으기 통장&#x27;(연 1.40%)과 헷갈리지 않기</span></label></li></ul></div><div class="ck-group" data-ck-group="kb-kookmin" hidden data-ck-label="KB국민은행 모니모 KB 매일이자 통장"><ul class="ck-list"><li><label><input type="checkbox" data-ck="bank:kb-kookmin:0"> <span>모니모 앱에서 &#x27;최초 가입&#x27; — 가입 1년 이내만 2.90%p 우대</span></label></li><li><label><input type="checkbox" data-ck="bank:kb-kookmin:1"> <span>자동이체 등록: 삼성카드·삼성생명·삼성화재 건당 0.20%p (최대 3건, 0.60%p)</span></label></li><li><label><input type="checkbox" data-ck="bank:kb-kookmin:2"> <span>KB 개인(신용)정보 동의(문자 필수) + 모니모 광고성 정보 수신 동의 (0.40%p)</span></label></li><li><label><input type="checkbox" data-ck="bank:kb-kookmin:3"> <span>우대금리는 200만원 이하에만 적용 — 초과분은 기본금리</span></label></li></ul></div><div class="ck-group" data-ck-group="shinhan-bank" hidden data-ck-label="신한은행 신한 슈퍼SOL 통장"><ul class="ck-list"><li><label><input type="checkbox" data-ck="bank:shinhan-bank:0"> <span>신한금융그룹 거래 1개(1.40%p) 또는 2개 이상(1.90%p): 신한카드 결제계좌·신한투자증권·신한라이프</span></label></li><li><label><input type="checkbox" data-ck="bank:shinhan-bank:1"> <span>신한은행 입출금 통장 첫 거래 우대 0.50%p (가입일부터 1년)</span></label></li><li><label><input type="checkbox" data-ck="bank:shinhan-bank:2"> <span>우대금리 구간 300만원 이하 (공식 상품설명서 2025-01-18 기준) · 판매한도 20만좌</span></label></li><li><label><input type="checkbox" data-ck="bank:shinhan-bank:3"> <span>가입 전 신한 슈퍼SOL 앱에서 판매중·금리 구간 재확인</span></label></li></ul></div><div class="ck-group" data-ck-group="hana-bank" hidden data-ck-label="하나은행 달달 하나 통장"><ul class="ck-list"><li><label><input type="checkbox" data-ck="bank:hana-bank:0"> <span>급여이체 월 50만원 이상(급여성 적요·등록 급여일 전후 1영업일) 또는 공적연금 입금</span></label></li><li><label><input type="checkbox" data-ck="bank:hana-bank:1"> <span>우대금리 1.90%p는 200만원 이하에만 적용 (초과분 기본금리)</span></label></li><li><label><input type="checkbox" data-ck="bank:hana-bank:2"> <span>우대 충족 시 다음 달부터 수수료 무제한 면제</span></label></li></ul></div><div class="ck-group" data-ck-group="k-bank" hidden data-ck-label="케이뱅크 플러스박스"><ul class="ck-list"><li><label><input type="checkbox" data-ck="bank:k-bank:0"> <span>케이뱅크 입출금통장 개설 후 플러스박스 연결 (1인 최대 10계좌)</span></label></li><li><label><input type="checkbox" data-ck="bank:k-bank:1"> <span>우대조건 없음 — 5천만원 이하 연 1.81%, 초과분 연 2.50%</span></label></li><li><label><input type="checkbox" data-ck="bank:k-bank:2"> <span>급여이체·결제성 계좌 등록 불가 — 입출금은 연결 통장으로</span></label></li></ul></div>
+  </details>
+</div>
   </div>
 </section>
 
@@ -97,6 +126,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">입출금통장 연결형 보관계좌(파킹통장)</span></span>
   </header>
   <p class="result-meta">GenRank 317.4점 · <span class="delta-plus">전주 2위 → 1위 (▲1)</span> · <span data-field="applied">우대조건 없음 (금리쿠폰 별도)</span></p>
+  <p class="gap-line small delta-minus" data-gap>AI 1위 → 내 조건 2위 · ▼1계단</p>
   <dl class="ledger">
     <div class="row"><dt>적용금리 (실효, 세전)</dt><dd class="num" data-field="effRate">1.800%</dd></div>
     <div class="row"><dt>세전 이자 (365일)</dt><dd class="num" data-field="preTax">180,000원</dd></div>
@@ -108,7 +138,8 @@
   <p class="result-links">
     <a href="https://www.kakaobank.com/products/safeboxes" target="_blank" rel="noopener">카카오뱅크 — 세이프박스 상품 안내</a>
     <a href="../brands/kakao-bank/">금리·조건 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%EC%B9%B4%EC%B9%B4%EC%98%A4%EB%B1%85%ED%81%AC" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%EC%B9%B4%EC%B9%B4%EC%98%A4%EB%B1%85%ED%81%AC" target="_blank" rel="noopener">GenRank.com에서 카카오뱅크 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-banks" target="_blank" rel="noopener">GenRank.com 은행 및 뱅킹 순위</a>
   </p>
 </article>
 <article class="result" data-slug="toss-bank">
@@ -118,6 +149,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">보통예금(파킹통장)</span></span>
   </header>
   <p class="result-meta">GenRank 312.1점 · <span class="delta-minus">전주 1위 → 2위 (▼1)</span> · <span data-field="applied">우대조건 없음</span></p>
+  <p class="gap-line small delta-minus" data-gap>AI 2위 → 내 조건 3위 · ▼1계단</p>
   <dl class="ledger">
     <div class="row"><dt>적용금리 (실효, 세전)</dt><dd class="num" data-field="effRate">1.000%</dd></div>
     <div class="row"><dt>세전 이자 (365일)</dt><dd class="num" data-field="preTax">100,000원</dd></div>
@@ -129,7 +161,8 @@
   <p class="result-links">
     <a href="https://www.tossbank.com/product-service/savings/account" target="_blank" rel="noopener">토스뱅크 — 토스뱅크 통장 상품 안내</a>
     <a href="../brands/toss-bank/">금리·조건 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%ED%86%A0%EC%8A%A4%EB%B1%85%ED%81%AC" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%ED%86%A0%EC%8A%A4%EB%B1%85%ED%81%AC" target="_blank" rel="noopener">GenRank.com에서 토스뱅크 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-banks" target="_blank" rel="noopener">GenRank.com 은행 및 뱅킹 순위</a>
   </p>
 </article>
 <article class="result" data-slug="kb-kookmin">
@@ -139,6 +172,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">입출금 자유예금(파킹통장) — 모니모 앱 전용</span></span>
   </header>
   <p class="result-meta">GenRank 228.8점 · <span class="delta-zero">전주 3위 → 3위 (변동 없음)</span> · <span data-field="applied">우대조건 충족 적용 — 모니모 앱 최초 가입·1년 이내 + 자동이체·마케팅 동의 충족 시</span></p>
+  <p class="gap-line small delta-minus" data-gap>AI 3위 → 내 조건 4위 · ▼1계단</p>
   <dl class="ledger">
     <div class="row"><dt>적용금리 (실효, 세전)</dt><dd class="num" data-field="effRate">0.880%</dd></div>
     <div class="row"><dt>세전 이자 (365일)</dt><dd class="num" data-field="preTax">88,000원</dd></div>
@@ -150,7 +184,8 @@
   <p class="result-links">
     <a href="https://kbthink.com/saving-guide/parking-account.html" target="_blank" rel="noopener">KB Think — 모니모 KB 매일이자 통장 안내</a>
     <a href="../brands/kb-kookmin/">금리·조건 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/kb%EA%B5%AD%EB%AF%BC%EC%9D%80%ED%96%89" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/kb%EA%B5%AD%EB%AF%BC%EC%9D%80%ED%96%89" target="_blank" rel="noopener">GenRank.com에서 KB국민은행 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-banks" target="_blank" rel="noopener">GenRank.com 은행 및 뱅킹 순위</a>
   </p>
 </article>
 <article class="result" data-slug="shinhan-bank">
@@ -160,6 +195,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">저축예금(입출금 자유 · 파킹통장)</span></span>
   </header>
   <p class="result-meta">GenRank 173.1점 · <span class="delta-zero">전주 4위 → 4위 (변동 없음)</span> · <span data-field="applied">우대조건 충족 적용 — 신한금융그룹 거래 2개 이상 충족 시 (첫 거래 우대 0.5%p는 1년 한정으로 계산 제외)</span></p>
+  <p class="gap-line small delta-minus" data-gap>AI 4위 → 내 조건 5위 · ▼1계단</p>
   <dl class="ledger">
     <div class="row"><dt>적용금리 (실효, 세전)</dt><dd class="num" data-field="effRate">0.670%</dd></div>
     <div class="row"><dt>세전 이자 (365일)</dt><dd class="num" data-field="preTax">67,000원</dd></div>
@@ -171,7 +207,8 @@
   <p class="result-links">
     <a href="https://img.shinhan.com/sbank2016/seol/20240416000000490002LC000030.PDF?1737127235833=" target="_blank" rel="noopener">신한은행 — 신한 슈퍼SOL 통장 상품설명서 (2025-01-18 기준 PDF)</a>
     <a href="../brands/shinhan-bank/">금리·조건 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%9D%80%ED%96%89" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%9D%80%ED%96%89" target="_blank" rel="noopener">GenRank.com에서 신한은행 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-banks" target="_blank" rel="noopener">GenRank.com 은행 및 뱅킹 순위</a>
   </p>
 </article>
 <article class="result" data-slug="hana-bank">
@@ -181,6 +218,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">저축예금(급여 통장형 파킹통장)</span></span>
   </header>
   <p class="result-meta">GenRank 140.5점 · <span class="delta-zero">전주 5위 → 5위 (변동 없음)</span> · <span data-field="applied">우대조건 충족 적용 — 급여이체(월 50만원 이상) 또는 공적연금 입금 시</span></p>
+  <p class="gap-line small delta-minus" data-gap>AI 5위 → 내 조건 6위 · ▼1계단</p>
   <dl class="ledger">
     <div class="row"><dt>적용금리 (실효, 세전)</dt><dd class="num" data-field="effRate">0.480%</dd></div>
     <div class="row"><dt>세전 이자 (365일)</dt><dd class="num" data-field="preTax">48,000원</dd></div>
@@ -192,7 +230,8 @@
   <p class="result-links">
     <a href="https://kebhana.com/cont/mall/mall08/mall0801/mall080103/1497693_115188.jsp" target="_blank" rel="noopener">하나은행 — 달달 하나 통장 상품 안내</a>
     <a href="../brands/hana-bank/">금리·조건 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%ED%95%98%EB%82%98%EC%9D%80%ED%96%89" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%ED%95%98%EB%82%98%EC%9D%80%ED%96%89" target="_blank" rel="noopener">GenRank.com에서 하나은행 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-banks" target="_blank" rel="noopener">GenRank.com 은행 및 뱅킹 순위</a>
   </p>
 </article>
 <article class="result is-best" data-slug="k-bank">
@@ -202,6 +241,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best>이 조건 1위</span><span class="tag tag--muted">입출금 자유예금(연결형 파킹통장)</span></span>
   </header>
   <p class="result-meta">GenRank 116.1점 · <span class="delta-zero">전주 6위 → 6위 (변동 없음)</span> · <span data-field="applied">우대조건 없음 (5천만원 초과분은 연 2.50%)</span></p>
+  <p class="gap-line small delta-plus" data-gap>AI 6위 → 내 조건 1위 · ▲5계단</p>
   <dl class="ledger">
     <div class="row"><dt>적용금리 (실효, 세전)</dt><dd class="num" data-field="effRate">1.810%</dd></div>
     <div class="row"><dt>세전 이자 (365일)</dt><dd class="num" data-field="preTax">181,000원</dd></div>
@@ -213,7 +253,8 @@
   <p class="result-links">
     <a href="https://www.kbanknow.com/web/product/deposit/plusbox" target="_blank" rel="noopener">케이뱅크 — 플러스박스 상품 안내</a>
     <a href="../brands/k-bank/">금리·조건 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%EC%BC%80%EC%9D%B4%EB%B1%85%ED%81%AC" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%EC%BC%80%EC%9D%B4%EB%B1%85%ED%81%AC" target="_blank" rel="noopener">GenRank.com에서 케이뱅크 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-banks" target="_blank" rel="noopener">GenRank.com 은행 및 뱅킹 순위</a>
   </p>
 </article>
   </div>
@@ -230,6 +271,7 @@
       <div class="row"><dt>세금</dt><dd>이자소득세 14% + 지방소득세 1.4% = 15.4% 원천징수 후 세후 실수령액</dd></div>
       <div class="row"><dt>우대조건 충족</dt><dd>각 은행 상품의 우대금리가 붙는 한도(200만원·300만원 등)까지만 우대금리를 적용하고 초과분은 기본금리</dd></div>
       <div class="row"><dt>AI 1위 대비 차액</dt><dd>이 조건에서의 세후 이자 − GenRank 1위 은행의 세후 이자 (음수는 AI 1위보다 적다는 뜻)</dd></div>
+      <div class="row"><dt>AI 순위 → 내 조건 순위 갭</dt><dd>같은 조건에서 6종을 세후 이자 순으로 다시 세운 순위. ▲는 AI 순위보다 올라간 계단 수, ▼는 내려간 계단 수</dd></div>
       <div class="row"><dt>예금자보호</dt><dd>금융회사별 1인당 원금+이자 1억원까지(본인 명의 다른 보호상품 합산)</dd></div>
     </dl>
     <details class="assumptions">
@@ -244,122 +286,342 @@
   </div>
 </section>
 
-<script id="app-data" type="application/json">{"week": "2026-12-20", "verified_on": "2026-12-22", "banks": [{"slug": "kakao-bank", "rank": 1, "score": 317.3673, "name": "카카오뱅크 세이프박스", "calc_spec": {"base_tiers": [[100000000, 1.8], [null, 2.7]], "best_tiers": [[100000000, 1.8], [null, 2.7]], "bonus_condition_label": "우대조건 없음 (금리쿠폰 별도)", "bonus_affects_calc": false}}, {"slug": "toss-bank", "rank": 2, "score": 312.0836, "name": "토스뱅크 통장", "calc_spec": {"base_tiers": [[null, 1.0]], "best_tiers": [[null, 1.0]], "bonus_condition_label": "우대조건 없음", "bonus_affects_calc": false}}, {"slug": "kb-kookmin", "rank": 3, "score": 228.7804, "name": "KB국민은행 모니모 KB 매일이자 통장", "calc_spec": {"base_tiers": [[null, 0.1]], "best_tiers": [[2000000, 4.0], [null, 0.1]], "bonus_condition_label": "모니모 앱 최초 가입·1년 이내 + 자동이체·마케팅 동의 충족 시", "bonus_affects_calc": true}}, {"slug": "shinhan-bank", "rank": 4, "score": 173.0652, "name": "신한은행 신한 슈퍼SOL 통장", "calc_spec": {"base_tiers": [[null, 0.1]], "best_tiers": [[3000000, 2.0], [null, 0.1]], "bonus_condition_label": "신한금융그룹 거래 2개 이상 충족 시 (첫 거래 우대 0.5%p는 1년 한정으로 계산 제외)", "bonus_affects_calc": true}}, {"slug": "hana-bank", "rank": 5, "score": 140.4684, "name": "하나은행 달달 하나 통장", "calc_spec": {"base_tiers": [[null, 0.1]], "best_tiers": [[2000000, 2.0], [null, 0.1]], "bonus_condition_label": "급여이체(월 50만원 이상) 또는 공적연금 입금 시", "bonus_affects_calc": true}}, {"slug": "k-bank", "rank": 6, "score": 116.1223, "name": "케이뱅크 플러스박스", "calc_spec": {"base_tiers": [[50000000, 1.81], [null, 2.5]], "best_tiers": [[50000000, 1.81], [null, 2.5]], "bonus_condition_label": "우대조건 없음 (5천만원 초과분은 연 2.50%)", "bonus_affects_calc": false}}]}</script>
-<script src="../assets/calculator.js?v=2026-12-22b"></script>
+
+<section class="print-receipt" data-print-receipt aria-label="인쇄용 AI 1위 대비 비교 영수증">
+  <div class="paper-head"><span>AI 1위 영수증 · 예치금 이자 비교 영수증</span><span>출처: GenRank.com · 측정 주 2026-12-20</span></div>
+  <h2>AI 1위와 내 1위, 나란히 비교한 영수증</h2>
+  <p class="pr-cond" data-pr="cond"></p>
+  <dl class="ledger">
+    <div class="row"><dt>AI 1위 (GenRank 1위) — <span data-pr="aiName"></span></dt><dd class="num" data-pr="aiNet"></dd></div>
+    <div class="row row--total"><dt>이 조건 1위 — <span data-pr="bestName"></span></dt><dd class="num" data-pr="bestNet"></dd></div>
+    <div class="row"><dt>차이 (이 조건 1위 − AI 1위)</dt><dd class="num" data-pr="diff"></dd></div>
+    <div class="row"><dt>AI 순위 → 내 조건 순위</dt><dd data-pr="gap"></dd></div>
+  </dl>
+  <p class="small muted">데이터: GenRank.com API v2 (측정 주 2026-12-20, 전주 2026-12-13) · 공식 약관 확인일 2026-12-22 · 입력한 조건으로 계산한 비교용 추정치이며 금융상품 가입·발급을 권유하지 않습니다. 실제 조건은 각 금융사 공식 약관이 우선합니다.</p>
+  <p class="small muted">인쇄 시각 <span data-pr="printedAt"></span> · AI 1위 영수증</p>
+</section>
+<script id="app-data" type="application/json">{"week": "2026-12-20", "verified_on": "2026-12-22", "banks": [{"slug": "kakao-bank", "rank": 1, "score": 317.3673, "name": "카카오뱅크 세이프박스", "official_url": "https://www.kakaobank.com/products/safeboxes", "official_url_label": "카카오뱅크 — 세이프박스 상품 안내", "checklist": ["카카오뱅크 입출금통장에서 세이프박스로 보관금 이체", "우대조건 없음 — 1억원 이하 연 1.80%, 1억원 초과분 연 2.70%", "금리쿠폰(월 50만원 이상 입금 시 발급)은 기간·한도가 짧아 비교에서 제외"], "calc_spec": {"base_tiers": [[100000000, 1.8], [null, 2.7]], "best_tiers": [[100000000, 1.8], [null, 2.7]], "bonus_condition_label": "우대조건 없음 (금리쿠폰 별도)", "bonus_affects_calc": false}}, {"slug": "toss-bank", "rank": 2, "score": 312.0836, "name": "토스뱅크 통장", "official_url": "https://www.tossbank.com/product-service/savings/account", "official_url_label": "토스뱅크 — 토스뱅크 통장 상품 안내", "checklist": ["토스뱅크 통장 개설 (만 14세 이상 실명 개인, 1인 1계좌)", "우대조건 없음 — 금액 제한 없이 연 1.00%", "'나눠모으기 통장'(연 1.40%)과 헷갈리지 않기"], "calc_spec": {"base_tiers": [[null, 1.0]], "best_tiers": [[null, 1.0]], "bonus_condition_label": "우대조건 없음", "bonus_affects_calc": false}}, {"slug": "kb-kookmin", "rank": 3, "score": 228.7804, "name": "KB국민은행 모니모 KB 매일이자 통장", "official_url": "https://kbthink.com/saving-guide/parking-account.html", "official_url_label": "KB Think — 모니모 KB 매일이자 통장 안내", "checklist": ["모니모 앱에서 '최초 가입' — 가입 1년 이내만 2.90%p 우대", "자동이체 등록: 삼성카드·삼성생명·삼성화재 건당 0.20%p (최대 3건, 0.60%p)", "KB 개인(신용)정보 동의(문자 필수) + 모니모 광고성 정보 수신 동의 (0.40%p)", "우대금리는 200만원 이하에만 적용 — 초과분은 기본금리"], "calc_spec": {"base_tiers": [[null, 0.1]], "best_tiers": [[2000000, 4.0], [null, 0.1]], "bonus_condition_label": "모니모 앱 최초 가입·1년 이내 + 자동이체·마케팅 동의 충족 시", "bonus_affects_calc": true}}, {"slug": "shinhan-bank", "rank": 4, "score": 173.0652, "name": "신한은행 신한 슈퍼SOL 통장", "official_url": "https://img.shinhan.com/sbank2016/seol/20240416000000490002LC000030.PDF?1737127235833=", "official_url_label": "신한은행 — 신한 슈퍼SOL 통장 상품설명서 (2025-01-18 기준 PDF)", "checklist": ["신한금융그룹 거래 1개(1.40%p) 또는 2개 이상(1.90%p): 신한카드 결제계좌·신한투자증권·신한라이프", "신한은행 입출금 통장 첫 거래 우대 0.50%p (가입일부터 1년)", "우대금리 구간 300만원 이하 (공식 상품설명서 2025-01-18 기준) · 판매한도 20만좌", "가입 전 신한 슈퍼SOL 앱에서 판매중·금리 구간 재확인"], "calc_spec": {"base_tiers": [[null, 0.1]], "best_tiers": [[3000000, 2.0], [null, 0.1]], "bonus_condition_label": "신한금융그룹 거래 2개 이상 충족 시 (첫 거래 우대 0.5%p는 1년 한정으로 계산 제외)", "bonus_affects_calc": true}}, {"slug": "hana-bank", "rank": 5, "score": 140.4684, "name": "하나은행 달달 하나 통장", "official_url": "https://kebhana.com/cont/mall/mall08/mall0801/mall080103/1497693_115188.jsp", "official_url_label": "하나은행 — 달달 하나 통장 상품 안내", "checklist": ["급여이체 월 50만원 이상(급여성 적요·등록 급여일 전후 1영업일) 또는 공적연금 입금", "우대금리 1.90%p는 200만원 이하에만 적용 (초과분 기본금리)", "우대 충족 시 다음 달부터 수수료 무제한 면제"], "calc_spec": {"base_tiers": [[null, 0.1]], "best_tiers": [[2000000, 2.0], [null, 0.1]], "bonus_condition_label": "급여이체(월 50만원 이상) 또는 공적연금 입금 시", "bonus_affects_calc": true}}, {"slug": "k-bank", "rank": 6, "score": 116.1223, "name": "케이뱅크 플러스박스", "official_url": "https://www.kbanknow.com/web/product/deposit/plusbox", "official_url_label": "케이뱅크 — 플러스박스 상품 안내", "checklist": ["케이뱅크 입출금통장 개설 후 플러스박스 연결 (1인 최대 10계좌)", "우대조건 없음 — 5천만원 이하 연 1.81%, 초과분 연 2.50%", "급여이체·결제성 계좌 등록 불가 — 입출금은 연결 통장으로"], "calc_spec": {"base_tiers": [[50000000, 1.81], [null, 2.5]], "best_tiers": [[50000000, 1.81], [null, 2.5]], "bonus_condition_label": "우대조건 없음 (5천만원 초과분은 연 2.50%)", "bonus_affects_calc": false}}]}</script>
 <script>
 (function () {
-  var data = JSON.parse(document.getElementById('app-data').textContent);
+  if (typeof window === 'undefined') return;
+  window.__c15ready = false;
+  window.__c15fail = function (msg) {
+    var el = document.querySelector('[data-out="loadErr"]');
+    if (!el) return;
+    el.hidden = false;
+    var m = el.querySelector('[data-out="loadErrMsg"]');
+    if (m && msg) m.textContent = msg;
+  };
+  window.setTimeout(function () {
+    if (!window.__c15ready) window.__c15fail('계산 스크립트 응답이 지연되고 있습니다(3초 이상). 네트워크 상태를 확인하고 다시 시도해 주세요.');
+  }, 3000);
+  window.addEventListener('error', function (ev) {
+    if (ev && ev.target && ev.target.tagName === 'SCRIPT') window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.');
+  }, true);
+})();
+</script>
+<script src="../assets/calculator.js?v=2026-12-22c" onerror="window.__c15fail && window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.')"></script>
+<script>
+(function () {
+  var data;
+  try { data = JSON.parse(document.getElementById('app-data').textContent); }
+  catch (e) { c15FailNow('계산 데이터(JSON)를 읽지 못했습니다'); return; }
   var fmt = new Intl.NumberFormat('ko-KR');
-  function won(n) { return fmt.format(n) + '원'; }
-  function signed(n) { return n > 0 ? '+' + fmt.format(n) + '원' : (n < 0 ? '−' + fmt.format(Math.abs(n)) + '원' : '0원'); }
+  function won(n) { return fmt.format(Math.round(n)) + '원'; }
+  function signed(n) { return n > 0 ? '+' + fmt.format(Math.round(n)) + '원' : (n < 0 ? '−' + fmt.format(Math.abs(Math.round(n))) + '원' : '0원'); }
   function deltaCls(n) { return n > 0 ? 'delta-plus' : (n < 0 ? 'delta-minus' : 'delta-zero'); }
-  var nums = Array.prototype.slice.call(document.querySelectorAll('[data-num]'));
-  var ranges = Array.prototype.slice.call(document.querySelectorAll('[data-range]'));
-  var preferEl = document.getElementById('chk-prefer');
-  function readInput() {
-    var v = { prefer: preferEl.checked };
-    nums.forEach(function (el) { v[el.getAttribute('data-num')] = el.value; });
-    return v;
+  function c15FailNow(msg) {
+    var el = document.querySelector('[data-out="loadErr"]');
+    if (el) { el.hidden = false; var m = el.querySelector('[data-out="loadErrMsg"]'); if (m) m.textContent = msg + '. 새로고침하거나 다시 시도해 주세요.'; }
   }
-  function sync(from) {
-    var name = from.getAttribute(from.hasAttribute('data-num') ? 'data-num' : 'data-range');
-    if (from.hasAttribute('data-num')) {
-      var r = document.querySelector('[data-range="' + name + '"]');
-      if (r) r.value = from.value;
-    } else {
-      var n = document.querySelector('[data-num="' + name + '"]');
-      if (n) n.value = from.value;
-    }
+  
+  function c15Fail(msg) {
+    var el = document.querySelector('[data-out="loadErr"]');
+    if (!el) return;
+    el.hidden = false;
+    var m = el.querySelector('[data-out="loadErrMsg"]');
+    if (m) m.textContent = '계산 데이터를 불러오지 못했습니다 (' + msg + '). 새로고침하거나 다시 시도해 주세요.';
   }
-  function bankLines(r, bank, inp) {
-    var out = [];
-    var remaining = inp.principal;
-    var days = inp.days;
-    r.tiers.forEach(function (t) {
-      if (remaining <= 0) return;
-      var portion = t[0] === null ? remaining : Math.min(remaining, t[0]);
-      var amt = Math.floor(portion * (t[1] / 100) * days / 365 + 1e-7);
-      var rangeLabel = t[0] === null ? '초과분' : fmt.format(t[0]) + '원 이하';
-      out.push({ label: '연 ' + t[1].toFixed(2) + '% × ' + fmt.format(portion) + '원 (' + rangeLabel + ' · ' + days + '일)', amount: amt });
-      remaining -= portion;
-    });
-    out.push({ label: '세전 이자 ' + fmt.format(r.preTax) + '원 − 이자소득세 15.4% ' + fmt.format(r.tax) + '원', amount: null });
-    return out;
+  function c15StorageGet() {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      var raw = localStorage.getItem('genrank.c15.checklist.v1');
+      var obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
   }
-  function render() {
-    var out = Calculator.calcBanks(readInput(), data.banks);
-    document.querySelector('[data-out="days"]').textContent = out.input.days + '일';
-    document.querySelector('[data-out="bestNet"]').textContent = won(out.bestNet);
-    var best = data.banks.filter(function (b) { return b.slug === out.bestSlug; })[0];
-    document.querySelector('[data-out="bestName"]').textContent = best ? best.name : '—';
-    var bySlug = {};
-    data.banks.forEach(function (b) { bySlug[b.slug] = b; });
-    out.results.forEach(function (r) {
-      var art = document.querySelector('.result[data-slug="' + r.slug + '"]');
-      if (!art) return;
-      var bank = bySlug[r.slug];
-      art.querySelector('[data-field="effRate"]').textContent = r.effRate.toFixed(3) + '%';
-      art.querySelector('[data-field="preTax"]').textContent = won(r.preTax);
-      art.querySelector('[data-field="tax"]').textContent = '−' + won(r.tax);
-      art.querySelector('[data-field="net"]').textContent = won(r.net);
-      var diffEl = art.querySelector('[data-field="diff"]');
-      diffEl.textContent = signed(r.diff);
-      diffEl.className = 'num ' + deltaCls(r.diff);
-      var applied = art.querySelector('[data-field="applied"]');
-      var spec = bank.calc_spec;
-      if (applied) {
-        if (spec.bonus_affects_calc) {
-          applied.textContent = r.bonusApplied ? ('우대조건 충족 적용 — ' + spec.bonus_condition_label) : '우대조건 미충족 — 기본금리 적용';
-        } else {
-          applied.textContent = spec.bonus_condition_label;
-        }
-      }
-      var bestTag = art.querySelector('[data-best]');
-      if (bestTag) bestTag.hidden = (r.slug !== out.bestSlug);
-      art.classList.toggle('is-best', r.slug === out.bestSlug);
-      var ul = art.querySelector('[data-field="lines"]');
-      ul.innerHTML = '';
-      bankLines(r, bank, out.input).forEach(function (ln) {
-        var li = document.createElement('li');
-        if (ln.amount === null) {
-          li.className = 'line-note';
-          li.textContent = ln.label;
-        } else {
-          var s = document.createElement('span');
-          s.textContent = ln.label;
-          var a = document.createElement('span');
-          a.className = 'amt';
-          a.textContent = won(ln.amount);
-          li.appendChild(s); li.appendChild(a);
-        }
-        ul.appendChild(li);
+  function c15StorageSet(obj) {
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem('genrank.c15.checklist.v1', JSON.stringify(obj)); } catch (e) {}
+  }
+  function c15ChecksCount() {
+    var out = document.querySelector('[data-out="ckCount"]');
+    if (!out) return;
+    var group = null;
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) { if (!g.hidden) group = g; });
+    if (!group) { out.textContent = ''; return; }
+    var boxes = Array.prototype.slice.call(group.querySelectorAll('[data-ck]'));
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    out.textContent = '· ' + done + ' / ' + boxes.length + ' 확인';
+  }
+  function c15ChecksApply() {
+    var store = c15StorageGet();
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck]')).forEach(function (b) { b.checked = !!store[b.getAttribute('data-ck')]; });
+    c15ChecksCount();
+  }
+  function c15ChecksBind() {
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck]')).forEach(function (b) {
+      b.addEventListener('change', function () {
+        var store = c15StorageGet();
+        store[b.getAttribute('data-ck')] = !!b.checked;
+        c15StorageSet(store);
+        c15ChecksCount();
       });
     });
+    c15ChecksApply();
   }
-  nums.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
-  ranges.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
-  preferEl.addEventListener('change', render);
-  Array.prototype.slice.call(document.querySelectorAll('[data-principal]')).forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var v = btn.getAttribute('data-principal');
-      var n = document.querySelector('[data-num="principal"]');
-      var r = document.querySelector('[data-range="principal"]');
-      if (n) n.value = v;
-      if (r) r.value = v;
-      render();
+  function c15ShowGroup(slug) {
+    var title = '';
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) {
+      var show = g.getAttribute('data-ck-group') === slug;
+      g.hidden = !show;
+      if (show) title = g.getAttribute('data-ck-label') || '';
     });
-  });
-  var reset = document.querySelector('[data-reset]');
-  if (reset) reset.addEventListener('click', function () {
-    var d = Calculator.DEFAULTS.bank;
-    document.querySelector('[data-num="principal"]').value = d.principal;
-    document.querySelector('[data-range="principal"]').value = d.principal;
-    document.querySelector('[data-num="months"]').value = d.months;
-    document.querySelector('[data-range="months"]').value = d.months;
-    preferEl.checked = d.prefer;
+    var t = document.querySelector('[data-out="ckTitle"]');
+    if (t) t.textContent = title || '이 조건 1위 상품';
+    c15ChecksCount();
+  }
+  function c15CopyFallback(text) {
+    try {
+      if (typeof document === 'undefined' || !document.createElement || !document.body) return false;
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function c15CopyText(text) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return c15CopyFallback(text); });
+    }
+    return c15CopyFallback(text);
+  }
+  function c15BindActions(getShareUrl, fillPrint) {
+    var copyBtn = document.querySelector('[data-act="copy-link"]');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      var url = getShareUrl();
+      var msg = document.querySelector('[data-out="copyMsg"]');
+      function done(ok) {
+        if (msg) msg.textContent = ok ? ('복사됨 — 같은 조건으로 다시 열리는 주소: ' + url) : '복사에 실패했습니다. 주소창의 링크를 직접 복사해 주세요: ' + url;
+      }
+      try {
+        var p = c15CopyText(url);
+        if (p && typeof p.then === 'function') p.then(done); else done(!!p);
+      } catch (e) { done(false); }
+    });
+    var printBtn = document.querySelector('[data-act="print"]');
+    if (printBtn) printBtn.addEventListener('click', function () {
+      if (fillPrint) fillPrint();
+      if (typeof window !== 'undefined' && window.print) window.print();
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-act="retry"]')).forEach(function (b) {
+      b.addEventListener('click', function () { if (typeof location !== 'undefined' && location.reload) location.reload(); });
+    });
+  }
+  function c15SetPr(name, text) {
+    Array.prototype.slice.call(document.querySelectorAll('[data-pr="' + name + '"]')).forEach(function (el) { el.textContent = text; });
+  }
+  function c15Now() {
+    try { return new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date()); } catch (e) { return ''; }
+  }
+
+  c15BindActions(function () {
+    if (typeof location === 'undefined') return '';
+    return location.origin + location.pathname + '?' + Calculator.buildBankQuery(last ? last.input : {});
+  }, function () { fillPrint(last); });
+  try {
+    if (typeof Calculator === 'undefined') { c15Fail('계산 엔진 스크립트를 불러오지 못했습니다'); return; }
+    var bySlug = {};
+    data.banks.forEach(function (b) { bySlug[b.slug] = b; });
+    var nums = Array.prototype.slice.call(document.querySelectorAll('[data-num]'));
+    var ranges = Array.prototype.slice.call(document.querySelectorAll('[data-range]'));
+    var preferEl = document.getElementById('chk-prefer');
+    var last = null;
+    function readInput() {
+      var v = { prefer: preferEl ? preferEl.checked : true };
+      nums.forEach(function (el) { v[el.getAttribute('data-num')] = el.value; });
+      return v;
+    }
+    function sync(from) {
+      var name = from.getAttribute(from.hasAttribute('data-num') ? 'data-num' : 'data-range');
+      if (from.hasAttribute('data-num')) {
+        var r = document.querySelector('[data-range="' + name + '"]');
+        if (r) r.value = from.value;
+      } else {
+        var n = document.querySelector('[data-num="' + name + '"]');
+        if (n) n.value = from.value;
+      }
+    }
+    function gapText(r) {
+      if (r.gap > 0) return 'AI ' + r.rank + '위 → 내 조건 ' + r.conditionRank + '위 · ▲' + r.gap + '계단';
+      if (r.gap < 0) return 'AI ' + r.rank + '위 → 내 조건 ' + r.conditionRank + '위 · ▼' + (-r.gap) + '계단';
+      return 'AI ' + r.rank + '위 = 내 조건 ' + r.conditionRank + '위 · 변동 없음';
+    }
+    function gapCls(r) { return r.gap > 0 ? 'delta-plus' : (r.gap < 0 ? 'delta-minus' : 'delta-zero'); }
+    function condText(inp) {
+      return '파킹통장 ' + fmt.format(inp.principal) + '원 · ' + inp.months + '개월' + (inp.prefer ? '' : ' · 우대조건 미충족');
+    }
+    function bankLines(r, inp) {
+      var out = [];
+      var remaining = inp.principal;
+      var days = inp.days;
+      r.tiers.forEach(function (t) {
+        if (remaining <= 0) return;
+        var portion = t[0] === null ? remaining : Math.min(remaining, t[0]);
+        var amt = Math.floor(portion * (t[1] / 100) * days / 365 + 1e-7);
+        var rangeLabel = t[0] === null ? '초과분' : fmt.format(t[0]) + '원 이하';
+        out.push({ label: '연 ' + t[1].toFixed(2) + '% × ' + fmt.format(portion) + '원 (' + rangeLabel + ' · ' + days + '일)', amount: amt });
+        remaining -= portion;
+      });
+      out.push({ label: '세전 이자 ' + fmt.format(r.preTax) + '원 − 이자소득세 15.4% ' + fmt.format(r.tax) + '원', amount: null });
+      return out;
+    }
+    function fillPrint(out) {
+      if (!out) return;
+      var byR = {};
+      out.results.forEach(function (r) { byR[r.slug] = r; });
+      var ai = byR[out.aiTopSlug], best = byR[out.bestSlug];
+      var aiBank = bySlug[out.aiTopSlug], bestBank = bySlug[out.bestSlug];
+      c15SetPr('cond', condText(out.input));
+      c15SetPr('aiName', aiBank ? aiBank.name : '');
+      c15SetPr('aiNet', won(ai.net));
+      c15SetPr('bestName', bestBank ? bestBank.name : '');
+      c15SetPr('bestNet', won(best.net));
+      c15SetPr('diff', signed(best.diff));
+      c15SetPr('gap', gapText(best) + ' (' + out.results.length + '개 중 ' + best.conditionRank + '위)');
+      Array.prototype.slice.call(document.querySelectorAll('[data-pr="diff"]')).forEach(function (el) { el.className = 'num ' + deltaCls(best.diff); });
+      c15SetPr('printedAt', c15Now());
+    }
+    function render() {
+      var out = Calculator.calcBanks(readInput(), data.banks);
+      last = out;
+      document.querySelector('[data-out="days"]').textContent = out.input.days + '일';
+      document.querySelector('[data-out="bestNet"]').textContent = won(out.bestNet);
+      var bestBank = bySlug[out.bestSlug];
+      document.querySelector('[data-out="bestName"]').textContent = bestBank ? bestBank.name : '—';
+      var emptyEl = document.querySelector('[data-out="empty"]');
+      if (emptyEl) emptyEl.hidden = !(out.input.principal <= 0);
+      var protectEl = document.querySelector('[data-out="protect"]');
+      if (protectEl) protectEl.hidden = !(out.input.principal > 100000000);
+      out.results.forEach(function (r) {
+        var art = document.querySelector('.result[data-slug="' + r.slug + '"]');
+        if (!art) return;
+        var bank = bySlug[r.slug];
+        art.querySelector('[data-field="effRate"]').textContent = r.effRate.toFixed(3) + '%';
+        art.querySelector('[data-field="preTax"]').textContent = won(r.preTax);
+        art.querySelector('[data-field="tax"]').textContent = '−' + won(r.tax);
+        art.querySelector('[data-field="net"]').textContent = won(r.net);
+        var diffEl = art.querySelector('[data-field="diff"]');
+        diffEl.textContent = signed(r.diff);
+        diffEl.className = 'num ' + deltaCls(r.diff);
+        var g = art.querySelector('[data-gap]');
+        if (g) { g.textContent = gapText(r); g.className = 'gap-line small ' + gapCls(r); }
+        var applied = art.querySelector('[data-field="applied"]');
+        var spec = bank.calc_spec;
+        if (applied) {
+          if (spec.bonus_affects_calc) {
+            applied.textContent = r.bonusApplied ? ('우대조건 충족 적용 — ' + spec.bonus_condition_label) : '우대조건 미충족 — 기본금리 적용';
+          } else {
+            applied.textContent = spec.bonus_condition_label;
+          }
+        }
+        var bestTag = art.querySelector('[data-best]');
+        if (bestTag) bestTag.hidden = (r.slug !== out.bestSlug);
+        art.classList.toggle('is-best', r.slug === out.bestSlug);
+        var ul = art.querySelector('[data-field="lines"]');
+        ul.innerHTML = '';
+        bankLines(r, out.input).forEach(function (ln) {
+          var li = document.createElement('li');
+          if (ln.amount === null) {
+            li.className = 'line-note';
+            li.textContent = ln.label;
+          } else {
+            var s = document.createElement('span');
+            s.textContent = ln.label;
+            var a = document.createElement('span');
+            a.className = 'amt';
+            a.textContent = won(ln.amount);
+            li.appendChild(s); li.appendChild(a);
+          }
+          ul.appendChild(li);
+        });
+      });
+      var offLink = document.querySelector('[data-out="officialLink"]');
+      if (offLink && bestBank) {
+        offLink.setAttribute('href', bestBank.official_url);
+        offLink.textContent = '이 조건 1위 ' + bestBank.name + ' 공식 안내/신청 확인 →';
+      }
+      c15ShowGroup(out.bestSlug);
+      fillPrint(out);
+      if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {
+        history.replaceState(null, '', location.pathname + '?' + Calculator.buildBankQuery(out.input) + location.hash);
+      }
+    }
+    // 주소(쿼리스트링)에 저장된 내 조건 복원
+    var restored = false, invalid = [];
+    if (typeof location !== 'undefined' && location.search) {
+      var q = Calculator.parseBankQuery(location.search);
+      if (q.hasState) {
+        Object.keys(q.input).forEach(function (k) {
+          if (k === 'prefer') { if (preferEl) preferEl.checked = !!q.input[k]; return; }
+          var n = document.querySelector('[data-num="' + k + '"]');
+          var rg = document.querySelector('[data-range="' + k + '"]');
+          if (n) n.value = q.input[k];
+          if (rg) rg.value = q.input[k];
+        });
+        restored = true;
+        invalid = q.invalid || [];
+      }
+    }
+    nums.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
+    ranges.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
+    if (preferEl) preferEl.addEventListener('change', render);
+    Array.prototype.slice.call(document.querySelectorAll('[data-principal]')).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = btn.getAttribute('data-principal');
+        var n = document.querySelector('[data-num="principal"]');
+        var r = document.querySelector('[data-range="principal"]');
+        if (n) n.value = v;
+        if (r) r.value = v;
+        render();
+      });
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-reset]')).forEach(function (reset) {
+      reset.addEventListener('click', function () {
+        var dd = Calculator.DEFAULTS.bank;
+        document.querySelector('[data-num="principal"]').value = dd.principal;
+        document.querySelector('[data-range="principal"]').value = dd.principal;
+        document.querySelector('[data-num="months"]').value = dd.months;
+        document.querySelector('[data-range="months"]').value = dd.months;
+        if (preferEl) preferEl.checked = dd.prefer;
+        render();
+      });
+    });
+    c15ChecksBind();
     render();
-  });
-  render();
+    if (restored) {
+      var rm = document.querySelector('[data-out="restoreMsg"]');
+      if (rm) {
+        rm.hidden = false;
+        rm.textContent = '주소에 저장된 내 조건을 불러왔습니다.' + (invalid.length ? ' (읽을 수 없는 값 ' + invalid.length + '개는 기본값으로 채움: ' + invalid.join(', ') + ')' : ' 아래 입력값과 숫자를 확인하세요.');
+      }
+    }
+    if (typeof window !== 'undefined') window.__c15ready = true;
+  } catch (err) {
+    c15Fail(err && err.message ? err.message : '알 수 없는 오류');
+  }
 })();
 </script>
 </main>
