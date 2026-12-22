@@ -43,6 +43,55 @@
     }
   };
 
+  /* 첫 화면 '지금 바로 골라 보는 내 상황' 칩 4종.
+     카드 조건과 파킹통장 조건을 한 번에 넣어 통합 지갑(카드+파킹통장) 합산 순이익을 계산한다. */
+  var SCENARIOS = [
+    {
+      id: 'commute',
+      label: '자차 출퇴근 직장인',
+      detail: '주유 30만·월 120만',
+      card: { total: 1200000, utility: 150000, fuel: 300000, mart: 250000, convenience: 100000, overseas: 150000, mileValue: 10, fuelPrice: 1700 },
+      bank: { principal: 10000000, months: 12, prefer: true }
+    },
+    {
+      id: 'travel',
+      label: '해외여행·직구 준비',
+      detail: '해외결제 50만·월 100만',
+      card: { total: 1000000, utility: 80000, fuel: 0, mart: 150000, convenience: 70000, overseas: 500000, mileValue: 10, fuelPrice: 1700 },
+      bank: { principal: 3000000, months: 6, prefer: true }
+    },
+    {
+      id: 'parking',
+      label: '목돈 1,000만 원 파킹 대기',
+      detail: '1,000만·12개월·우대 충족',
+      card: { total: 1200000, utility: 150000, fuel: 300000, mart: 250000, convenience: 100000, overseas: 150000, mileValue: 10, fuelPrice: 1700 },
+      bank: { principal: 10000000, months: 12, prefer: true }
+    },
+    {
+      id: 'firstcard',
+      label: '사회초년생 첫 카드',
+      detail: '월 50만·첫 파킹 100만',
+      card: { total: 500000, utility: 60000, fuel: 0, mart: 120000, convenience: 80000, overseas: 40000, mileValue: 10, fuelPrice: 1700 },
+      bank: { principal: 1000000, months: 12, prefer: true }
+    }
+  ];
+
+  /* 주소(쿼리스트링)에 저장·복원하는 조건 필드와 허용 범위 [min, max] */
+  var CARD_QUERY_FIELDS = {
+    total: [0, 5000000],
+    utility: [0, 1000000],
+    fuel: [0, 1000000],
+    mart: [0, 1500000],
+    convenience: [0, 500000],
+    overseas: [0, 2000000],
+    mileValue: [1, 100],
+    fuelPrice: [500, 5000]
+  };
+  var BANK_QUERY_FIELDS = {
+    principal: [0, 5000000000],
+    months: [1, 120]
+  };
+
   /* ------------------------------- 신용카드 ------------------------------- */
 
   function calcMrLife(s, p) {
@@ -213,6 +262,16 @@
     };
   }
 
+  /* AI 순위(rank) vs 내 조건 실제 순위(conditionRank) 갭.
+     gap = rank - conditionRank → 양수면 AI보다 내 조건에서 상승(▲), 음수면 하락(▼). */
+  function applyGaps(results) {
+    var order = results.slice().sort(function (a, b) { return (b.net - a.net) || (a.rank - b.rank); });
+    order.forEach(function (r, i) {
+      r.conditionRank = i + 1;
+      r.gap = r.rank - (i + 1);
+    });
+  }
+
   /**
    * @param {object} input {total, utility, fuel, mart, convenience, overseas, mileValue, fuelPrice}
    * @param {Array} cards 카드 목록: [{slug, rank, calc_params, ...}] (rank 오름차순)
@@ -250,6 +309,7 @@
       results.forEach(function (r) { r.diff = r.net - aiTop.net; });
     }
     results.sort(function (a, b) { return a.rank - b.rank; });
+    applyGaps(results);
 
     return {
       input: s,
@@ -314,6 +374,7 @@
     });
     if (aiTop) results.forEach(function (r) { r.diff = r.net - aiTop.net; });
     results.sort(function (a, b) { return a.rank - b.rank; });
+    applyGaps(results);
     return {
       input: s,
       results: results,
@@ -324,13 +385,98 @@
     };
   }
 
+  /* -------------------- 통합 지갑 (카드 + 파킹통장 합산) -------------------- */
+
+  function calcWallet(cardInput, bankInput, cards, banks) {
+    var c = calcCards(cardInput, cards);
+    var b = calcBanks(bankInput, banks);
+    var aiTotal = c.aiTopNet + b.aiTopNet;
+    var bestTotal = c.bestNet + b.bestNet;
+    return {
+      card: c,
+      bank: b,
+      aiTotal: aiTotal,
+      bestTotal: bestTotal,
+      diff: bestTotal - aiTotal,
+      cardDiff: c.bestNet - c.aiTopNet,
+      bankDiff: b.bestNet - b.aiTopNet
+    };
+  }
+
+  /* -------------------- 주소(쿼리스트링) 저장·복원 -------------------- */
+
+  function parseQuery(search, fields) {
+    var out = {};
+    var invalid = [];
+    var any = false;
+    var params;
+    try {
+      params = new URLSearchParams(search || '');
+    } catch (e) {
+      return { input: out, invalid: invalid, hasState: false };
+    }
+    Object.keys(fields).forEach(function (k) {
+      if (!params.has(k)) return;
+      any = true;
+      var raw = String(params.get(k)).replace(/[^0-9.\-]/g, '');
+      var n = parseFloat(raw);
+      if (!isFinite(n)) { invalid.push(k); return; }
+      var lo = fields[k][0], hi = fields[k][1];
+      if (n < lo || n > hi) { invalid.push(k); n = Math.min(hi, Math.max(lo, n)); }
+      out[k] = n;
+    });
+    return { input: out, invalid: invalid, hasState: any };
+  }
+
+  function parseCardQuery(search) { return parseQuery(search, CARD_QUERY_FIELDS); }
+
+  function parseBankQuery(search) {
+    var r = parseQuery(search, BANK_QUERY_FIELDS);
+    var params;
+    try { params = new URLSearchParams(search || ''); } catch (e) { return r; }
+    if (params.has('prefer')) {
+      r.hasState = true;
+      var pv = params.get('prefer');
+      if (pv === '1' || pv === 'true') r.input.prefer = true;
+      else if (pv === '0' || pv === 'false') r.input.prefer = false;
+      else r.invalid.push('prefer');
+    }
+    return r;
+  }
+
+  function buildCardQuery(input) {
+    var s = normalizeCardInput(input);
+    return 'total=' + Math.round(s.total) + '&utility=' + Math.round(s.utility) +
+      '&fuel=' + Math.round(s.fuel) + '&mart=' + Math.round(s.mart) +
+      '&convenience=' + Math.round(s.convenience) + '&overseas=' + Math.round(s.overseas) +
+      '&mileValue=' + Math.round(s.mileValue) + '&fuelPrice=' + Math.round(s.fuelPrice);
+  }
+
+  function buildBankQuery(input) {
+    var s = normalizeBankInput(input);
+    return 'principal=' + Math.round(s.principal) + '&months=' + Math.round(s.months) +
+      '&prefer=' + (s.prefer ? '1' : '0');
+  }
+
+  function findScenario(id) {
+    for (var i = 0; i < SCENARIOS.length; i++) if (SCENARIOS[i].id === id) return SCENARIOS[i];
+    return null;
+  }
+
   return {
     TAX_RATE: TAX_RATE,
     DEFAULTS: DEFAULTS,
+    SCENARIOS: SCENARIOS,
     normalizeCardInput: normalizeCardInput,
     normalizeBankInput: normalizeBankInput,
     calcCards: calcCards,
     calcBanks: calcBanks,
+    calcWallet: calcWallet,
+    parseCardQuery: parseCardQuery,
+    parseBankQuery: parseBankQuery,
+    buildCardQuery: buildCardQuery,
+    buildBankQuery: buildBankQuery,
+    findScenario: findScenario,
     tierInterest: tierInterest
   };
 });

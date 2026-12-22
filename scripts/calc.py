@@ -212,6 +212,18 @@ CARD_CALC = {
 }
 
 
+def apply_gaps(results: list[dict]) -> None:
+    """AI 순위(rank) vs 내 조건 실제 순위(conditionRank) 갭.
+
+    gap = rank - conditionRank → 양수면 AI보다 내 조건에서 상승(▲), 음수면 하락(▼).
+    동점이면 AI 순위가 높은 쪽을 앞에 둔다(calculator.js 와 동일).
+    """
+    order = sorted(results, key=lambda r: (-r["net"], r["rank"]))
+    for i, r in enumerate(order):
+        r["conditionRank"] = i + 1
+        r["gap"] = r["rank"] - (i + 1)
+
+
 def calc_cards(inp: dict | None, cards: list[dict]) -> dict:
     """cards: [{slug, rank, calc_params, ...}] (terms_official.json 카드 항목)"""
     s = normalize_card_input(inp)
@@ -238,6 +250,7 @@ def calc_cards(inp: dict | None, cards: list[dict]) -> dict:
         for r in results:
             r["diff"] = r["net"] - ai_top["net"]
     results.sort(key=lambda r: r["rank"])
+    apply_gaps(results)
     return {
         "input": s,
         "results": results,
@@ -298,6 +311,7 @@ def calc_banks(inp: dict | None, banks: list[dict]) -> dict:
         for r in results:
             r["diff"] = r["net"] - ai_top["net"]
     results.sort(key=lambda r: r["rank"])
+    apply_gaps(results)
     return {
         "input": s,
         "results": results,

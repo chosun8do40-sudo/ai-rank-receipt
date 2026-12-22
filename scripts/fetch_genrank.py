@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import sys
 import time
 import urllib.error
@@ -50,8 +51,12 @@ class ApiError(RuntimeError):
     pass
 
 
-def _get(path: str, params: dict | None = None, *, retries: int = 4) -> dict:
-    """GET {API_BASE}{path}?params with Bearer token from the environment."""
+def _get(path: str, params: dict | None = None, *, retries: int = 4, timeout: int = 30) -> dict:
+    """GET {API_BASE}{path}?params with Bearer token from the environment.
+
+    - 429/5xx 와 타임아웃·네트워크 오류: 지수 백오프로 재시도(최대 retries 회)
+    - JSON 이 아닌 응답, 빈 본문은 ApiError 로 알린다.
+    """
     api_key = os.environ.get("GENRANK_API_KEY")
     if not api_key:
         raise SystemExit(
@@ -74,9 +79,18 @@ def _get(path: str, params: dict | None = None, *, retries: int = 4) -> dict:
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 charset = resp.headers.get_content_charset() or "utf-8"
-                return json.loads(resp.read().decode(charset))
+                raw = resp.read()
+                if not raw or not raw.strip():
+                    raise ApiError(f"GET {path} → 빈 응답(HTTP {resp.status})")
+                try:
+                    data = json.loads(raw.decode(charset))
+                except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                    raise ApiError(f"GET {path} → JSON 파싱 실패: {exc}") from None
+                if not isinstance(data, dict):
+                    raise ApiError(f"GET {path} → 예상하지 못한 응답 형식({type(data).__name__})")
+                return data
         except urllib.error.HTTPError as exc:
             last_err = exc
             if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
@@ -89,13 +103,24 @@ def _get(path: str, params: dict | None = None, *, retries: int = 4) -> dict:
                 detail = exc.read().decode("utf-8", "replace")[:200]
             except Exception:  # noqa: BLE001
                 pass
-            raise ApiError(f"GET {path} → HTTP {exc.code} {detail}") from None
+            hint = " (API 키·권한·요청 한도를 확인하세요)" if exc.code in (401, 403, 429) else ""
+            raise ApiError(f"GET {path} → HTTP {exc.code} {detail}{hint}") from None
         except urllib.error.URLError as exc:
             last_err = exc
             if attempt < retries:
-                time.sleep(2 ** attempt)
+                wait = 2 ** attempt
+                print(f"  · 네트워크 오류({exc.reason}) — {wait}s 후 재시도 ({attempt}/{retries})", file=sys.stderr)
+                time.sleep(wait)
                 continue
-            raise ApiError(f"GET {path} → {exc.reason}") from None
+            raise ApiError(f"GET {path} → 연결 실패: {exc.reason}") from None
+        except (TimeoutError, socket.timeout) as exc:  # noqa: UP041
+            last_err = exc
+            if attempt < retries:
+                wait = 2 ** attempt
+                print(f"  · 응답 시간 초과({timeout}s) — {wait}s 후 재시도 ({attempt}/{retries})", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            raise ApiError(f"GET {path} → 응답 시간 초과({timeout}s, {retries}회 시도)") from None
 
     raise ApiError(f"GET {path} → {last_err}")
 
@@ -130,6 +155,13 @@ def build_snapshot() -> dict:
 
         if not isinstance(rankings.get("rankings"), list) or not rankings["rankings"]:
             raise ApiError(f"{key}: rankings 응답이 비어 있습니다.")
+        if not isinstance(questions.get("questions"), list) or not questions["questions"]:
+            raise ApiError(f"{key}: questions 응답이 비어 있습니다.")
+        if not isinstance(citations.get("domains"), list) or not citations["domains"]:
+            raise ApiError(f"{key}: citations 응답의 domains 가 비어 있습니다.")
+        missing = [r.get("name") for r in rankings["rankings"] if r.get("rank") is None or r.get("score") is None]
+        if missing:
+            raise ApiError(f"{key}: rankings 응답에 rank/score 가 없는 항목: {missing[:3]}")
 
         categories[key] = {
             "rankings": rankings,
@@ -142,8 +174,10 @@ def build_snapshot() -> dict:
         r for r in runs.get("runs", [])
         if r.get("status") == "completed" and r.get("week_start")
     ]
+    if not completed:
+        raise ApiError("/runs 응답에 completed 상태의 측정 주가 없습니다.")
     completed.sort(key=lambda r: r["week_start"], reverse=True)
-    latest_week = completed[0]["week_start"] if completed else None
+    latest_week = completed[0]["week_start"]
     prev_week = completed[1]["week_start"] if len(completed) > 1 else None
 
     for key, payload in categories.items():
@@ -173,7 +207,12 @@ def build_snapshot() -> dict:
 
 
 def main() -> None:
-    snapshot = build_snapshot()
+    try:
+        snapshot = build_snapshot()
+    except ApiError as exc:
+        print(f"\n[오류] GenRank API v2 스냅샷을 갱신하지 못했습니다: {exc}", file=sys.stderr)
+        print("  기존 data/genrank_snapshot.json 은 그대로 두었습니다. 잠시 후 다시 실행하세요.", file=sys.stderr)
+        raise SystemExit(1) from None
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = OUT_PATH.with_suffix(".json.tmp")
     with tmp.open("w", encoding="utf-8") as fh:

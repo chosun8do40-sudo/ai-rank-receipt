@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="월 공과금·주유·마트·편의점·해외결제를 입력하면 GenRank 신용카드 Top 6(측정 주 2026-12-20)의 연 순혜택(연 혜택 − 연회비)과 AI 1위 신한카드 Mr.Life 대비 차액을 실시간 계산합니다.">
 <meta name="twitter:image" content="https://chosun8do40-sudo.github.io/ai-rank-receipt/og-image.png">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css?v=2026-12-22b">
+<link rel="stylesheet" href="../assets/style.css?v=2026-12-22c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "카드 손익 영수증", "url": "https://chosun8do40-sudo.github.io/ai-rank-receipt/card/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": "ko-KR", "description": "월 소비 항목을 입력하면 GenRank 신용카드 Top 6의 연 순혜택과 AI 1위 대비 차액을 계산"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "AI 1위 영수증", "item": "https://chosun8do40-sudo.github.io/ai-rank-receipt/"}, {"@type": "ListItem", "position": 2, "name": "카드 손익 영수증", "item": "https://chosun8do40-sudo.github.io/ai-rank-receipt/card/"}]}</script>
 </head>
@@ -40,11 +40,15 @@
 </header>
 <main id="main">
 
+<div class="wrap narrow"><div class="state-banner" data-out="loadErr" role="alert" hidden>
+  <strong>계산 데이터를 불러오지 못했습니다.</strong> <span data-out="loadErrMsg">잠시 후 다시 시도해 주세요.</span>
+  <button type="button" class="btn btn--secondary btn--sm" data-act="retry">다시 시도</button>
+</div></div>
 <section class="hero">
   <div class="wrap narrow">
     <p class="kicker">신용카드 · GENRANK 측정 주 2026-12-20 · 출처: GenRank.com</p>
     <h1>카드 손익 영수증</h1>
-    <p class="lede">월 소비 항목을 입력하면 GenRank 신용카드 Top 6(측정 주 2026-12-20) 각각의 예상 연 순혜택(연 혜택 − 연회비)과 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>신한카드 Mr.Life</strong>(165.9점)입니다.</p>
+    <p class="lede">월 소비 항목을 입력하면 GenRank 신용카드 Top 6(측정 주 2026-12-20) 각각의 예상 연 순혜택(연 혜택 − 연회비)과 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>신한카드 Mr.Life</strong>(165.9점)입니다. 조건은 주소(URL)에 자동으로 저장됩니다.</p>
   </div>
 </section>
 
@@ -83,7 +87,33 @@
         <button type="button" class="chip" data-reset>기본 시나리오로</button>
       </div>
       <p class="warn-line" data-out="warn" hidden></p>
+      <p class="restore-msg" data-out="restoreMsg" role="status" hidden></p>
+      <div class="state-panel" data-out="empty" role="status" hidden>
+        <strong>월 소비가 0원이라 혜택을 계산할 수 없습니다.</strong>
+        <p>공과금·주유·생활/마트·편의점·해외결제·월 총액이 모두 0원입니다. 기본 시나리오(월 120만원)로 채워 바로 비교해 보세요.</p>
+        <button type="button" class="btn btn--primary btn--sm" data-reset>기본 시나리오로 채우기</button>
+      </div>
+      <div class="state-panel state-panel--warn" data-out="below" role="status" hidden>
+        <strong>월 소비가 30만원 미만입니다.</strong>
+        <p>전월 실적 조건이 있는 카드(신한카드 Mr.Life · Deep Oil · SOL트래블 체크)는 이 조건에서 할인이 0원으로 계산됩니다. 기본 시나리오(월 120만원)로 올려 비교해 보세요.</p>
+        <button type="button" class="btn btn--secondary btn--sm" data-reset>기본 시나리오로 채우기</button>
+      </div>
     </div>
+    
+<div class="action-bar" data-action-bar="card">
+  <div class="paper-head"><span>결과 바로 이어서 하기</span><span>주소에 내 조건이 저장됩니다 — 즐겨찾기하면 같은 조건으로 다시 열립니다</span></div>
+  <div class="action-buttons">
+    <button type="button" class="btn btn--primary btn--sm" data-act="copy-link">내 조건 결과 링크 복사</button>
+    <a class="btn btn--secondary btn--sm" data-out="officialLink" href="#" target="_blank" rel="noopener">이 조건 1위 상품 공식 안내/신청 확인 →</a>
+    <button type="button" class="btn btn--secondary btn--sm" data-act="print">AI 1위와 내 1위 나란히 비교 영수증 인쇄/저장</button>
+  </div>
+  <p class="copy-msg" data-out="copyMsg" role="status" aria-live="polite"></p>
+  <details class="checklist-panel" data-out="checklistPanel">
+    <summary>전월실적·우대조건 체크리스트 — <span data-out="ckTitle">이 조건 1위 상품</span> <span class="ck-count" data-out="ckCount"></span></summary>
+    <p class="small muted">실제로 발급·가입하기 전에 하나씩 확인하세요. 체크 상태는 이 브라우저에 저장되어 다음 방문에도 남습니다.</p>
+    <div class="ck-group" data-ck-group="shinhan-mr-life" data-ck-label="신한카드 Mr.Life"><ul class="ck-list"><li><label><input type="checkbox" data-ck="card:shinhan-mr-life:0"> <span>전월 1일~말일 이용금액 30만원 이상 (교통은 전전월, 해외는 매입일 기준)</span></label></li><li><label><input type="checkbox" data-ck="card:shinhan-mr-life:1"> <span>공과금 자동납부 등록 — 일 1회·1회 승인 5만원까지 10% 할인</span></label></li><li><label><input type="checkbox" data-ck="card:shinhan-mr-life:2"> <span>주말(토·일)에만 마트 10%·주유 리터당 60원 할인 적용 (공휴일 제외)</span></label></li><li><label><input type="checkbox" data-ck="card:shinhan-mr-life:3"> <span>해외겸용 발급 시 연회비 18,000원 확인 (국내전용 15,000원)</span></label></li></ul></div><div class="ck-group" data-ck-group="shinhan-deep-oil" hidden data-ck-label="신한카드 Deep Oil"><ul class="ck-list"><li><label><input type="checkbox" data-ck="card:shinhan-deep-oil:0"> <span>주유비를 제외한 전월 이용금액 30만원 이상 (주유·LPG는 실적 제외)</span></label></li><li><label><input type="checkbox" data-ck="card:shinhan-deep-oil:1"> <span>선택 정유사 1곳 지정 — 주유 10% (월 이용금액 15만/30만원 한도)</span></label></li><li><label><input type="checkbox" data-ck="card:shinhan-deep-oil:2"> <span>실적 70만원 이상이면 월 이용금액 한도 30만원으로 상향</span></label></li></ul></div><div class="ck-group" data-ck-group="samsung-mileage-platinum" hidden data-ck-label="삼성카드 &amp; MILEAGE PLATINUM (스카이패스)"><ul class="ck-list"><li><label><input type="checkbox" data-ck="card:samsung-mileage-platinum:0"> <span>전월 실적 조건 없음 — 발급만 하면 기본 1,000원당 1마일 적립</span></label></li><li><label><input type="checkbox" data-ck="card:samsung-mileage-platinum:1"> <span>추가 적립 옵션 선택: 해외형(해외 가맹점·직구) 또는 국내형(백화점·주유·커피·편의점·택시)</span></label></li><li><label><input type="checkbox" data-ck="card:samsung-mileage-platinum:2"> <span>공과금·국세·지방세·대중교통·등록금은 적립 제외 확인</span></label></li><li><label><input type="checkbox" data-ck="card:samsung-mileage-platinum:3"> <span>1마일 가치(기본 10원)를 내 사용처 기준으로 조정</span></label></li></ul></div><div class="ck-group" data-ck-group="hana-travlog" hidden data-ck-label="하나 트래블로그 (트래블로그 신용카드)"><ul class="ck-list"><li><label><input type="checkbox" data-ck="card:hana-travlog:0"> <span>전월 실적 조건 없음</span></label></li><li><label><input type="checkbox" data-ck="card:hana-travlog:1"> <span>해외 결제 설정 선택: &#x27;신용결제&#x27;(해외 3% 적립, 수수료 1.2% 부과) 또는 &#x27;외화 하나머니&#x27;(수수료 1.2% 면제, 적립 없음)</span></label></li><li><label><input type="checkbox" data-ck="card:hana-travlog:2"> <span>해외 적립은 통합 월 5만 하나머니 한도</span></label></li><li><label><input type="checkbox" data-ck="card:hana-travlog:3"> <span>체크카드는 연회비 0원 — 신용카드는 20,000원</span></label></li></ul></div><div class="ck-group" data-ck-group="hyundai-zero-edition3" hidden data-ck-label="현대카드 ZERO Edition3 (할인형)"><ul class="ck-list"><li><label><input type="checkbox" data-ck="card:hyundai-zero-edition3:0"> <span>전월 실적 조건 없음 · 할인 횟수·한도 없음</span></label></li><li><label><input type="checkbox" data-ck="card:hyundai-zero-edition3:1"> <span>공과금·전기·가스·관리비·4대보험·등록금·상품권·통행료는 할인 제외 확인</span></label></li><li><label><input type="checkbox" data-ck="card:hyundai-zero-edition3:2"> <span>해외 할인은 국내외겸용 카드만 해당 (국제브랜드 수수료 약 1.28% 별도)</span></label></li></ul></div><div class="ck-group" data-ck-group="shinhan-sol-travel-check" hidden data-ck-label="신한카드 SOL트래블 체크"><ul class="ck-list"><li><label><input type="checkbox" data-ck="card:shinhan-sol-travel-check:0"> <span>전월 국내 이용금액 30만원 이상 (국내 편의점 5%·후불교통 1%·라운지 연 2회 조건)</span></label></li><li><label><input type="checkbox" data-ck="card:shinhan-sol-travel-check:1"> <span>해외 결제 수수료 3종 면제는 실적 조건 없음 — 해외 결제에 사용</span></label></li><li><label><input type="checkbox" data-ck="card:shinhan-sol-travel-check:2"> <span>2026-12-31 종료 예정 프로모션(해외 특화 5%·해외 대중교통 1%)은 계산에서 제외됨</span></label></li><li><label><input type="checkbox" data-ck="card:shinhan-sol-travel-check:3"> <span>연회비 0원 (캐릭터 플레이트 최초 발급 시 1,000원)</span></label></li></ul></div>
+  </details>
+</div>
   </div>
 </section>
 
@@ -101,6 +131,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">신용카드</span></span>
   </header>
   <p class="result-meta">GenRank 165.9점 · <span class="delta-zero">전주 1위 → 1위 (변동 없음)</span> · 국내전용(S&amp;) 15,000원 / 해외겸용 18,000원 · 전월 이용금액 30만원 이상 (30~50만 / 50~100만 / 100만원 이상)</p>
+  <p class="gap-line small delta-minus" data-gap>AI 1위 → 내 조건 2위 · ▼1계단</p>
   <dl class="ledger">
     <div class="row"><dt>연 혜택 (월 혜택 × 12)</dt><dd class="num" data-field="annualBenefit">240,000원</dd></div>
     <div class="row"><dt>연회비 (해외겸용)</dt><dd class="num" data-field="annualFee">−18,000원</dd></div>
@@ -111,7 +142,8 @@
   <p class="result-links">
     <a href="https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html" target="_blank" rel="noopener">신한카드 Mr.Life 상품 안내</a>
     <a href="../brands/shinhan-mr-life/">약관·순위 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life" target="_blank" rel="noopener">GenRank.com에서 신한카드 Mr.Life 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>
   </p>
 </article>
 <article class="result is-best" data-slug="shinhan-deep-oil">
@@ -121,6 +153,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best>이 조건 1위</span><span class="tag tag--muted">신용카드</span></span>
   </header>
   <p class="result-meta">GenRank 144.5점 · <span class="delta-zero">전주 2위 → 2위 (변동 없음)</span> · 국내전용(S&amp;) 10,000원 / 해외겸용(Mastercard) 13,000원 · 전월 이용금액 30만원 이상 (30~70만 / 70만원 이상) · 모든 주유소 주유 및 LPG 이용금액은 전월 이용금액에서 제외</p>
+  <p class="gap-line small delta-plus" data-gap>AI 2위 → 내 조건 1위 · ▲1계단</p>
   <dl class="ledger">
     <div class="row"><dt>연 혜택 (월 혜택 × 12)</dt><dd class="num" data-field="annualBenefit">420,000원</dd></div>
     <div class="row"><dt>연회비 (해외겸용)</dt><dd class="num" data-field="annualFee">−13,000원</dd></div>
@@ -131,7 +164,8 @@
   <p class="result-links">
     <a href="https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207.html" target="_blank" rel="noopener">신한카드 Deep Oil 상품 안내</a>
     <a href="../brands/shinhan-deep-oil/">약관·순위 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-deep-oil" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-deep-oil" target="_blank" rel="noopener">GenRank.com에서 신한카드 Deep Oil 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>
   </p>
 </article>
 <article class="result" data-slug="samsung-mileage-platinum">
@@ -141,6 +175,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">신용카드</span></span>
   </header>
   <p class="result-meta">GenRank 99.8점 · <span class="delta-zero">전주 3위 → 3위 (변동 없음)</span> · 국내전용 47,000원 / 해외겸용(Amex) 49,000원 · 전월 이용실적 조건 없음 (적립한도 없음 — 기본 적립)</p>
+  <p class="gap-line small delta-zero" data-gap>AI 3위 = 내 조건 3위 · 변동 없음</p>
   <dl class="ledger">
     <div class="row"><dt>연 혜택 (월 혜택 × 12)</dt><dd class="num" data-field="annualBenefit">174,000원</dd></div>
     <div class="row"><dt>연회비 (해외겸용)</dt><dd class="num" data-field="annualFee">−49,000원</dd></div>
@@ -151,7 +186,8 @@
   <p class="result-links">
     <a href="https://www.samsungcard.com/home/Card/Cardinfo/PGHPPCCCardCardinfoDetails001?click=main_card_popular5&amp;code=AAP1452&amp;webViewFirstPage=true" target="_blank" rel="noopener">삼성카드 상품 상세 (코드 AAP1452)</a>
     <a href="../brands/samsung-mileage-platinum/">약관·순위 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%EC%82%BC%EC%84%B1%EC%B9%B4%EB%93%9C-mileage-platinum-%EC%8A%A4%EC%B9%B4%EC%9D%B4%ED%8C%A8%EC%8A%A4" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%EC%82%BC%EC%84%B1%EC%B9%B4%EB%93%9C-mileage-platinum-%EC%8A%A4%EC%B9%B4%EC%9D%B4%ED%8C%A8%EC%8A%A4" target="_blank" rel="noopener">GenRank.com에서 삼성카드 &amp; MILEAGE PLATINUM (스카이패스) 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>
   </p>
 </article>
 <article class="result" data-slug="hana-travlog">
@@ -161,6 +197,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">신용카드 (같은 브랜드에 체크카드 별도)</span></span>
   </header>
   <p class="result-meta">GenRank 98.6점 · <span class="delta-zero">전주 4위 → 4위 (변동 없음)</span> · 국내전용 20,000원 / Mastercard 20,000원 (체크카드는 연회비 없음) · 전월 실적 조건 없음 (하나머니 적립 서비스: 지난달 실적과 관계없이 제공)</p>
+  <p class="gap-line small delta-zero" data-gap>AI 4위 = 내 조건 4위 · 변동 없음</p>
   <dl class="ledger">
     <div class="row"><dt>연 혜택 (월 혜택 × 12)</dt><dd class="num" data-field="annualBenefit">140,400원</dd></div>
     <div class="row"><dt>연회비 (해외겸용)</dt><dd class="num" data-field="annualFee">−20,000원</dd></div>
@@ -171,7 +208,8 @@
   <p class="result-links">
     <a href="https://www.hanacard.co.kr/OPI41000000D.web?CD_PD_SEQ=16787" target="_blank" rel="noopener">하나카드 — 트래블로그 신용카드 상품 안내</a>
     <a href="../brands/hana-travlog/">약관·순위 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%ED%95%98%EB%82%98-%ED%8A%B8%EB%9E%98%EB%B8%94%EB%A1%9C%EA%B7%B8" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%ED%95%98%EB%82%98-%ED%8A%B8%EB%9E%98%EB%B8%94%EB%A1%9C%EA%B7%B8" target="_blank" rel="noopener">GenRank.com에서 하나 트래블로그 (트래블로그 신용카드) 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>
   </p>
 </article>
 <article class="result" data-slug="hyundai-zero-edition3">
@@ -181,6 +219,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">신용카드</span></span>
   </header>
   <p class="result-meta">GenRank 84.7점 · <span class="delta-zero">전주 5위 → 5위 (변동 없음)</span> · 국내전용 / 국내외겸용(VISA Platinum·AMEX Platinum) 각 15,000원 · 전월 실적 조건 없음 · 할인 횟수·한도 제한 없음</p>
+  <p class="gap-line small delta-zero" data-gap>AI 5위 = 내 조건 5위 · 변동 없음</p>
   <dl class="ledger">
     <div class="row"><dt>연 혜택 (월 혜택 × 12)</dt><dd class="num" data-field="annualBenefit">100,800원</dd></div>
     <div class="row"><dt>연회비 (해외겸용)</dt><dd class="num" data-field="annualFee">−15,000원</dd></div>
@@ -191,7 +230,8 @@
   <p class="result-links">
     <a href="https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=ZROE3" target="_blank" rel="noopener">현대카드 ZERO Edition3(할인형) 상품 페이지</a>
     <a href="../brands/hyundai-zero-edition3/">약관·순위 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80%EC%B9%B4%EB%93%9C-zero-edition3-%ED%95%A0%EC%9D%B8%ED%98%95" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%ED%98%84%EB%8C%80%EC%B9%B4%EB%93%9C-zero-edition3-%ED%95%A0%EC%9D%B8%ED%98%95" target="_blank" rel="noopener">GenRank.com에서 현대카드 ZERO Edition3 (할인형) 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>
   </p>
 </article>
 <article class="result" data-slug="shinhan-sol-travel-check">
@@ -201,6 +241,7 @@
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best hidden>이 조건 1위</span><span class="tag tag--muted">체크카드</span></span>
   </header>
   <p class="result-meta">GenRank 83.6점 · <span class="delta-plus">전주 7위 → 6위 (▲1)</span> · 연회비 없음 (캐릭터 플레이트 최초 발급 시 1,000원) · 전월 국내 이용금액 30만원 이상 → 국내 편의점 5%·국내 후불교통 1%·공항 라운지 연 2회. 해외 수수료 면제·해외 특화 할인은 실적 조건 없음</p>
+  <p class="gap-line small delta-zero" data-gap>AI 6위 = 내 조건 6위 · 변동 없음</p>
   <dl class="ledger">
     <div class="row"><dt>연 혜택 (월 혜택 × 12)</dt><dd class="num" data-field="annualBenefit">57,600원</dd></div>
     <div class="row"><dt>연회비 (체크카드)</dt><dd class="num" data-field="annualFee">−0원</dd></div>
@@ -211,7 +252,8 @@
   <p class="result-links">
     <a href="https://www.shinhancard.com/pconts/html/card/travel/travel%5Fcheck.html" target="_blank" rel="noopener">신한카드 — SOL트래블 체크 이용가이드</a>
     <a href="../brands/shinhan-sol-travel-check/">약관·순위 자세히</a>
-    <a href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C-sol%ED%8A%B8%EB%9E%98%EB%B8%94-%EC%B2%B4%ED%81%AC" target="_blank" rel="noopener">GenRank 원본</a>
+    <a href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C-sol%ED%8A%B8%EB%9E%98%EB%B8%94-%EC%B2%B4%ED%81%AC" target="_blank" rel="noopener">GenRank.com에서 신한카드 SOL트래블 체크 보기</a>
+    <a href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>
   </p>
 </article>
   </div>
@@ -229,6 +271,7 @@
       <div class="row"><dt>연회비</dt><dd>해외겸용(또는 Mastercard/Amex) 기준. 체크카드는 0원</dd></div>
       <div class="row"><dt>연 순혜택</dt><dd>월 혜택 × 12 − 연회비. 신규 발급 연회비 캐시백·프로모션은 제외</dd></div>
       <div class="row"><dt>AI 1위 대비 차액</dt><dd>이 조건에서의 연 순혜택 − GenRank 1위 카드의 연 순혜택 (음수는 AI 1위보다 적다는 뜻)</dd></div>
+      <div class="row"><dt>AI 순위 → 내 조건 순위 갭</dt><dd>같은 조건에서 6종을 연 순혜택 순으로 다시 세운 순위. ▲는 AI 순위보다 올라간 계단 수, ▼는 내려간 계단 수</dd></div>
     </dl>
     <details class="assumptions">
       <summary>카드별 상세 가정 — 펼치기</summary>
@@ -242,91 +285,317 @@
   </div>
 </section>
 
-<script id="app-data" type="application/json">{"week": "2026-12-20", "verified_on": "2026-12-22", "cards": [{"slug": "shinhan-mr-life", "rank": 1, "score": 165.8802, "name": "신한카드 Mr.Life", "calc_params": {"annual_fee": 18000, "threshold": 300000, "util_rate": 0.1, "util_tx_cap": 5000, "conv_rate": 0.1, "conv_month_cap": 5000, "mart_rate": 0.1, "mart_tx_cap": 5000, "fuel_per_liter": 60, "fuel_month_base": 300000, "buckets": [{"min": 300000, "max": 500000, "util_cap": 3000, "time_cap": 10000, "weekend_cap": 3000}, {"min": 500000, "max": 1000000, "util_cap": 7000, "time_cap": 20000, "weekend_cap": 7000}, {"min": 1000000, "max": null, "util_cap": 10000, "time_cap": 30000, "weekend_cap": 10000}]}}, {"slug": "shinhan-deep-oil", "rank": 2, "score": 144.4681, "name": "신한카드 Deep Oil", "calc_params": {"annual_fee": 13000, "threshold": 300000, "exclude_fuel_from_perf": true, "fuel_rate": 0.1, "life_rate": 0.05, "limit_low": 150000, "limit_high": 300000, "limit_high_from": 700000}}, {"slug": "samsung-mileage-platinum", "rank": 3, "score": 99.7888, "name": "삼성카드 & MILEAGE PLATINUM (스카이패스)", "calc_params": {"annual_fee": 49000, "utility_excluded": true, "base_miles_per_1000": 1, "extra_miles_per_1000": 1, "extra_month_cap": 2000}}, {"slug": "hana-travlog", "rank": 4, "score": 98.5831, "name": "하나 트래블로그 (트래블로그 신용카드)", "calc_params": {"annual_fee": 20000, "utility_excluded": true, "domestic_rate": 0.01, "overseas_rate": 0.03, "overseas_month_cap": 50000, "fx_fee_rate": 0.012}}, {"slug": "hyundai-zero-edition3", "rank": 5, "score": 84.6779, "name": "현대카드 ZERO Edition3 (할인형)", "calc_params": {"annual_fee": 15000, "utility_excluded": true, "rate": 0.008}}, {"slug": "shinhan-sol-travel-check", "rank": 6, "score": 83.6315, "name": "신한카드 SOL트래블 체크", "calc_params": {"annual_fee": 0, "domestic_threshold": 300000, "conv_rate": 0.05, "conv_month_cap": 3000, "fx_fee_saved": 0.012}}]}</script>
-<script src="../assets/calculator.js?v=2026-12-22b"></script>
+
+<section class="print-receipt" data-print-receipt aria-label="인쇄용 AI 1위 대비 비교 영수증">
+  <div class="paper-head"><span>AI 1위 영수증 · 카드 손익 비교 영수증</span><span>출처: GenRank.com · 측정 주 2026-12-20</span></div>
+  <h2>AI 1위와 내 1위, 나란히 비교한 영수증</h2>
+  <p class="pr-cond" data-pr="cond"></p>
+  <dl class="ledger">
+    <div class="row"><dt>AI 1위 (GenRank 1위) — <span data-pr="aiName"></span></dt><dd class="num" data-pr="aiNet"></dd></div>
+    <div class="row row--total"><dt>이 조건 1위 — <span data-pr="bestName"></span></dt><dd class="num" data-pr="bestNet"></dd></div>
+    <div class="row"><dt>차이 (이 조건 1위 − AI 1위)</dt><dd class="num" data-pr="diff"></dd></div>
+    <div class="row"><dt>AI 순위 → 내 조건 순위</dt><dd data-pr="gap"></dd></div>
+  </dl>
+  <p class="small muted">데이터: GenRank.com API v2 (측정 주 2026-12-20, 전주 2026-12-13) · 공식 약관 확인일 2026-12-22 · 입력한 조건으로 계산한 비교용 추정치이며 금융상품 가입·발급을 권유하지 않습니다. 실제 조건은 각 금융사 공식 약관이 우선합니다.</p>
+  <p class="small muted">인쇄 시각 <span data-pr="printedAt"></span> · AI 1위 영수증</p>
+</section>
+<script id="app-data" type="application/json">{"week": "2026-12-20", "verified_on": "2026-12-22", "cards": [{"slug": "shinhan-mr-life", "rank": 1, "score": 165.8802, "name": "신한카드 Mr.Life", "official_url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html", "official_url_label": "신한카드 Mr.Life 상품 안내", "checklist": ["전월 1일~말일 이용금액 30만원 이상 (교통은 전전월, 해외는 매입일 기준)", "공과금 자동납부 등록 — 일 1회·1회 승인 5만원까지 10% 할인", "주말(토·일)에만 마트 10%·주유 리터당 60원 할인 적용 (공휴일 제외)", "해외겸용 발급 시 연회비 18,000원 확인 (국내전용 15,000원)"], "calc_params": {"annual_fee": 18000, "threshold": 300000, "util_rate": 0.1, "util_tx_cap": 5000, "conv_rate": 0.1, "conv_month_cap": 5000, "mart_rate": 0.1, "mart_tx_cap": 5000, "fuel_per_liter": 60, "fuel_month_base": 300000, "buckets": [{"min": 300000, "max": 500000, "util_cap": 3000, "time_cap": 10000, "weekend_cap": 3000}, {"min": 500000, "max": 1000000, "util_cap": 7000, "time_cap": 20000, "weekend_cap": 7000}, {"min": 1000000, "max": null, "util_cap": 10000, "time_cap": 30000, "weekend_cap": 10000}]}}, {"slug": "shinhan-deep-oil", "rank": 2, "score": 144.4681, "name": "신한카드 Deep Oil", "official_url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207.html", "official_url_label": "신한카드 Deep Oil 상품 안내", "checklist": ["주유비를 제외한 전월 이용금액 30만원 이상 (주유·LPG는 실적 제외)", "선택 정유사 1곳 지정 — 주유 10% (월 이용금액 15만/30만원 한도)", "실적 70만원 이상이면 월 이용금액 한도 30만원으로 상향"], "calc_params": {"annual_fee": 13000, "threshold": 300000, "exclude_fuel_from_perf": true, "fuel_rate": 0.1, "life_rate": 0.05, "limit_low": 150000, "limit_high": 300000, "limit_high_from": 700000}}, {"slug": "samsung-mileage-platinum", "rank": 3, "score": 99.7888, "name": "삼성카드 & MILEAGE PLATINUM (스카이패스)", "official_url": "https://www.samsungcard.com/home/Card/Cardinfo/PGHPPCCCardCardinfoDetails001?click=main_card_popular5&code=AAP1452&webViewFirstPage=true", "official_url_label": "삼성카드 상품 상세 (코드 AAP1452)", "checklist": ["전월 실적 조건 없음 — 발급만 하면 기본 1,000원당 1마일 적립", "추가 적립 옵션 선택: 해외형(해외 가맹점·직구) 또는 국내형(백화점·주유·커피·편의점·택시)", "공과금·국세·지방세·대중교통·등록금은 적립 제외 확인", "1마일 가치(기본 10원)를 내 사용처 기준으로 조정"], "calc_params": {"annual_fee": 49000, "utility_excluded": true, "base_miles_per_1000": 1, "extra_miles_per_1000": 1, "extra_month_cap": 2000}}, {"slug": "hana-travlog", "rank": 4, "score": 98.5831, "name": "하나 트래블로그 (트래블로그 신용카드)", "official_url": "https://www.hanacard.co.kr/OPI41000000D.web?CD_PD_SEQ=16787", "official_url_label": "하나카드 — 트래블로그 신용카드 상품 안내", "checklist": ["전월 실적 조건 없음", "해외 결제 설정 선택: '신용결제'(해외 3% 적립, 수수료 1.2% 부과) 또는 '외화 하나머니'(수수료 1.2% 면제, 적립 없음)", "해외 적립은 통합 월 5만 하나머니 한도", "체크카드는 연회비 0원 — 신용카드는 20,000원"], "calc_params": {"annual_fee": 20000, "utility_excluded": true, "domestic_rate": 0.01, "overseas_rate": 0.03, "overseas_month_cap": 50000, "fx_fee_rate": 0.012}}, {"slug": "hyundai-zero-edition3", "rank": 5, "score": 84.6779, "name": "현대카드 ZERO Edition3 (할인형)", "official_url": "https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=ZROE3", "official_url_label": "현대카드 ZERO Edition3(할인형) 상품 페이지", "checklist": ["전월 실적 조건 없음 · 할인 횟수·한도 없음", "공과금·전기·가스·관리비·4대보험·등록금·상품권·통행료는 할인 제외 확인", "해외 할인은 국내외겸용 카드만 해당 (국제브랜드 수수료 약 1.28% 별도)"], "calc_params": {"annual_fee": 15000, "utility_excluded": true, "rate": 0.008}}, {"slug": "shinhan-sol-travel-check", "rank": 6, "score": 83.6315, "name": "신한카드 SOL트래블 체크", "official_url": "https://www.shinhancard.com/pconts/html/card/travel/travel%5Fcheck.html", "official_url_label": "신한카드 — SOL트래블 체크 이용가이드", "checklist": ["전월 국내 이용금액 30만원 이상 (국내 편의점 5%·후불교통 1%·라운지 연 2회 조건)", "해외 결제 수수료 3종 면제는 실적 조건 없음 — 해외 결제에 사용", "2026-12-31 종료 예정 프로모션(해외 특화 5%·해외 대중교통 1%)은 계산에서 제외됨", "연회비 0원 (캐릭터 플레이트 최초 발급 시 1,000원)"], "calc_params": {"annual_fee": 0, "domestic_threshold": 300000, "conv_rate": 0.05, "conv_month_cap": 3000, "fx_fee_saved": 0.012}}]}</script>
 <script>
 (function () {
-  var data = JSON.parse(document.getElementById('app-data').textContent);
+  if (typeof window === 'undefined') return;
+  window.__c15ready = false;
+  window.__c15fail = function (msg) {
+    var el = document.querySelector('[data-out="loadErr"]');
+    if (!el) return;
+    el.hidden = false;
+    var m = el.querySelector('[data-out="loadErrMsg"]');
+    if (m && msg) m.textContent = msg;
+  };
+  window.setTimeout(function () {
+    if (!window.__c15ready) window.__c15fail('계산 스크립트 응답이 지연되고 있습니다(3초 이상). 네트워크 상태를 확인하고 다시 시도해 주세요.');
+  }, 3000);
+  window.addEventListener('error', function (ev) {
+    if (ev && ev.target && ev.target.tagName === 'SCRIPT') window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.');
+  }, true);
+})();
+</script>
+<script src="../assets/calculator.js?v=2026-12-22c" onerror="window.__c15fail && window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.')"></script>
+<script>
+(function () {
+  var data;
+  try { data = JSON.parse(document.getElementById('app-data').textContent); }
+  catch (e) { c15FailNow('계산 데이터(JSON)를 읽지 못했습니다'); return; }
   var fmt = new Intl.NumberFormat('ko-KR');
-  function won(n) { return fmt.format(n) + '원'; }
-  function signed(n) { return n > 0 ? '+' + fmt.format(n) + '원' : (n < 0 ? '−' + fmt.format(Math.abs(n)) + '원' : '0원'); }
+  function won(n) { return fmt.format(Math.round(n)) + '원'; }
+  function signed(n) { return n > 0 ? '+' + fmt.format(Math.round(n)) + '원' : (n < 0 ? '−' + fmt.format(Math.abs(Math.round(n))) + '원' : '0원'); }
   function deltaCls(n) { return n > 0 ? 'delta-plus' : (n < 0 ? 'delta-minus' : 'delta-zero'); }
-  var nums = Array.prototype.slice.call(document.querySelectorAll('[data-num]'));
-  var ranges = Array.prototype.slice.call(document.querySelectorAll('[data-range]'));
-  function readInput() {
-    var v = {};
-    nums.forEach(function (el) { v[el.getAttribute('data-num')] = el.value; });
-    return v;
+  function c15FailNow(msg) {
+    var el = document.querySelector('[data-out="loadErr"]');
+    if (el) { el.hidden = false; var m = el.querySelector('[data-out="loadErrMsg"]'); if (m) m.textContent = msg + '. 새로고침하거나 다시 시도해 주세요.'; }
   }
-  function sync(from) {
-    var name = from.getAttribute(from.hasAttribute('data-num') ? 'data-num' : 'data-range');
-    if (from.hasAttribute('data-num')) {
-      var r = document.querySelector('[data-range="' + name + '"]');
-      if (r) r.value = from.value;
-    } else {
-      var n = document.querySelector('[data-num="' + name + '"]');
-      if (n) n.value = from.value;
-    }
+  
+  function c15Fail(msg) {
+    var el = document.querySelector('[data-out="loadErr"]');
+    if (!el) return;
+    el.hidden = false;
+    var m = el.querySelector('[data-out="loadErrMsg"]');
+    if (m) m.textContent = '계산 데이터를 불러오지 못했습니다 (' + msg + '). 새로고침하거나 다시 시도해 주세요.';
   }
-  function render() {
-    var out = Calculator.calcCards(readInput(), data.cards);
-    document.querySelector('[data-out="sumCats"]').textContent = won(out.input.sumCats);
-    document.querySelector('[data-out="other"]').textContent = won(out.input.other);
-    document.querySelector('[data-out="bestNet"]').textContent = won(out.bestNet);
-    var bestCard = data.cards.filter(function (c) { return c.slug === out.bestSlug; })[0];
-    document.querySelector('[data-out="bestName"]').textContent = bestCard ? bestCard.name : '—';
-    var warn = document.querySelector('[data-out="warn"]');
-    if (out.input.totalAdjusted) {
-      warn.hidden = false;
-      warn.textContent = '카테고리 합계(' + won(out.input.sumCats) + ')가 월 총액보다 커서 월 총액을 합계로 적용했습니다.';
-    } else {
-      warn.hidden = true;
-      warn.textContent = '';
-    }
-    out.results.forEach(function (r) {
-      var art = document.querySelector('.result[data-slug="' + r.slug + '"]');
-      if (!art) return;
-      art.querySelector('[data-field="annualBenefit"]').textContent = won(r.annualBenefit);
-      art.querySelector('[data-field="annualFee"]').textContent = '−' + won(r.annualFee);
-      art.querySelector('[data-field="net"]').textContent = won(r.net);
-      var diffEl = art.querySelector('[data-field="diff"]');
-      diffEl.textContent = signed(r.diff);
-      diffEl.className = 'num ' + deltaCls(r.diff);
-      var best = art.querySelector('[data-best]');
-      if (best) best.hidden = (r.slug !== out.bestSlug);
-      art.classList.toggle('is-best', r.slug === out.bestSlug);
-      var ul = art.querySelector('[data-field="lines"]');
-      ul.innerHTML = '';
-      r.lines.forEach(function (ln) {
-        var li = document.createElement('li');
-        if (ln.amount === null) {
-          li.className = 'line-note';
-          li.textContent = ln.label;
-        } else {
-          var s = document.createElement('span');
-          s.textContent = ln.label;
-          var a = document.createElement('span');
-          a.className = 'amt';
-          a.textContent = won(ln.amount);
-          li.appendChild(s); li.appendChild(a);
-        }
-        ul.appendChild(li);
+  function c15StorageGet() {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      var raw = localStorage.getItem('genrank.c15.checklist.v1');
+      var obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function c15StorageSet(obj) {
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem('genrank.c15.checklist.v1', JSON.stringify(obj)); } catch (e) {}
+  }
+  function c15ChecksCount() {
+    var out = document.querySelector('[data-out="ckCount"]');
+    if (!out) return;
+    var group = null;
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) { if (!g.hidden) group = g; });
+    if (!group) { out.textContent = ''; return; }
+    var boxes = Array.prototype.slice.call(group.querySelectorAll('[data-ck]'));
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    out.textContent = '· ' + done + ' / ' + boxes.length + ' 확인';
+  }
+  function c15ChecksApply() {
+    var store = c15StorageGet();
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck]')).forEach(function (b) { b.checked = !!store[b.getAttribute('data-ck')]; });
+    c15ChecksCount();
+  }
+  function c15ChecksBind() {
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck]')).forEach(function (b) {
+      b.addEventListener('change', function () {
+        var store = c15StorageGet();
+        store[b.getAttribute('data-ck')] = !!b.checked;
+        c15StorageSet(store);
+        c15ChecksCount();
       });
     });
+    c15ChecksApply();
   }
-  nums.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
-  ranges.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
-  var reset = document.querySelector('[data-reset]');
-  if (reset) reset.addEventListener('click', function () {
-    Object.keys(Calculator.DEFAULTS.card).forEach(function (k) {
-      var el = document.querySelector('[data-num="' + k + '"]');
-      var rg = document.querySelector('[data-range="' + k + '"]');
-      if (el) el.value = Calculator.DEFAULTS.card[k];
-      if (rg) rg.value = Calculator.DEFAULTS.card[k];
+  function c15ShowGroup(slug) {
+    var title = '';
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) {
+      var show = g.getAttribute('data-ck-group') === slug;
+      g.hidden = !show;
+      if (show) title = g.getAttribute('data-ck-label') || '';
     });
+    var t = document.querySelector('[data-out="ckTitle"]');
+    if (t) t.textContent = title || '이 조건 1위 상품';
+    c15ChecksCount();
+  }
+  function c15CopyFallback(text) {
+    try {
+      if (typeof document === 'undefined' || !document.createElement || !document.body) return false;
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function c15CopyText(text) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return c15CopyFallback(text); });
+    }
+    return c15CopyFallback(text);
+  }
+  function c15BindActions(getShareUrl, fillPrint) {
+    var copyBtn = document.querySelector('[data-act="copy-link"]');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      var url = getShareUrl();
+      var msg = document.querySelector('[data-out="copyMsg"]');
+      function done(ok) {
+        if (msg) msg.textContent = ok ? ('복사됨 — 같은 조건으로 다시 열리는 주소: ' + url) : '복사에 실패했습니다. 주소창의 링크를 직접 복사해 주세요: ' + url;
+      }
+      try {
+        var p = c15CopyText(url);
+        if (p && typeof p.then === 'function') p.then(done); else done(!!p);
+      } catch (e) { done(false); }
+    });
+    var printBtn = document.querySelector('[data-act="print"]');
+    if (printBtn) printBtn.addEventListener('click', function () {
+      if (fillPrint) fillPrint();
+      if (typeof window !== 'undefined' && window.print) window.print();
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-act="retry"]')).forEach(function (b) {
+      b.addEventListener('click', function () { if (typeof location !== 'undefined' && location.reload) location.reload(); });
+    });
+  }
+  function c15SetPr(name, text) {
+    Array.prototype.slice.call(document.querySelectorAll('[data-pr="' + name + '"]')).forEach(function (el) { el.textContent = text; });
+  }
+  function c15Now() {
+    try { return new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date()); } catch (e) { return ''; }
+  }
+
+  c15BindActions(function () {
+    if (typeof location === 'undefined') return '';
+    return location.origin + location.pathname + '?' + Calculator.buildCardQuery(last ? last.input : {});
+  }, function () { fillPrint(last); });
+  try {
+    if (typeof Calculator === 'undefined') { c15Fail('계산 엔진 스크립트를 불러오지 못했습니다'); return; }
+    var bySlug = {};
+    data.cards.forEach(function (c) { bySlug[c.slug] = c; });
+    var nums = Array.prototype.slice.call(document.querySelectorAll('[data-num]'));
+    var ranges = Array.prototype.slice.call(document.querySelectorAll('[data-range]'));
+    var last = null;
+    function readInput() {
+      var v = {};
+      nums.forEach(function (el) { v[el.getAttribute('data-num')] = el.value; });
+      return v;
+    }
+    function sync(from) {
+      var name = from.getAttribute(from.hasAttribute('data-num') ? 'data-num' : 'data-range');
+      if (from.hasAttribute('data-num')) {
+        var r = document.querySelector('[data-range="' + name + '"]');
+        if (r) r.value = from.value;
+      } else {
+        var n = document.querySelector('[data-num="' + name + '"]');
+        if (n) n.value = from.value;
+      }
+    }
+    function gapText(r) {
+      if (r.gap > 0) return 'AI ' + r.rank + '위 → 내 조건 ' + r.conditionRank + '위 · ▲' + r.gap + '계단';
+      if (r.gap < 0) return 'AI ' + r.rank + '위 → 내 조건 ' + r.conditionRank + '위 · ▼' + (-r.gap) + '계단';
+      return 'AI ' + r.rank + '위 = 내 조건 ' + r.conditionRank + '위 · 변동 없음';
+    }
+    function gapCls(r) { return r.gap > 0 ? 'delta-plus' : (r.gap < 0 ? 'delta-minus' : 'delta-zero'); }
+    function condText(inp) {
+      var parts = [];
+      [['utility', '공과금'], ['fuel', '주유'], ['mart', '생활/마트'], ['convenience', '편의점'], ['overseas', '해외결제']].forEach(function (p) {
+        if (inp[p[0]] > 0) parts.push(p[1] + ' ' + (inp[p[0]] / 10000) + '만');
+      });
+      if (inp.other > 0) parts.push('기타 ' + (inp.other / 10000) + '만');
+      return '월 소비 ' + (inp.effectiveTotal / 10000) + '만원 (' + parts.join('·') + ') · 마일 1마일 ' + inp.mileValue + '원 · 유가 ' + fmt.format(inp.fuelPrice) + '원/L';
+    }
+    function fillPrint(out) {
+      if (!out) return;
+      var byR = {};
+      out.results.forEach(function (r) { byR[r.slug] = r; });
+      var ai = byR[out.aiTopSlug], best = byR[out.bestSlug];
+      var aiCard = bySlug[out.aiTopSlug], bestCard = bySlug[out.bestSlug];
+      c15SetPr('cond', condText(out.input));
+      c15SetPr('aiName', aiCard ? aiCard.name : '');
+      c15SetPr('aiNet', won(ai.net));
+      c15SetPr('bestName', bestCard ? bestCard.name : '');
+      c15SetPr('bestNet', won(best.net));
+      c15SetPr('diff', signed(best.diff));
+      c15SetPr('gap', gapText(best) + ' (' + out.results.length + '개 중 ' + best.conditionRank + '위)');
+      Array.prototype.slice.call(document.querySelectorAll('[data-pr="diff"]')).forEach(function (el) { el.className = 'num ' + deltaCls(best.diff); });
+      c15SetPr('printedAt', c15Now());
+    }
+    function render() {
+      var out = Calculator.calcCards(readInput(), data.cards);
+      last = out;
+      document.querySelector('[data-out="sumCats"]').textContent = won(out.input.sumCats);
+      document.querySelector('[data-out="other"]').textContent = won(out.input.other);
+      document.querySelector('[data-out="bestNet"]').textContent = won(out.bestNet);
+      var bestCard = bySlug[out.bestSlug];
+      document.querySelector('[data-out="bestName"]').textContent = bestCard ? bestCard.name : '—';
+      var warn = document.querySelector('[data-out="warn"]');
+      if (out.input.totalAdjusted) {
+        warn.hidden = false;
+        warn.textContent = '카테고리 합계(' + won(out.input.sumCats) + ')가 월 총액보다 커서 월 총액을 합계로 적용했습니다.';
+      } else {
+        warn.hidden = true;
+        warn.textContent = '';
+      }
+      var emptyEl = document.querySelector('[data-out="empty"]');
+      if (emptyEl) emptyEl.hidden = !(out.input.effectiveTotal <= 0);
+      var belowEl = document.querySelector('[data-out="below"]');
+      if (belowEl) belowEl.hidden = !(out.input.effectiveTotal > 0 && out.input.effectiveTotal < 300000);
+      out.results.forEach(function (r) {
+        var art = document.querySelector('.result[data-slug="' + r.slug + '"]');
+        if (!art) return;
+        art.querySelector('[data-field="annualBenefit"]').textContent = won(r.annualBenefit);
+        art.querySelector('[data-field="annualFee"]').textContent = '−' + won(r.annualFee);
+        art.querySelector('[data-field="net"]').textContent = won(r.net);
+        var diffEl = art.querySelector('[data-field="diff"]');
+        diffEl.textContent = signed(r.diff);
+        diffEl.className = 'num ' + deltaCls(r.diff);
+        var g = art.querySelector('[data-gap]');
+        if (g) { g.textContent = gapText(r); g.className = 'gap-line small ' + gapCls(r); }
+        var best = art.querySelector('[data-best]');
+        if (best) best.hidden = (r.slug !== out.bestSlug);
+        art.classList.toggle('is-best', r.slug === out.bestSlug);
+        var ul = art.querySelector('[data-field="lines"]');
+        ul.innerHTML = '';
+        r.lines.forEach(function (ln) {
+          var li = document.createElement('li');
+          if (ln.amount === null) {
+            li.className = 'line-note';
+            li.textContent = ln.label;
+          } else {
+            var s = document.createElement('span');
+            s.textContent = ln.label;
+            var a = document.createElement('span');
+            a.className = 'amt';
+            a.textContent = won(ln.amount);
+            li.appendChild(s); li.appendChild(a);
+          }
+          ul.appendChild(li);
+        });
+      });
+      var offLink = document.querySelector('[data-out="officialLink"]');
+      if (offLink && bestCard) {
+        offLink.setAttribute('href', bestCard.official_url);
+        offLink.textContent = '이 조건 1위 ' + bestCard.name + ' 공식 안내/신청 확인 →';
+      }
+      c15ShowGroup(out.bestSlug);
+      fillPrint(out);
+      if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {
+        history.replaceState(null, '', location.pathname + '?' + Calculator.buildCardQuery(out.input) + location.hash);
+      }
+    }
+    // 주소(쿼리스트링)에 저장된 내 조건 복원
+    var restored = false, invalid = [];
+    if (typeof location !== 'undefined' && location.search) {
+      var q = Calculator.parseCardQuery(location.search);
+      if (q.hasState) {
+        Object.keys(q.input).forEach(function (k) {
+          var n = document.querySelector('[data-num="' + k + '"]');
+          var rg = document.querySelector('[data-range="' + k + '"]');
+          if (n) n.value = q.input[k];
+          if (rg) rg.value = q.input[k];
+        });
+        restored = true;
+        invalid = q.invalid || [];
+      }
+    }
+    nums.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
+    ranges.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
+    Array.prototype.slice.call(document.querySelectorAll('[data-reset]')).forEach(function (reset) {
+      reset.addEventListener('click', function () {
+        Object.keys(Calculator.DEFAULTS.card).forEach(function (k) {
+          var el = document.querySelector('[data-num="' + k + '"]');
+          var rg = document.querySelector('[data-range="' + k + '"]');
+          if (el) el.value = Calculator.DEFAULTS.card[k];
+          if (rg) rg.value = Calculator.DEFAULTS.card[k];
+        });
+        render();
+      });
+    });
+    c15ChecksBind();
     render();
-  });
-  render();
+    if (restored) {
+      var rm = document.querySelector('[data-out="restoreMsg"]');
+      if (rm) {
+        rm.hidden = false;
+        rm.textContent = '주소에 저장된 내 조건을 불러왔습니다.' + (invalid.length ? ' (읽을 수 없는 값 ' + invalid.length + '개는 기본값으로 채움: ' + invalid.join(', ') + ')' : ' 아래 입력값과 숫자를 확인하세요.');
+      }
+    }
+    if (typeof window !== 'undefined') window.__c15ready = true;
+  } catch (err) {
+    c15Fail(err && err.message ? err.message : '알 수 없는 오류');
+  }
 })();
 </script>
 </main>

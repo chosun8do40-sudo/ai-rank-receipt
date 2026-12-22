@@ -70,6 +70,9 @@ def expect_cards(desc: str, scenario: dict, cards: list[dict]) -> dict:
         "input": out["input"],
         "bestNet": out["bestNet"],
         "bestName": by_slug[out["bestSlug"]]["display_name"],
+        "gaps": {r["slug"]: ssg.gap_label(r["rank"], r["conditionRank"])[0] for r in out["results"]},
+        "states": {"empty": out["input"]["effectiveTotal"] <= 0,
+                   "below": 0 < out["input"]["effectiveTotal"] < 300000},
         "results": [
             {
                 "slug": r["slug"],
@@ -114,6 +117,9 @@ def expect_banks(desc: str, scenario: dict, banks: list[dict]) -> dict:
         "days": out["input"]["days"],
         "bestNet": out["bestNet"],
         "bestName": f"{by_slug[out['bestSlug']]['display_name']} {by_slug[out['bestSlug']]['product_name']}",
+        "gaps": {r["slug"]: ssg.gap_label(r["rank"], r["conditionRank"])[0] for r in out["results"]},
+        "states": {"empty": out["input"]["principal"] <= 0,
+                   "protect": out["input"]["principal"] > 100000000},
         "results": results,
     }
 
@@ -162,6 +168,18 @@ def main() -> int:
         ("total=100000(합계 경고)", {"type": "set", "attr": "data-num", "name": "total", "value": "100000"},
          {"utility": 500000, "fuel": 600000, "mileValue": 20, "total": 100000}),
         ("reset", {"type": "click", "selector": "[data-reset]"}, {}),
+        # 빈 결과(모든 항목 0원) → 안내 패널 표시
+        ("total=0", {"type": "set", "attr": "data-num", "name": "total", "value": "0"}, {"total": 0}),
+        ("utility=0", {"type": "set", "attr": "data-num", "name": "utility", "value": "0"}, {"total": 0, "utility": 0}),
+        ("fuel=0", {"type": "set", "attr": "data-num", "name": "fuel", "value": "0"}, {"total": 0, "utility": 0, "fuel": 0}),
+        ("mart=0", {"type": "set", "attr": "data-num", "name": "mart", "value": "0"}, {"total": 0, "utility": 0, "fuel": 0, "mart": 0}),
+        ("convenience=0", {"type": "set", "attr": "data-num", "name": "convenience", "value": "0"},
+         {"total": 0, "utility": 0, "fuel": 0, "mart": 0, "convenience": 0}),
+        ("overseas=0(빈 상태)", {"type": "set", "attr": "data-num", "name": "overseas", "value": "0"},
+         {"total": 0, "utility": 0, "fuel": 0, "mart": 0, "convenience": 0, "overseas": 0}),
+        ("total=200000(30만원 미만)", {"type": "set", "attr": "data-num", "name": "total", "value": "200000"},
+         {"total": 200000, "utility": 0, "fuel": 0, "mart": 0, "convenience": 0, "overseas": 0}),
+        ("reset", {"type": "click", "selector": "[data-reset]"}, {}),
     ]
     card_expect = []
     for desc, action, sc in scenarios:
@@ -178,6 +196,9 @@ def main() -> int:
         ("우대조건 재충족", {"type": "toggle", "id": "chk-prefer", "value": True}, {"principal": 2000000, "prefer": True}),
         ("예치기간 6개월", {"type": "set", "attr": "data-num", "name": "months", "value": "6"}, {"principal": 2000000, "months": 6, "prefer": True}),
         ("reset", {"type": "click", "selector": "[data-reset]"}, {}),
+        ("예치금 0원(빈 상태)", {"type": "set", "attr": "data-num", "name": "principal", "value": "0"}, {"principal": 0}),
+        ("예치금 1.5억(예금자보호 경고)", {"type": "set", "attr": "data-num", "name": "principal", "value": "150000000"}, {"principal": 150000000}),
+        ("reset", {"type": "click", "selector": "[data-reset]"}, {}),
     ]
     bank_expect = []
     for desc, action, sc in bank_scenarios:
@@ -185,6 +206,39 @@ def main() -> int:
         exp["action"] = action
         bank_expect.append(exp)
     rc |= run_dom("bank", dist / "bank" / "index.html", bank_expect)
+
+    # ── 홈 첫 화면 미니 검산기 (상황 칩 4종 → 통합 지갑 계산) ──
+    site = ssg.Site()
+    terms = json.loads((APP_DIR / "data" / "terms_official.json").read_text(encoding="utf-8"))
+    ck_len = {c["slug"]: len(c["checklist"]) for c in terms["cards"]}
+    home_expect = []
+    for desc, action, sid in [
+        ("initial(commute)", None, "commute"),
+        ("chip travel", {"type": "click", "selector": '[data-scenario="travel"]'}, "travel"),
+        ("chip parking", {"type": "click", "selector": '[data-scenario="parking"]'}, "parking"),
+        ("chip firstcard", {"type": "click", "selector": '[data-scenario="firstcard"]'}, "firstcard"),
+        ("chip commute", {"type": "click", "selector": '[data-scenario="commute"]'}, "commute"),
+    ]:
+        sc = next(x for x in ssg.MINI_SCENARIOS if x["id"] == sid)
+        v = ssg.wallet_view(site, sc)
+        home_expect.append({
+            "desc": desc,
+            "action": action,
+            "outs": {
+                "scVerdict": v["verdict"], "scCond": v["cond"], "scReason": v["reason"],
+                "scAiCardName": v["aiCardName"], "scAiCardNet": ssg.won(v["aiCardNet"]),
+                "scBestCardName": v["bestCardName"], "scBestCardNet": ssg.won(v["bestCardNet"]),
+                "scCardDiff": ssg.signed_won(v["cardDiff"]),
+                "scAiBankName": v["aiBankName"], "scAiBankNet": ssg.won(v["aiBankNet"]),
+                "scBestBankName": v["bestBankName"], "scBestBankNet": ssg.won(v["bestBankNet"]),
+                "scBankDiff": ssg.signed_won(v["bankDiff"]),
+                "scAiTotalNet": ssg.won(v["aiTotal"]), "scBestTotalNet": ssg.won(v["bestTotal"]),
+                "scTotalDiff": ssg.signed_won(v["totalDiff"]),
+            },
+            "visibleGroup": v["bestCardSlug"],
+            "ckCount": f"· 0 / {ck_len[v['bestCardSlug']]} 확인",
+        })
+    rc |= run_dom("home", dist / "index.html", home_expect)
 
     if rc == 0:
         print("DOM 테스트 통과")

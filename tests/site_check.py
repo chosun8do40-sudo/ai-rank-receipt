@@ -233,31 +233,55 @@ def main() -> int:
         if f'data-slug="{slug}"' not in bank_html:
             failures.append(f"bank/index.html: 결과 slug {slug} 없음")
 
-    # 9) 공식 출처 링크가 카드/은행 페이지에 모두 존재
+    # 9) 공식 출처 링크·개별 GenRank 링크가 카드/은행 페이지에 모두 존재
     for it in site.cards:
         if ssg.e(it["official_url"]) not in card_html:
             failures.append(f"card/index.html: 공식 링크 누락 {it['slug']}")
         if ssg.e(it["genrank_url"]) not in card_html:
             failures.append(f"card/index.html: GenRank 원본 링크 누락 {it['slug']}")
+        if ssg.e(it["category_url"]) not in card_html:
+            failures.append(f"card/index.html: GenRank 카테고리 링크 누락 {it['slug']}")
     for it in site.banks:
         if ssg.e(it["official_url"]) not in bank_html:
             failures.append(f"bank/index.html: 공식 링크 누락 {it['slug']}")
         if ssg.e(it["genrank_url"]) not in bank_html:
             failures.append(f"bank/index.html: GenRank 원본 링크 누락 {it['slug']}")
+        if ssg.e(it["category_url"]) not in bank_html:
+            failures.append(f"bank/index.html: GenRank 카테고리 링크 누락 {it['slug']}")
 
-    # 10) 브랜드 페이지 12개 라우트
+    # 10) 브랜드 페이지 12개 라우트 + 질문별 GenRank 링크
     for it in site.cards + site.banks:
         if not (DIST / "brands" / it["slug"] / "index.html").exists():
             failures.append(f"brands/{it['slug']}/index.html 없음")
+        else:
+            bh = (DIST / "brands" / it["slug"] / "index.html").read_text(encoding="utf-8")
+            if "genrank.com/ko-kr/q/" not in bh:
+                failures.append(f"brands/{it['slug']}/index.html: GenRank 질문 링크 없음")
+            if "genrank.com/ko-kr/e/" not in bh:
+                failures.append(f"brands/{it['slug']}/index.html: GenRank 브랜드 링크 없음")
 
-    # 11) 홈 히어로 이동 버튼·반전 요약·브랜드 주의점·기준일
+    # 11) 홈 — 첫 화면 미니 검산기·AI 인용 편향 역추적·실행 액션·질문 링크
     home_html = (DIST / "index.html").read_text(encoding="utf-8")
-    for needle in ('class="hero-actions"', "내 소비로 카드 검산하기 →", "내 예치금으로 은행 검산하기 →",
-                   'class="verdict"', 'class="reason"', 'class="cite-contrast"', 'class="cite-guide"',
-                   "이 페이지에서 확인할 것"):
+    for needle in ('data-minicalc', 'data-scenario="commute"', 'data-scenario="travel"', 'data-scenario="parking"',
+                   'data-scenario="firstcard"', 'data-out="scVerdict"', 'data-out="scBestTotalNet"',
+                   'data-out="scTotalDiff"', 'data-out="scReason"', 'data-action-bar="home"',
+                   'class="trace-grid"', 'AI 인용 편향 역추적', '종료 예정 프로모션', '매주 일요일',
+                   'id="citation-trace"', 'id="questions"', 'data-ck-group="shinhan-deep-oil"',
+                   'data-print-receipt', 'data-out="loadErr"', 'data-act="copy-link"', 'data-act="print"',
+                   'data-out="loadErrMsg"', 'window.__c15fail'):
         if needle not in home_html:
             failures.append(f"index.html: 필수 요소 누락 '{needle}'")
+    for needle in ('신규 카드 발급 직전', '파킹통장 갈아타기 직전', '10초 만에 검산', '통합 지갑 검산',
+                   'class="verdict"', 'class="reason"', 'class="cite-contrast"', 'class="cite-guide"',
+                   '이 페이지에서 확인할 것', 'cite-urls', 'cite-src'):
+        if needle not in home_html:
+            failures.append(f"index.html: 문구·요소 누락 '{needle}'")
+    # 홈의 모든 브랜드·카테고리·질문·에디션 GenRank 링크
     for it in site.cards + site.banks:
+        if ssg.e(it["genrank_url"]) not in home_html:
+            failures.append(f"index.html: GenRank 브랜드 링크 누락 {it['slug']}")
+        if not it.get("checklist"):
+            failures.append(f"terms_official.json: {it['slug']} checklist 누락")
         if not it.get("verified_basis"):
             failures.append(f"terms_official.json: {it['slug']} verified_basis 누락")
         if not it.get("caution"):
@@ -267,13 +291,106 @@ def main() -> int:
             failures.append(f"brands/{it['slug']}/index.html: 약관 확인 기준일 없음")
         if "놓치기 쉬운 주의점" not in bh:
             failures.append(f"brands/{it['slug']}/index.html: 주의점 없음")
+    for key in ssg.CATEGORY_KEYS:
+        if ssg.e(ssg.genrank_category_url(key)) not in home_html:
+            failures.append(f"index.html: GenRank 카테고리 링크 누락 {key}")
+        ed = ssg.genrank_edition_url(key, site.week)
+        if not ed or ssg.e(ed) not in home_html:
+            failures.append(f"index.html: GenRank 에디션 링크 누락 {key} ({ed})")
+        for q in site.category(key)["questions"]:
+            if q.get("status") in ("active", None) and ssg.e(ssg.genrank_question_url(q["slug"])) not in home_html:
+                failures.append(f"index.html: GenRank 질문 링크 누락 {q['slug']}")
+        cm = site.cite[key]
+        for r in cm["top"][:3]:
+            if r.get("urls") and ssg.e(r["urls"][0]["url"]) not in home_html:
+                failures.append(f"index.html: 인용 원문 링크 누락 {r['domain']}")
 
-    # 12) 푸터 기준 문구
+    # 12) 카드·은행 계산 페이지 — 상태 안내·실행 액션·갭·URL 저장/복원
+    for needle in ('data-out="empty"', 'data-out="below"', 'data-act="copy-link"', 'data-act="print"',
+                   'data-out="officialLink"', 'data-ck="card:', 'data-action-bar="card"', 'data-gap',
+                   'data-print-receipt', 'data-out="loadErr"', 'Calculator.parseCardQuery',
+                   'Calculator.buildCardQuery', 'history.replaceState', 'data-out="restoreMsg"'):
+        if needle not in card_html:
+            failures.append(f"card/index.html: 필수 요소 누락 '{needle}'")
+    for needle in ('data-out="empty"', 'data-out="protect"', 'data-act="copy-link"', 'data-act="print"',
+                   'data-out="officialLink"', 'data-ck="bank:', 'data-action-bar="bank"', 'data-gap',
+                   'data-print-receipt', 'data-out="loadErr"', 'Calculator.parseBankQuery',
+                   'Calculator.buildBankQuery', 'history.replaceState', 'data-out="restoreMsg"'):
+        if needle not in bank_html:
+            failures.append(f"bank/index.html: 필수 요소 누락 '{needle}'")
+    if "월 소비가 0원이라 혜택을 계산할 수 없습니다" not in card_html:
+        failures.append("card/index.html: 빈 결과 안내 문구 없음")
+    if "예치금이 0원이라 이자를 계산할 수 없습니다" not in bank_html:
+        failures.append("bank/index.html: 빈 결과 안내 문구 없음")
+
+    # 13) README — GenRank API v2 경로 표·스크린샷·자동 갱신 워크플로
+    readme_path = APP_DIR / "README.md"
+    readme = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
+    for needle in ("GET /api/v2/runs", "GET /api/v2/categories/{slug}/rankings",
+                   "GET /api/v2/categories/{slug}/questions", "GET /api/v2/categories/{slug}/citations",
+                   "Authorization: Bearer"):
+        if needle not in readme:
+            failures.append(f"README.md: GenRank API 경로 표 누락 '{needle}'")
+    shot_refs = re.findall(r"!\[[^\]]*\]\((docs/screenshots/[^)]+\.png)\)", readme)
+    if len(shot_refs) < 6:
+        failures.append(f"README.md: docs/screenshots 이미지 참조가 {len(shot_refs)}개 (6개 이상 필요)")
+    for rel in shot_refs:
+        sp = APP_DIR / rel
+        if not sp.exists():
+            failures.append(f"README.md: 스크린샷 파일 없음 {rel}")
+        elif sp.stat().st_size < 8000:
+            failures.append(f"README.md: 스크린샷 파일이 너무 작음 {rel} ({sp.stat().st_size} bytes)")
+    for name in ("home-desktop.png", "home-mobile.png", "card-desktop.png", "card-mobile.png",
+                 "bank-desktop.png", "bank-mobile.png", "citations-desktop.png"):
+        if not (APP_DIR / "docs" / "screenshots" / name).exists():
+            failures.append(f"docs/screenshots/{name} 없음")
+    wf = APP_DIR / ".github" / "workflows" / "update-genrank.yml"
+    if not wf.exists():
+        failures.append(".github/workflows/update-genrank.yml 없음")
+    else:
+        wf_txt = wf.read_text(encoding="utf-8")
+        for needle in ("schedule:", "cron: '0 2 * * 1'", "workflow_dispatch:", "secrets.GENRANK_API_KEY",
+                       "scripts/fetch_genrank.py", "build.py", "tests/test_calculator.py", "tests/site_check.py",
+                       "gh-pages"):
+            if needle not in wf_txt:
+                failures.append(f"update-genrank.yml: '{needle}' 누락")
+        if "GENRANK_API_KEY:" in wf_txt and "secret" not in wf_txt:
+            failures.append("update-genrank.yml: API 키가 secret 이 아닌 곳에 있음")
+
+    # 14) 비밀키·개인정보·로컬 경로 미노출 (배포물 + 저장소 텍스트 파일)
+    #    주의: 시크릿 문자열을 이 파일에 그대로 적지 않도록 일반 패턴으로 검사한다.
+    private_patterns = [
+        re.compile("/" + "workspace"),
+        re.compile(r"/Users/[A-Za-z0-9._-]+"),
+        re.compile(r"\b01[0-9]-\d{3,4}-\d{4}\b"),
+        re.compile(r"[\w.+-]+@gmail\.com"),
+        re.compile("이" + "지훈"),
+    ]
+    scan_files = [
+        APP_DIR / "README.md", wf, APP_DIR / "build.py", APP_DIR / ".gitignore",
+        APP_DIR / "scripts" / "fetch_genrank.py", APP_DIR / "scripts" / "calc.py",
+        APP_DIR / "static" / "calculator.js", APP_DIR / "static" / "style.css",
+        APP_DIR / "data" / "terms_official.json", APP_DIR / "data" / "genrank_snapshot.json",
+    ] + sorted((APP_DIR / "tests").glob("*.py")) + sorted(DIST.rglob("*.html")) + sorted(DIST.rglob("*.txt")) \
+      + sorted(DIST.rglob("*.xml")) + sorted(DIST.rglob("*.js")) + sorted(DIST.rglob("*.css"))
+    for f in scan_files:
+        if not f.exists() or f.resolve() == Path(__file__).resolve():
+            continue
+        txt = f.read_text(encoding="utf-8", errors="ignore")
+        for pat in private_patterns:
+            if pat.search(txt):
+                failures.append(f"{f.relative_to(APP_DIR)}: 개인정보·로컬 경로 패턴 노출 ({pat.pattern!r})")
+        if f.is_relative_to(APP_DIR / "docs") or f.is_relative_to(DIST):
+            for needle in ("GENRANK_API_KEY", "Authorization", "Bearer "):
+                if needle in txt:
+                    failures.append(f"{f.relative_to(APP_DIR)}: 비밀키 관련 문자열 '{needle}' 노출")
+
+    # 15) 푸터 기준 문구
     for needle in (f"데이터 기준 주 {site.week}", f"약관 확인일 {site.verified_on}", "가입·발급·투자를 권유하지 않으며", "공식 상품설명서"):
         if needle not in home_html:
             failures.append(f"index.html: 푸터 기준 문구 누락 '{needle}'")
 
-    print(f"  canonical {len(canonicals)} · sitemap {len(locs)} · titles {len(titles)} · descriptions {len(descs)}")
+    print(f"  canonical {len(canonicals)} · sitemap {len(locs)} · titles {len(titles)} · descriptions {len(descs)} · README 스크린샷 {len(shot_refs)}개")
     if failures:
         print(f"\nFAILURES ({len(failures)}):")
         for x in failures[:80]:

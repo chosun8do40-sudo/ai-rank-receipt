@@ -148,6 +148,38 @@ function applyAction(a) {
 
 function checkPage(expect) {
   const inpt = expect.input || {};
+  if (expect.outs) {
+    for (const k of Object.keys(expect.outs)) {
+      const el = doc.querySelector(`[data-out="${k}"]`);
+      if (!el) { failures.push(`[${expect.desc}] [data-out=${k}] 없음`); continue; }
+      check(`out.${k}`, el.textContent, expect.outs[k], expect.desc);
+    }
+  }
+  if (expect.states) {
+    for (const k of Object.keys(expect.states)) {
+      const el = doc.querySelector(`[data-out="${k}"]`);
+      if (!el) { failures.push(`[${expect.desc}] state [data-out=${k}] 없음`); continue; }
+      check(`state.${k}.hidden`, el.hidden, !expect.states[k], expect.desc);
+    }
+  }
+  if (expect.gaps) {
+    for (const slug of Object.keys(expect.gaps)) {
+      const art = doc.querySelector(`.result[data-slug="${slug}"]`);
+      if (!art) { failures.push(`[${expect.desc}] gap result 없음: ${slug}`); continue; }
+      const g = art.querySelector('[data-gap]');
+      if (!g) { failures.push(`[${expect.desc}] [data-gap] 없음: ${slug}`); continue; }
+      check(`${slug}.gap`, g.textContent, expect.gaps[slug], expect.desc);
+    }
+  }
+  if (expect.visibleGroup !== undefined) {
+    let vis = [];
+    doc.querySelectorAll('[data-ck-group]').forEach((el) => { if (!el.hidden) vis.push(el.getAttribute('data-ck-group')); });
+    check('visibleGroup', vis.join(','), expect.visibleGroup, expect.desc);
+  }
+  if (expect.ckCount !== undefined) {
+    const el = doc.querySelector('[data-out="ckCount"]');
+    if (el) check('ckCount', el.textContent, expect.ckCount, expect.desc);
+  }
   const sumCatsEl = doc.querySelector('[data-out="sumCats"]');
   if (sumCatsEl) check('sumCats', sumCatsEl.textContent, won(inpt.sumCats), expect.desc);
   const otherEl = doc.querySelector('[data-out="other"]');
@@ -163,7 +195,7 @@ function checkPage(expect) {
     check('warn.hidden', warnEl.hidden, !inpt.totalAdjusted, expect.desc);
     if (inpt.totalAdjusted) check('warn.text', warnEl.textContent.includes(won(inpt.sumCats)), true, expect.desc);
   }
-  for (const r of expect.results) {
+  for (const r of (expect.results || [])) {
     const art = doc.querySelector('.result[data-slug="' + r.slug + '"]');
     if (!art) { failures.push(`[${expect.desc}] result 없음: ${r.slug}`); continue; }
     const q = (sel) => art.querySelector(sel);

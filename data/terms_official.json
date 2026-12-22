@@ -58,18 +58,46 @@
         "note": "전월 이용금액은 1일~말일 일시불+할부. 교통이용금액은 전전월, 해외이용금액은 매입일자 기준. 장·단기 카드대출·연회비·각종 수수료·이자·거래취소·기프트카드 구매·선불카드 충전 금액은 전월 이용금액에서 제외."
       },
       "benefit_rows": [
-        {"name": "월납(공과금) 10% 할인", "detail": "전기요금·도시가스요금·통신요금(SKT·KT·LG U+ / 인터넷·집전화·이동통신·결합상품). 일 1회, 1회 승인금액 5만원까지(1회 최대 5,000원)", "limit": "월 3,000 / 7,000 / 10,000원"},
-        {"name": "TIME 할인 10%", "detail": "All Day: 편의점·병원/약국·세탁소(구분별 일 1회·월 5회, 1회 승인 1만원까지 최대 1,000원) / Night(21:00~09:00): 온라인쇼핑·택시·식음료(구분별 일 1회·월 10회, 1회 1만원까지)", "limit": "TIME 통합 월 10,000 / 20,000 / 30,000원"},
-        {"name": "주말 할인 (토·일)", "detail": "토·일요일에만 적용(공휴일 제외). 할인마트(이마트·롯데마트·홈플러스 기업형 슈퍼마켓·온라인몰, 상품권 제외) 10% — 1회 승인 5만원까지(최대 5,000원) / 주유 4사(SK에너지·GS칼텍스·HD현대오일뱅크·S-OIL) 휘발유·등유·경유 리터당 60원(LPG 제외) — 1회 승인 10만원·월 승인 30만원까지", "limit": "주말 통합 월 3,000 / 7,000 / 10,000원"},
-        {"name": "인테이크몰 20% 할인", "detail": "인테이크몰 직접 접속 결제 시 월 4회", "limit": "월 4회"}
+        {
+          "name": "월납(공과금) 10% 할인",
+          "detail": "전기요금·도시가스요금·통신요금(SKT·KT·LG U+ / 인터넷·집전화·이동통신·결합상품). 일 1회, 1회 승인금액 5만원까지(1회 최대 5,000원)",
+          "limit": "월 3,000 / 7,000 / 10,000원"
+        },
+        {
+          "name": "TIME 할인 10%",
+          "detail": "All Day: 편의점·병원/약국·세탁소(구분별 일 1회·월 5회, 1회 승인 1만원까지 최대 1,000원) / Night(21:00~09:00): 온라인쇼핑·택시·식음료(구분별 일 1회·월 10회, 1회 1만원까지)",
+          "limit": "TIME 통합 월 10,000 / 20,000 / 30,000원"
+        },
+        {
+          "name": "주말 할인 (토·일)",
+          "detail": "토·일요일에만 적용(공휴일 제외). 할인마트(이마트·롯데마트·홈플러스 기업형 슈퍼마켓·온라인몰, 상품권 제외) 10% — 1회 승인 5만원까지(최대 5,000원) / 주유 4사(SK에너지·GS칼텍스·HD현대오일뱅크·S-OIL) 휘발유·등유·경유 리터당 60원(LPG 제외) — 1회 승인 10만원·월 승인 30만원까지",
+          "limit": "주말 통합 월 3,000 / 7,000 / 10,000원"
+        },
+        {
+          "name": "인테이크몰 20% 할인",
+          "detail": "인테이크몰 직접 접속 결제 시 월 4회",
+          "limit": "월 4회"
+        }
       ],
       "limits_summary": "월 최대 할인 50,000원 (전월 100만원 이상: 공과금 10,000 + TIME 30,000 + 주말 10,000)",
       "official_url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html",
       "official_url_label": "신한카드 Mr.Life 상품 안내",
       "sources": [
-        {"label": "신한카드 공식 상품페이지", "url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html", "kind": "official"},
-        {"label": "네이버 카드검색 — 신한카드 Mr.Life", "url": "https://card-search.naver.com/item?cardAdId=1408", "kind": "secondary"},
-        {"label": "토스 카드라운지 — 신한카드 Mr.Life", "url": "https://card-lounge.toss.im/card/1259", "kind": "secondary"}
+        {
+          "label": "신한카드 공식 상품페이지",
+          "url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html",
+          "kind": "official"
+        },
+        {
+          "label": "네이버 카드검색 — 신한카드 Mr.Life",
+          "url": "https://card-search.naver.com/item?cardAdId=1408",
+          "kind": "secondary"
+        },
+        {
+          "label": "토스 카드라운지 — 신한카드 Mr.Life",
+          "url": "https://card-lounge.toss.im/card/1259",
+          "kind": "secondary"
+        }
       ],
       "unverified": [],
       "verified_basis": "신한카드 공식 상품페이지(여신금융협회 심의필 제2026-C1a-09920호, 2026-07-01) 확인",
@@ -77,18 +105,36 @@
       "calc_params": {
         "annual_fee": 18000,
         "threshold": 300000,
-        "util_rate": 0.10,
+        "util_rate": 0.1,
         "util_tx_cap": 5000,
-        "conv_rate": 0.10,
+        "conv_rate": 0.1,
         "conv_month_cap": 5000,
-        "mart_rate": 0.10,
+        "mart_rate": 0.1,
         "mart_tx_cap": 5000,
         "fuel_per_liter": 60,
         "fuel_month_base": 300000,
         "buckets": [
-          {"min": 300000, "max": 500000, "util_cap": 3000, "time_cap": 10000, "weekend_cap": 3000},
-          {"min": 500000, "max": 1000000, "util_cap": 7000, "time_cap": 20000, "weekend_cap": 7000},
-          {"min": 1000000, "max": null, "util_cap": 10000, "time_cap": 30000, "weekend_cap": 10000}
+          {
+            "min": 300000,
+            "max": 500000,
+            "util_cap": 3000,
+            "time_cap": 10000,
+            "weekend_cap": 3000
+          },
+          {
+            "min": 500000,
+            "max": 1000000,
+            "util_cap": 7000,
+            "time_cap": 20000,
+            "weekend_cap": 7000
+          },
+          {
+            "min": 1000000,
+            "max": null,
+            "util_cap": 10000,
+            "time_cap": 30000,
+            "weekend_cap": 10000
+          }
         ]
       },
       "calc_notes": [
@@ -96,6 +142,12 @@
         "TIME 할인은 입력한 '편의점' 지출에만 반영(병원/약국·세탁·심야 온라인쇼핑·택시·식음료는 '기타'에 포함되어 계산에서 제외)",
         "주말 할인은 입력한 '생활/마트'·'주유' 지출이 모두 토·일에 발생한다고 가정",
         "주유 할인은 유가 1,700원/L 기준으로 환산(리터당 60원 ÷ 1,700원 ≈ 3.53%)"
+      ],
+      "checklist": [
+        "전월 1일~말일 이용금액 30만원 이상 (교통은 전전월, 해외는 매입일 기준)",
+        "공과금 자동납부 등록 — 일 1회·1회 승인 5만원까지 10% 할인",
+        "주말(토·일)에만 마트 10%·주유 리터당 60원 할인 적용 (공휴일 제외)",
+        "해외겸용 발급 시 연회비 18,000원 확인 (국내전용 15,000원)"
       ]
     },
     {
@@ -120,17 +172,41 @@
         "note": "전월 이용금액은 1일~말일 일시불+할부(가족카드 포함). 모든 주유소 주유 및 LPG 이용금액은 전월 이용금액에서 전액 제외 — 주유 외 소비로 30만원을 채워야 한다. 교통카드 이용금액은 전전월, 해외 이용금액은 매입일자 기준."
       },
       "benefit_rows": [
-        {"name": "주유 10% 결제일 할인", "detail": "GS칼텍스·SK에너지·S-OIL·HD현대오일뱅크 중 직접 고른 1개 정유사(연 1회(1~12월) 변경 가능, 미선택 시 GS칼텍스). 휘발유·등유·경유만(LPG 제외)", "limit": "월 이용금액 한도 15만원(30~70만) / 30만원(70만+) → 최대 15,000 / 30,000원"},
-        {"name": "차량 10% 결제일 할인", "detail": "스피드메이트 정비소(오프라인 현장 일반결제), 국내 주차장(신한카드 주차장 업종 등록 가맹점)", "limit": "월 이용금액 한도 15만원 / 30만원 (정비소+주차장 통합)"},
-        {"name": "생활 5% 결제일 할인", "detail": "편의점(GS25·CU), 커피(스타벅스·이디야), 택시(오프라인 현장 일반결제)", "limit": "월 이용금액 한도 15만원 / 30만원 (편의점+커피+택시 통합)"},
-        {"name": "영화 할인", "detail": "CGV 일반관 5,000원 현장·온라인 할인(조조 가능, 특별관·특별좌석 제외), 1일 1회", "limit": "월 1회(30~70만) / 월 2회(70만+)"}
+        {
+          "name": "주유 10% 결제일 할인",
+          "detail": "GS칼텍스·SK에너지·S-OIL·HD현대오일뱅크 중 직접 고른 1개 정유사(연 1회(1~12월) 변경 가능, 미선택 시 GS칼텍스). 휘발유·등유·경유만(LPG 제외)",
+          "limit": "월 이용금액 한도 15만원(30~70만) / 30만원(70만+) → 최대 15,000 / 30,000원"
+        },
+        {
+          "name": "차량 10% 결제일 할인",
+          "detail": "스피드메이트 정비소(오프라인 현장 일반결제), 국내 주차장(신한카드 주차장 업종 등록 가맹점)",
+          "limit": "월 이용금액 한도 15만원 / 30만원 (정비소+주차장 통합)"
+        },
+        {
+          "name": "생활 5% 결제일 할인",
+          "detail": "편의점(GS25·CU), 커피(스타벅스·이디야), 택시(오프라인 현장 일반결제)",
+          "limit": "월 이용금액 한도 15만원 / 30만원 (편의점+커피+택시 통합)"
+        },
+        {
+          "name": "영화 할인",
+          "detail": "CGV 일반관 5,000원 현장·온라인 할인(조조 가능, 특별관·특별좌석 제외), 1일 1회",
+          "limit": "월 1회(30~70만) / 월 2회(70만+)"
+        }
       ],
       "limits_summary": "주유·차량·생활 영역별 월 이용금액 한도(할인액 기준 아님) 15만원(전월 30~70만 미만) / 30만원(전월 70만 이상) — 영화는 월 1회 / 2회",
       "official_url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207.html",
       "official_url_label": "신한카드 Deep Oil 상품 안내",
       "sources": [
-        {"label": "신한카드 공식 상품페이지", "url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207.html", "kind": "official"},
-        {"label": "네이버 카드검색 — 신한카드 Deep Oil", "url": "https://card-search.naver.com/item?cardAdId=2337", "kind": "secondary"}
+        {
+          "label": "신한카드 공식 상품페이지",
+          "url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207.html",
+          "kind": "official"
+        },
+        {
+          "label": "네이버 카드검색 — 신한카드 Deep Oil",
+          "url": "https://card-search.naver.com/item?cardAdId=2337",
+          "kind": "secondary"
+        }
       ],
       "unverified": [],
       "verified_basis": "신한카드 공식 상품페이지(여신금융협회 심의필 제2026-C1a-11879호, 2026-08-07) 확인",
@@ -139,7 +215,7 @@
         "annual_fee": 13000,
         "threshold": 300000,
         "exclude_fuel_from_perf": true,
-        "fuel_rate": 0.10,
+        "fuel_rate": 0.1,
         "life_rate": 0.05,
         "limit_low": 150000,
         "limit_high": 300000,
@@ -150,6 +226,11 @@
         "생활 5%는 입력한 '편의점' 지출에만 반영(커피·택시는 '기타'에 포함되어 제외)",
         "차량 10%(정비소·주차장)·영화 할인은 입력 항목이 없어 계산에서 제외",
         "실적 산정 시 주유·LPG 지출은 전액 제외"
+      ],
+      "checklist": [
+        "주유비를 제외한 전월 이용금액 30만원 이상 (주유·LPG는 실적 제외)",
+        "선택 정유사 1곳 지정 — 주유 10% (월 이용금액 15만/30만원 한도)",
+        "실적 70만원 이상이면 월 이용금액 한도 30만원으로 상향"
       ]
     },
     {
@@ -174,17 +255,37 @@
         "note": "옵션 추가 적립은 통합 월 2,000마일 한도이며, 초과 시 기본 1마일만 적립."
       },
       "benefit_rows": [
-        {"name": "기본 적립", "detail": "모든 가맹점 이용금액 1,000원당 스카이패스 1마일 적립(결제건당 1,000원 단위, 소수점 반올림)", "limit": "전월실적·적립한도 없음"},
-        {"name": "특별 적립 (해외형 / 국내형 택 1)", "detail": "해외형: 해외 가맹점·해외 직접구매 / 국내형: 백화점·주유·커피·편의점·택시 → 1,000원당 스카이패스 2마일(기본 1 + 추가 1). 해외 온라인 결제가 국내 PG로 승인되면 해외형에서 제외", "limit": "통합 월 2,000마일 한도, 매월 옵션 변경 가능(다음 달 1일 반영)"}
+        {
+          "name": "기본 적립",
+          "detail": "모든 가맹점 이용금액 1,000원당 스카이패스 1마일 적립(결제건당 1,000원 단위, 소수점 반올림)",
+          "limit": "전월실적·적립한도 없음"
+        },
+        {
+          "name": "특별 적립 (해외형 / 국내형 택 1)",
+          "detail": "해외형: 해외 가맹점·해외 직접구매 / 국내형: 백화점·주유·커피·편의점·택시 → 1,000원당 스카이패스 2마일(기본 1 + 추가 1). 해외 온라인 결제가 국내 PG로 승인되면 해외형에서 제외",
+          "limit": "통합 월 2,000마일 한도, 매월 옵션 변경 가능(다음 달 1일 반영)"
+        }
       ],
       "limits_summary": "기본 적립 한도 없음 · 옵션 추가 적립 월 2,000마일 한도",
       "exclusions": "국세·지방세·공과금, 고용·산재보험 및 장애인 고용부담금, 대학 등록금(대학원 포함), 대중교통, 고속버스·고속도로 통행료, 선불카드 충전, 무이자할부·다이어트할부·삼성카드 할인 적용 금액, 법인공용카드 등은 적립 제외(택시는 이 카드도 적립).",
       "official_url": "https://www.samsungcard.com/home/Card/Cardinfo/PGHPPCCCardCardinfoDetails001?click=main_card_popular5&code=AAP1452&webViewFirstPage=true",
       "official_url_label": "삼성카드 상품 상세 (코드 AAP1452)",
       "sources": [
-        {"label": "삼성카드 공식 상품 상세", "url": "https://www.samsungcard.com/home/Card/Cardinfo/PGHPPCCCardCardinfoDetails001?click=main_card_popular5&code=AAP1452&webViewFirstPage=true", "kind": "official"},
-        {"label": "토스 카드라운지 — 삼성카드 & MILEAGE PLATINUM (스카이패스)", "url": "https://card-lounge.toss.im/card/6320", "kind": "secondary"},
-        {"label": "American Express — 삼성카드 & MILEAGE PLATINUM", "url": "https://www.americanexpress.com/kr/network/product/mileage.html", "kind": "secondary"}
+        {
+          "label": "삼성카드 공식 상품 상세",
+          "url": "https://www.samsungcard.com/home/Card/Cardinfo/PGHPPCCCardCardinfoDetails001?click=main_card_popular5&code=AAP1452&webViewFirstPage=true",
+          "kind": "official"
+        },
+        {
+          "label": "토스 카드라운지 — 삼성카드 & MILEAGE PLATINUM (스카이패스)",
+          "url": "https://card-lounge.toss.im/card/6320",
+          "kind": "secondary"
+        },
+        {
+          "label": "American Express — 삼성카드 & MILEAGE PLATINUM",
+          "url": "https://www.americanexpress.com/kr/network/product/mileage.html",
+          "kind": "secondary"
+        }
       ],
       "unverified": [
         "해외형 옵션의 해외 가맹점 2마일 적립과 국내형 옵션 업종(백화점·주유·커피·편의점·택시) 세부 제외처는 카드사 원문 기준으로만 확인",
@@ -204,6 +305,12 @@
         "국내형(주유·편의점)과 해외형(해외결제) 중 이번 소비에서 추가 마일이 더 많은 옵션을 자동 선택",
         "마일리지 1마일의 원화 가치는 사용자 입력값(기본 10원)으로 환산 — 공식 가치가 아닌 비교용 가정",
         "적립은 결제건별 1,000원 단위 반올림이지만 월 합계 기준으로 단순화"
+      ],
+      "checklist": [
+        "전월 실적 조건 없음 — 발급만 하면 기본 1,000원당 1마일 적립",
+        "추가 적립 옵션 선택: 해외형(해외 가맹점·직구) 또는 국내형(백화점·주유·커피·편의점·택시)",
+        "공과금·국세·지방세·대중교통·등록금은 적립 제외 확인",
+        "1마일 가치(기본 10원)를 내 사용처 기준으로 조정"
       ]
     },
     {
@@ -230,18 +337,46 @@
         "note": "적립 제외: 국세·지방세·공과금, 수도·전기·도시가스, 아파트 관리비, 4대 보험료, 학교납입금·등록금, 상품권·선불카드·하나머니 충전, 국내외 ATM, 무이자할부, 해외 하나머니 이용금액."
       },
       "benefit_rows": [
-        {"name": "국내외 전 가맹점 1.0% 하나머니 적립", "detail": "신용 결제 설정 시. 간편결제 1.0%(하나페이 1.3%)", "limit": "한도 없음"},
-        {"name": "해외 가맹점 3% 하나머니 적립", "detail": "해외 가맹점·해외 직구 (신용 결제 설정 시에만). 항공·면세점·여행 가맹점 3%와 통합 한도, 초과 시 1.0% 적립", "limit": "통합 월 5만 하나머니"},
-        {"name": "해외 이용 수수료 면제", "detail": "해외서비스수수료 0.2% + 국제브랜드수수료 1.0% 면제 — 외화 하나머니 결제 설정 시에만. 해외 ATM 인출 수수료(건당 $3 + 1%)도 면제. 신용결제 설정 시에는 이 수수료가 별도 부과", "limit": "면제 (외화 하나머니 잔액 내 결제 · 적립 없음)"},
-        {"name": "트래블로그 서비스", "detail": "환율 100% 우대(스프레드 면제): USD·JPY·EUR·GBP 상시 4종 + 이벤트 54종(트래블로그 신용카드 페이지 기준 2027-12-31까지)", "limit": "무료환전 연 USD 100,000 상당 · 외화 하나머니 충전 한도 원화 200만원 상당"}
+        {
+          "name": "국내외 전 가맹점 1.0% 하나머니 적립",
+          "detail": "신용 결제 설정 시. 간편결제 1.0%(하나페이 1.3%)",
+          "limit": "한도 없음"
+        },
+        {
+          "name": "해외 가맹점 3% 하나머니 적립",
+          "detail": "해외 가맹점·해외 직구 (신용 결제 설정 시에만). 항공·면세점·여행 가맹점 3%와 통합 한도, 초과 시 1.0% 적립",
+          "limit": "통합 월 5만 하나머니"
+        },
+        {
+          "name": "해외 이용 수수료 면제",
+          "detail": "해외서비스수수료 0.2% + 국제브랜드수수료 1.0% 면제 — 외화 하나머니 결제 설정 시에만. 해외 ATM 인출 수수료(건당 $3 + 1%)도 면제. 신용결제 설정 시에는 이 수수료가 별도 부과",
+          "limit": "면제 (외화 하나머니 잔액 내 결제 · 적립 없음)"
+        },
+        {
+          "name": "트래블로그 서비스",
+          "detail": "환율 100% 우대(스프레드 면제): USD·JPY·EUR·GBP 상시 4종 + 이벤트 54종(트래블로그 신용카드 페이지 기준 2027-12-31까지)",
+          "limit": "무료환전 연 USD 100,000 상당 · 외화 하나머니 충전 한도 원화 200만원 상당"
+        }
       ],
       "limits_summary": "해외·항공·면세점·여행 통합 월 5만 하나머니 · 국내 적립 한도 없음",
       "official_url": "https://www.hanacard.co.kr/OPI41000000D.web?CD_PD_SEQ=16787",
       "official_url_label": "하나카드 — 트래블로그 신용카드 상품 안내",
       "sources": [
-        {"label": "하나카드 공식 상품 페이지 (트래블로그 신용카드)", "url": "https://www.hanacard.co.kr/OPI41000000D.web?CD_PD_SEQ=16787", "kind": "official"},
-        {"label": "하나머니 — 트래블로그 소개", "url": "https://m.hanamembership.com/gw/gsp/gSP00202m.do", "kind": "official"},
-        {"label": "하나카드 공식 — 트래블로그 체크카드", "url": "https://m.hanacard.co.kr/MKCDCM1010M.web?CD_PD_SEQ=15379", "kind": "official"}
+        {
+          "label": "하나카드 공식 상품 페이지 (트래블로그 신용카드)",
+          "url": "https://www.hanacard.co.kr/OPI41000000D.web?CD_PD_SEQ=16787",
+          "kind": "official"
+        },
+        {
+          "label": "하나머니 — 트래블로그 소개",
+          "url": "https://m.hanamembership.com/gw/gsp/gSP00202m.do",
+          "kind": "official"
+        },
+        {
+          "label": "하나카드 공식 — 트래블로그 체크카드",
+          "url": "https://m.hanacard.co.kr/MKCDCM1010M.web?CD_PD_SEQ=15379",
+          "kind": "official"
+        }
       ],
       "unverified": [
         "무료환전 이벤트 54종 종료일: 하나머니 트래블로그 신용카드 페이지는 2027-12-31까지로 적었으나, 하나머니 트래블로그 소개·하나카드 모바일 안내는 2026-12-31까지로 표기되어 공식 안내 간 상이 — 정확한 종료일·연장 여부는 하나카드 공지 확인 필요",
@@ -261,6 +396,12 @@
         "공과금은 적립 제외 대상이므로 '월 총액 - 공과금'에 대해서만 적립",
         "해외결제: 신용결제 설정(3% 적립, 통합 월 5만 하나머니 한도, 수수료 1.2% 부과)과 외화 하나머니 결제(수수료 1.2% 면제, 적립 없음) 중 유리한 쪽을 자동 적용",
         "체크카드(연회비 0원, 국내 0.3% 적립)는 이 계산에 포함하지 않음"
+      ],
+      "checklist": [
+        "전월 실적 조건 없음",
+        "해외 결제 설정 선택: '신용결제'(해외 3% 적립, 수수료 1.2% 부과) 또는 '외화 하나머니'(수수료 1.2% 면제, 적립 없음)",
+        "해외 적립은 통합 월 5만 하나머니 한도",
+        "체크카드는 연회비 0원 — 신용카드는 20,000원"
       ]
     },
     {
@@ -285,16 +426,36 @@
         "note": "할인 제외: 장·단기카드대출·연회비·각종 수수료·이자, 국제브랜드·해외서비스 수수료, 공과금(국세·관세·지방세·상하수도·과태료 등), 전기·도시가스 요금, 아파트 관리비, 초·중·고 납입금·대학 등록금, 4대보험·장애인 고용부담금, 상품권·선불카드 구매·충전, 고속도로 통행료·후불하이패스·고속버스, 무이자할부, 현대카드 다른 할인 적용 금액."
       },
       "benefit_rows": [
-        {"name": "국내외 가맹점 0.8% 청구 할인", "detail": "실적·한도 제한 없이 국내외 가맹점 이용금액의 0.8%를 결제일에 청구 할인. 해외 이용금액 할인은 국내외겸용 카드에 한해 적용(국제브랜드·해외서비스 수수료는 할인 제외)", "limit": "한도 없음"},
-        {"name": "긴급할인(선지급 포인트)", "detail": "최대 50만원까지 10만 단위로 선지급 후 기본 혜택 할인으로 최대 24개월 상환 — 빌려 쓰는 구조로 순혜택 계산에서는 제외", "limit": "최대 50만원"}
+        {
+          "name": "국내외 가맹점 0.8% 청구 할인",
+          "detail": "실적·한도 제한 없이 국내외 가맹점 이용금액의 0.8%를 결제일에 청구 할인. 해외 이용금액 할인은 국내외겸용 카드에 한해 적용(국제브랜드·해외서비스 수수료는 할인 제외)",
+          "limit": "한도 없음"
+        },
+        {
+          "name": "긴급할인(선지급 포인트)",
+          "detail": "최대 50만원까지 10만 단위로 선지급 후 기본 혜택 할인으로 최대 24개월 상환 — 빌려 쓰는 구조로 순혜택 계산에서는 제외",
+          "limit": "최대 50만원"
+        }
       ],
       "limits_summary": "할인 한도 없음 · 해외 이용 시 국제브랜드 수수료(Visa 1.1% / Amex 1.4%) + 해외서비스 수수료 0.18% 별도",
       "official_url": "https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=ZROE3",
       "official_url_label": "현대카드 ZERO Edition3(할인형) 상품 페이지",
       "sources": [
-        {"label": "현대카드 공식 상품 페이지", "url": "https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=ZROE3", "kind": "official"},
-        {"label": "현대카드 공식 가이드북 (2026년 1월 기준 PDF)", "url": "https://www.hyundaicard.com/upload/card/%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81_ZERO%20Ed3_%ED%95%A0%EC%9D%B8_260330.pdf", "kind": "official"},
-        {"label": "현대카드 공식 혜택 상세 페이지", "url": "https://www.hyundaicard.com/docfiles/resources/pc/html/carDtl/ZROE3_PC.html", "kind": "official"}
+        {
+          "label": "현대카드 공식 상품 페이지",
+          "url": "https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=ZROE3",
+          "kind": "official"
+        },
+        {
+          "label": "현대카드 공식 가이드북 (2026년 1월 기준 PDF)",
+          "url": "https://www.hyundaicard.com/upload/card/%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81_ZERO%20Ed3_%ED%95%A0%EC%9D%B8_260330.pdf",
+          "kind": "official"
+        },
+        {
+          "label": "현대카드 공식 혜택 상세 페이지",
+          "url": "https://www.hyundaicard.com/docfiles/resources/pc/html/carDtl/ZROE3_PC.html",
+          "kind": "official"
+        }
       ],
       "unverified": [],
       "verified_basis": "현대카드 공식 상품 상세 페이지 및 가이드북(2026년 1월 기준, 여신금융협회 심의필 제2024-C1a-12814호) 확인",
@@ -308,6 +469,11 @@
         "공과금(전기·도시가스 등)은 할인 제외 대상이므로 '월 총액 - 공과금'에 대해서만 0.8% 적용(통신요금은 대상일 수 있으나 보수적으로 제외)",
         "해외결제 수수료(약 1.28%)는 계산에 반영하지 않음",
         "긴급할인은 상환 구조라 순혜택에서 제외"
+      ],
+      "checklist": [
+        "전월 실적 조건 없음 · 할인 횟수·한도 없음",
+        "공과금·전기·가스·관리비·4대보험·등록금·상품권·통행료는 할인 제외 확인",
+        "해외 할인은 국내외겸용 카드만 해당 (국제브랜드 수수료 약 1.28% 별도)"
       ]
     },
     {
@@ -332,19 +498,51 @@
         "note": "해외 이용금액·공과금·국세/지방세·4대 보험·등록금·상품권/선불 충전·아파트관리비·도시가스·전기·수도요금은 전월실적에서 제외. 국내 후불교통은 일반 후불교통은 전전월, 모바일 후불교통은 전월 반영."
       },
       "benefit_rows": [
-        {"name": "해외 수수료 3종 면제 [상시]", "detail": "환전 42종 통화 100% 우대 · 해외 가맹점 결제 수수료 1.2%(국제브랜드 1% + 해외서비스 0.2%) 면제 · 해외 ATM 인출 수수료($3 + 1%) 면제", "limit": "실적 조건 없음 (현지 ATM 운영사 수수료는 별도)"},
-        {"name": "국내 편의점 5% 결제일 할인 [상시]", "detail": "CU·세븐일레븐·GS25·이마트24 (일 1회·월 3회)", "limit": "월 3,000원 (전월 국내 30만원 이상)"},
-        {"name": "국내 후불교통 1% 결제일 할인 [상시]", "detail": "공항철도·버스 포함 국내 후불교통", "limit": "월 3,000원 (전월 국내 30만원 이상)"},
-        {"name": "공항 라운지 무료 [상시]", "detail": "더라운지(The Lounge) 앱 카드 등록 후 전 세계 공항 라운지 본인 이용", "limit": "연 2회 (상·하반기 각 1회, 전월 국내 30만원 이상)"},
-        {"name": "해외 특화 가맹점·대중교통 할인 [프로모션 — 2026-12-31 종료 예정]", "detail": "일본 3대 편의점 5%(월 5,000원), 미국 스타벅스 5%(월 5,000원), 베트남 그랩·롯데마트 5%(각 월 3,000원), 해외 대중교통 컨택리스 1%(월 3,000원) — 2026-12-31까지", "limit": "영역별 월 한도"},
-        {"name": "마스터카드 MTR 캐시백", "detail": "MTR 공식 사이트 카드 등록 후 전 세계 400여 제휴 가맹점 이용 시 최대 10% 캐시백(가맹점별 캐시백 기간 상이)", "limit": "가맹점별 상이"}
+        {
+          "name": "해외 수수료 3종 면제 [상시]",
+          "detail": "환전 42종 통화 100% 우대 · 해외 가맹점 결제 수수료 1.2%(국제브랜드 1% + 해외서비스 0.2%) 면제 · 해외 ATM 인출 수수료($3 + 1%) 면제",
+          "limit": "실적 조건 없음 (현지 ATM 운영사 수수료는 별도)"
+        },
+        {
+          "name": "국내 편의점 5% 결제일 할인 [상시]",
+          "detail": "CU·세븐일레븐·GS25·이마트24 (일 1회·월 3회)",
+          "limit": "월 3,000원 (전월 국내 30만원 이상)"
+        },
+        {
+          "name": "국내 후불교통 1% 결제일 할인 [상시]",
+          "detail": "공항철도·버스 포함 국내 후불교통",
+          "limit": "월 3,000원 (전월 국내 30만원 이상)"
+        },
+        {
+          "name": "공항 라운지 무료 [상시]",
+          "detail": "더라운지(The Lounge) 앱 카드 등록 후 전 세계 공항 라운지 본인 이용",
+          "limit": "연 2회 (상·하반기 각 1회, 전월 국내 30만원 이상)"
+        },
+        {
+          "name": "해외 특화 가맹점·대중교통 할인 [프로모션 — 2026-12-31 종료 예정]",
+          "detail": "일본 3대 편의점 5%(월 5,000원), 미국 스타벅스 5%(월 5,000원), 베트남 그랩·롯데마트 5%(각 월 3,000원), 해외 대중교통 컨택리스 1%(월 3,000원) — 2026-12-31까지",
+          "limit": "영역별 월 한도"
+        },
+        {
+          "name": "마스터카드 MTR 캐시백",
+          "detail": "MTR 공식 사이트 카드 등록 후 전 세계 400여 제휴 가맹점 이용 시 최대 10% 캐시백(가맹점별 캐시백 기간 상이)",
+          "limit": "가맹점별 상이"
+        }
       ],
       "limits_summary": "국내 월 최대 6,000원(편의점 3,000 + 후불교통 3,000, 전월 국내 30만원 이상) + 해외 수수료 3종 면제 · 보유한도 USD 50,000 · 결제한도 USD 6,000 · 환전 통화 42종",
       "official_url": "https://www.shinhancard.com/pconts/html/card/travel/travel%5Fcheck.html",
       "official_url_label": "신한카드 — SOL트래블 체크 이용가이드",
       "sources": [
-        {"label": "신한카드 공식 상품 페이지 (SOL트래블 체크)", "url": "https://www.shinhancard.com/pconts/html/card/travel/travel%5Fcheck.html", "kind": "official"},
-        {"label": "신한은행 공식 블로그 — SOL트래블 체크카드 비교", "url": "https://solgit.shinhan.com/sc26080148.html", "kind": "official"}
+        {
+          "label": "신한카드 공식 상품 페이지 (SOL트래블 체크)",
+          "url": "https://www.shinhancard.com/pconts/html/card/travel/travel%5Fcheck.html",
+          "kind": "official"
+        },
+        {
+          "label": "신한은행 공식 블로그 — SOL트래블 체크카드 비교",
+          "url": "https://solgit.shinhan.com/sc26080148.html",
+          "kind": "official"
+        }
       ],
       "unverified": [
         "해외 특화 가맹점 5% 할인·해외 대중교통 컨택리스 1%는 2026-12-31까지 프로모션으로, 2027년 연장 여부는 확인되지 않음(계산에서 제외)",
@@ -364,7 +562,17 @@
         "해외 수수료 면제 1.2%(국제브랜드 1% + 해외서비스 0.2%)를 해외결제 금액에 반영",
         "국내 편의점 5%는 전월 국내 이용금액(월 총액 - 공과금 - 해외결제) 30만원 이상일 때만 적용",
         "국내 후불교통 1%·해외 대중교통 1%·일본/미국/베트남 특화 가맹점 프로모션은 입력 항목과 프로모션 기간을 고려해 계산에서 제외"
-      ]
+      ],
+      "checklist": [
+        "전월 국내 이용금액 30만원 이상 (국내 편의점 5%·후불교통 1%·라운지 연 2회 조건)",
+        "해외 결제 수수료 3종 면제는 실적 조건 없음 — 해외 결제에 사용",
+        "2026-12-31 종료 예정 프로모션(해외 특화 5%·해외 대중교통 1%)은 계산에서 제외됨",
+        "연회비 0원 (캐릭터 플레이트 최초 발급 시 1,000원)"
+      ],
+      "promo": {
+        "label": "해외 특화 가맹점 5%·해외 대중교통 1% 프로모션",
+        "until": "2026-12-31"
+      }
     }
   ],
   "banks": [
@@ -388,23 +596,58 @@
       "official_url": "https://www.kakaobank.com/products/safeboxes",
       "official_url_label": "카카오뱅크 — 세이프박스 상품 안내",
       "sources": [
-        {"label": "카카오뱅크 공식 상품 페이지 (세이프박스)", "url": "https://www.kakaobank.com/products/safeboxes", "kind": "official"},
-        {"label": "카카오뱅크 공지사항 — 세이프박스 개편 안내 (2026-12-10)", "url": "https://kakaobank.com/Corp/News/Notices/view/20446", "kind": "official"},
-        {"label": "카카오뱅크 세이프박스 상품설명서 (요약)", "url": "https://og.kakaobank.io/download/cc8f34d5-004b-47df-b205-25d9034e5cf9", "kind": "official"}
+        {
+          "label": "카카오뱅크 공식 상품 페이지 (세이프박스)",
+          "url": "https://www.kakaobank.com/products/safeboxes",
+          "kind": "official"
+        },
+        {
+          "label": "카카오뱅크 공지사항 — 세이프박스 개편 안내 (2026-12-10)",
+          "url": "https://kakaobank.com/Corp/News/Notices/view/20446",
+          "kind": "official"
+        },
+        {
+          "label": "카카오뱅크 세이프박스 상품설명서 (요약)",
+          "url": "https://og.kakaobank.io/download/cc8f34d5-004b-47df-b205-25d9034e5cf9",
+          "kind": "official"
+        }
       ],
       "unverified": [],
       "verified_on": "2026-12-22",
       "verified_basis": "카카오뱅크 공지사항(세이프박스 개편 2026-12-10, 준법감시인 심의필 26-2684) 및 공식 상품 페이지(2026-12-22 기준, 준법감시인 심의필 26-2501) 확인",
       "caution": "1억원 초과분에만 연 2.70%가 붙고 1억원 이하분은 연 1.80%입니다. 금리쿠폰(최대 +5%p)은 적용 기간·한도가 짧은 이벤트성이라 연 이자 비교에서 제외했습니다.",
       "calc_spec": {
-        "base_tiers": [[100000000, 1.80], [null, 2.70]],
-        "best_tiers": [[100000000, 1.80], [null, 2.70]],
+        "base_tiers": [
+          [
+            100000000,
+            1.8
+          ],
+          [
+            null,
+            2.7
+          ]
+        ],
+        "best_tiers": [
+          [
+            100000000,
+            1.8
+          ],
+          [
+            null,
+            2.7
+          ]
+        ],
         "bonus_condition_label": "우대조건 없음 (금리쿠폰 별도)",
         "bonus_affects_calc": false
       },
       "notes": [
         "금리쿠폰(+0.3~5.0%p, 최대 100만원·31일)은 기간·한도가 짧은 이벤트성 우대라 연 이자 비교에서는 제외",
         "예금자보호법에 따라 1인당 1억원까지(카카오뱅크 다른 보호상품 합산) 보호"
+      ],
+      "checklist": [
+        "카카오뱅크 입출금통장에서 세이프박스로 보관금 이체",
+        "우대조건 없음 — 1억원 이하 연 1.80%, 1억원 초과분 연 2.70%",
+        "금리쿠폰(월 50만원 이상 입금 시 발급)은 기간·한도가 짧아 비교에서 제외"
       ]
     },
     {
@@ -427,23 +670,50 @@
       "official_url": "https://www.tossbank.com/product-service/savings/account",
       "official_url_label": "토스뱅크 — 토스뱅크 통장 상품 안내",
       "sources": [
-        {"label": "토스뱅크 공식 상품 페이지 (토스뱅크 통장)", "url": "https://www.tossbank.com/product-service/savings/account", "kind": "official"},
-        {"label": "토스뱅크 공식 콘텐츠 — 파킹통장·정기예금 비교 (2026-10-14)", "url": "https://www.tossbank.com/articles/emergency-fund", "kind": "official"},
-        {"label": "토스뱅크 공식 콘텐츠 — 토스뱅크 통장 금리 (2026-12-02)", "url": "https://www.tossbank.com/articles/foreigner", "kind": "official"}
+        {
+          "label": "토스뱅크 공식 상품 페이지 (토스뱅크 통장)",
+          "url": "https://www.tossbank.com/product-service/savings/account",
+          "kind": "official"
+        },
+        {
+          "label": "토스뱅크 공식 콘텐츠 — 파킹통장·정기예금 비교 (2026-10-14)",
+          "url": "https://www.tossbank.com/articles/emergency-fund",
+          "kind": "official"
+        },
+        {
+          "label": "토스뱅크 공식 콘텐츠 — 토스뱅크 통장 금리 (2026-12-02)",
+          "url": "https://www.tossbank.com/articles/foreigner",
+          "kind": "official"
+        }
       ],
       "unverified": [],
       "verified_on": "2026-12-22",
       "verified_basis": "토스뱅크 공식 상품 페이지·금리 안내(금리 2026-12-10 현재, 준법감시인 심의필 제2026-2175호; 2026-12-15 금리 공시 재확인)",
       "caution": "조건 없이 전액 연 1.00%로 금리는 낮은 편이지만 이체·자동이체 수수료 면제와 국내 ATM 월 30회 무료가 포함됩니다. 별도 상품 '나눠모으기 통장'은 연 1.40%입니다.",
       "calc_spec": {
-        "base_tiers": [[null, 1.00]],
-        "best_tiers": [[null, 1.00]],
+        "base_tiers": [
+          [
+            null,
+            1.0
+          ]
+        ],
+        "best_tiers": [
+          [
+            null,
+            1.0
+          ]
+        ],
         "bonus_condition_label": "우대조건 없음",
         "bonus_affects_calc": false
       },
       "notes": [
         "같은 은행 '나눠모으기 통장'은 연 1.40%(전액, 매일 복리, 1인 최대 30계좌)이나 대표 수시입출금 통장인 '토스뱅크 통장'으로 비교",
         "토스뱅크 통장은 이체·자동이체 수수료 면제, 국내 ATM 월 30회 면제"
+      ],
+      "checklist": [
+        "토스뱅크 통장 개설 (만 14세 이상 실명 개인, 1인 1계좌)",
+        "우대조건 없음 — 금액 제한 없이 연 1.00%",
+        "'나눠모으기 통장'(연 1.40%)과 헷갈리지 않기"
       ]
     },
     {
@@ -466,8 +736,16 @@
       "official_url": "https://kbthink.com/saving-guide/parking-account.html",
       "official_url_label": "KB Think — 모니모 KB 매일이자 통장 안내",
       "sources": [
-        {"label": "KB Think (KB국민은행 공식 콘텐츠) — 파킹통장 안내", "url": "https://kbthink.com/saving-guide/parking-account.html", "kind": "official"},
-        {"label": "KB국민은행 상품공시 — 모니모 KB 매일이자 통장 재판매 (2025-10-21)", "url": "https://obank.kbstar.com/quics?articleClass=2&articleId=141427&bbsMode=view&boardId=669&compId=b058336&page=C020722", "kind": "official"}
+        {
+          "label": "KB Think (KB국민은행 공식 콘텐츠) — 파킹통장 안내",
+          "url": "https://kbthink.com/saving-guide/parking-account.html",
+          "kind": "official"
+        },
+        {
+          "label": "KB국민은행 상품공시 — 모니모 KB 매일이자 통장 재판매 (2025-10-21)",
+          "url": "https://obank.kbstar.com/quics?articleClass=2&articleId=141427&bbsMode=view&boardId=669&compId=b058336&page=C020722",
+          "kind": "official"
+        }
       ],
       "unverified": [
         "KB국민은행 상품공시(2025-10-21 재판매, 유효 2025-10-21~2027-09-30)와 KB Think 파킹통장 안내(2026-05-26 업데이트) 모두 최고 4.0%·200만원 이하·우대 3.9%p로 일치. 다만 2026-12-22 기준 KB 앱 가입 화면의 당일 고시·판매 잔여 한도(102.5만좌)는 별도 확인 필요",
@@ -477,8 +755,22 @@
       "verified_basis": "KB Think 파킹통장 안내(2026-05-26 업데이트, 준법감시인 심의필 제2026-2333호, 2026-05-28~2027-05-27) 및 KB국민은행 상품공시(2025-10-21 재판매) 확인",
       "caution": "최고 연 4.00%는 우대조건 3종을 모두 채우고 최초 가입 1년 이내일 때 200만원 이하에만 적용됩니다. 1년 초과~3년은 최고 2.00%, 3년 초과는 1.10%로 내려가고 해지 후 재가입하면 우대금리가 없습니다.",
       "calc_spec": {
-        "base_tiers": [[null, 0.10]],
-        "best_tiers": [[2000000, 4.00], [null, 0.10]],
+        "base_tiers": [
+          [
+            null,
+            0.1
+          ]
+        ],
+        "best_tiers": [
+          [
+            2000000,
+            4.0
+          ],
+          [
+            null,
+            0.1
+          ]
+        ],
         "bonus_condition_label": "모니모 앱 최초 가입·1년 이내 + 자동이체·마케팅 동의 충족 시",
         "bonus_affects_calc": true
       },
@@ -486,6 +778,12 @@
         "우대조건 충족 시나리오는 '최초 가입 1년 이내 + 자동이체 3건 + 마케팅 동의' 모두 충족을 가정(최고 4.00%)",
         "1년 초과~3년 이내는 최고 2.00%, 3년 초과는 최고 1.10%로 내려감",
         "예금자보호 1인당 1억원까지(KB국민은행 다른 보호상품 합산)"
+      ],
+      "checklist": [
+        "모니모 앱에서 '최초 가입' — 가입 1년 이내만 2.90%p 우대",
+        "자동이체 등록: 삼성카드·삼성생명·삼성화재 건당 0.20%p (최대 3건, 0.60%p)",
+        "KB 개인(신용)정보 동의(문자 필수) + 모니모 광고성 정보 수신 동의 (0.40%p)",
+        "우대금리는 200만원 이하에만 적용 — 초과분은 기본금리"
       ]
     },
     {
@@ -508,9 +806,21 @@
       "official_url": "https://img.shinhan.com/sbank2016/seol/20240416000000490002LC000030.PDF?1737127235833=",
       "official_url_label": "신한은행 — 신한 슈퍼SOL 통장 상품설명서 (2025-01-18 기준 PDF)",
       "sources": [
-        {"label": "신한은행 공식 상품설명서 (2025-01-18 고시 PDF)", "url": "https://img.shinhan.com/sbank2016/seol/20240416000000490002LC000030.PDF?1737127235833=", "kind": "official"},
-        {"label": "신한은행 공식 상품 페이지 (신한 슈퍼SOL)", "url": "https://www.shinhan.com", "kind": "official"},
-        {"label": "신한은행 공식 블로그 — SOL트래블 체크카드 비교 (2026-09-23)", "url": "https://solgit.shinhan.com/sc26080148.html", "kind": "official"}
+        {
+          "label": "신한은행 공식 상품설명서 (2025-01-18 고시 PDF)",
+          "url": "https://img.shinhan.com/sbank2016/seol/20240416000000490002LC000030.PDF?1737127235833=",
+          "kind": "official"
+        },
+        {
+          "label": "신한은행 공식 상품 페이지 (신한 슈퍼SOL)",
+          "url": "https://www.shinhan.com",
+          "kind": "official"
+        },
+        {
+          "label": "신한은행 공식 블로그 — SOL트래블 체크카드 비교 (2026-09-23)",
+          "url": "https://solgit.shinhan.com/sc26080148.html",
+          "kind": "official"
+        }
       ],
       "unverified": [
         "우대이자 적용 구간: 확인 가능한 최신 공식 상품설명서(2025-01-18 고시 PDF, 준법감시인 사전심사필 제2025-10119-1호 2025-01-18~2026-01-17)는 300만원 이하 — 이후 공식 개정 고시본은 확인하지 못함. 2026-11-27 나무위키는 '200만원 이하·판매종료 표시'로 기재하고 2026-12-13 비교 글도 신한은행 개인 파킹 상품에서 슈퍼SOL을 제외 — 200만원 변경·판매종료 여부는 앱에서 확인 필요. 계산은 공식 PDF 300만원 기준",
@@ -521,8 +831,22 @@
       "verified_basis": "신한은행 공식 상품설명서 PDF(2025-01-18 현재, 준법감시인 사전심사필 제2025-10119-1호) 확인 — 이후 개정 고시본 미확인",
       "caution": "우대이자 구간이 300만원 이하(공식 상품설명서 2025-01-18 기준)이고 20만좌 한정 판매로 현재 신규 가입 가능 여부가 불확실합니다. 그룹 거래 2개 이상 + 첫 거래 우대(1년)까지 모두 충족해야 최고 2.50%입니다.",
       "calc_spec": {
-        "base_tiers": [[null, 0.10]],
-        "best_tiers": [[3000000, 2.00], [null, 0.10]],
+        "base_tiers": [
+          [
+            null,
+            0.1
+          ]
+        ],
+        "best_tiers": [
+          [
+            3000000,
+            2.0
+          ],
+          [
+            null,
+            0.1
+          ]
+        ],
         "bonus_condition_label": "신한금융그룹 거래 2개 이상 충족 시 (첫 거래 우대 0.5%p는 1년 한정으로 계산 제외)",
         "bonus_affects_calc": true
       },
@@ -530,6 +854,12 @@
         "계산의 우대조건 충족 시나리오는 신한금융그룹 거래 2개 이상 충족(기본 0.10% + 1.90%p = 2.00%)을 반영",
         "신규 첫 거래 고객은 1년간 +0.50%p(최고 2.50%) — 계산에서는 제외",
         "예금자보호 1인당 1억원까지(2025-09-01 시행)"
+      ],
+      "checklist": [
+        "신한금융그룹 거래 1개(1.40%p) 또는 2개 이상(1.90%p): 신한카드 결제계좌·신한투자증권·신한라이프",
+        "신한은행 입출금 통장 첫 거래 우대 0.50%p (가입일부터 1년)",
+        "우대금리 구간 300만원 이하 (공식 상품설명서 2025-01-18 기준) · 판매한도 20만좌",
+        "가입 전 신한 슈퍼SOL 앱에서 판매중·금리 구간 재확인"
       ]
     },
     {
@@ -552,8 +882,16 @@
       "official_url": "https://kebhana.com/cont/mall/mall08/mall0801/mall080103/1497693_115188.jsp",
       "official_url_label": "하나은행 — 달달 하나 통장 상품 안내",
       "sources": [
-        {"label": "하나은행 공식 상품 페이지 (달달 하나 통장)", "url": "https://kebhana.com/cont/mall/mall08/mall0801/mall080103/1497693_115188.jsp", "kind": "official"},
-        {"label": "하나은행 상품공시실 — 입출금이 자유로운 예금 목록", "url": "https://hanabank.com/cont/mall/mall09/mall0902/mall090203/index.jsp", "kind": "official"}
+        {
+          "label": "하나은행 공식 상품 페이지 (달달 하나 통장)",
+          "url": "https://kebhana.com/cont/mall/mall08/mall0801/mall080103/1497693_115188.jsp",
+          "kind": "official"
+        },
+        {
+          "label": "하나은행 상품공시실 — 입출금이 자유로운 예금 목록",
+          "url": "https://hanabank.com/cont/mall/mall09/mall0902/mall090203/index.jsp",
+          "kind": "official"
+        }
       ],
       "unverified": [
         "우대금리 1.90%는 하나은행 공식 상품 페이지(2026-01-14 현재, 세전)와 이벤트 페이지(2026-03-05 기준, 최고 연 2.00%)에서 동일하게 확인. 상품공시 기준일 2025-09-01·유효기간 2025-08-26~2027-08-25 — 변동금리이므로 가입 전 앱 고시 재확인 필요"
@@ -562,14 +900,33 @@
       "verified_basis": "하나은행 공식 상품 페이지(우대금리 2026-01-14 현재) 및 상품공시(준법감시인 심의필 제2025-상품공시-747호, 유효 2025-08-26~2027-08-25) 확인",
       "caution": "급여이체 월 50만원 이상(4대 연금·보훈·산재연금은 금액 무관)이 매월 충족돼야 200만원 이하에 연 1.90%p 우대가 붙습니다. 우대 미충족 시 기본금리 0.10%만 적용됩니다.",
       "calc_spec": {
-        "base_tiers": [[null, 0.10]],
-        "best_tiers": [[2000000, 2.00], [null, 0.10]],
+        "base_tiers": [
+          [
+            null,
+            0.1
+          ]
+        ],
+        "best_tiers": [
+          [
+            2000000,
+            2.0
+          ],
+          [
+            null,
+            0.1
+          ]
+        ],
         "bonus_condition_label": "급여이체(월 50만원 이상) 또는 공적연금 입금 시",
         "bonus_affects_calc": true
       },
       "notes": [
         "급여이체 실적은 월 50만원 이상이어야 하며, 급여성 적요·급여코드·등록 급여일 전후 1영업일 입금을 인정",
         "2026-04-01~12-31 신규 가입·급여 수령 고객 대상 월 5,000원 쿠폰(최대 12회) 이벤트는 계산에서 제외"
+      ],
+      "checklist": [
+        "급여이체 월 50만원 이상(급여성 적요·등록 급여일 전후 1영업일) 또는 공적연금 입금",
+        "우대금리 1.90%p는 200만원 이하에만 적용 (초과분 기본금리)",
+        "우대 충족 시 다음 달부터 수수료 무제한 면제"
       ]
     },
     {
@@ -592,16 +949,42 @@
       "official_url": "https://www.kbanknow.com/web/product/deposit/plusbox",
       "official_url_label": "케이뱅크 — 플러스박스 상품 안내",
       "sources": [
-        {"label": "케이뱅크 공식 상품 페이지 (플러스박스)", "url": "https://www.kbanknow.com/web/product/deposit/plusbox", "kind": "official"},
-        {"label": "케이뱅크 공식 상품안내 목록", "url": "https://www.kbanknow.com/web/product/info/list?tab=", "kind": "official"}
+        {
+          "label": "케이뱅크 공식 상품 페이지 (플러스박스)",
+          "url": "https://www.kbanknow.com/web/product/deposit/plusbox",
+          "kind": "official"
+        },
+        {
+          "label": "케이뱅크 공식 상품안내 목록",
+          "url": "https://www.kbanknow.com/web/product/info/list?tab=",
+          "kind": "official"
+        }
       ],
       "unverified": [],
       "verified_on": "2026-12-22",
       "verified_basis": "케이뱅크 공식 상품 페이지(적용금리 조회기준일 2026-12-17, 준법감시인 심의필 2026-990 유효 2027-05-25) 확인",
       "caution": "5천만원 이하분은 연 1.81%로 카카오뱅크 세이프박스(1.80%)와 차이가 0.01%p뿐이고, 5천만원 초과분에만 연 2.50%가 적용됩니다. 급여이체·결제성 계좌 등록이 불가합니다.",
       "calc_spec": {
-        "base_tiers": [[50000000, 1.81], [null, 2.50]],
-        "best_tiers": [[50000000, 1.81], [null, 2.50]],
+        "base_tiers": [
+          [
+            50000000,
+            1.81
+          ],
+          [
+            null,
+            2.5
+          ]
+        ],
+        "best_tiers": [
+          [
+            50000000,
+            1.81
+          ],
+          [
+            null,
+            2.5
+          ]
+        ],
         "bonus_condition_label": "우대조건 없음 (5천만원 초과분은 연 2.50%)",
         "bonus_affects_calc": false
       },
@@ -610,6 +993,11 @@
         "5천만원 초과분 금리는 2026-12-09 연 2.20%에서 연 2.50%로 인상됨(2026-11 비교 시 2.20%)",
         "비과세종합저축 가입 불가, 결제성 계좌이체 등록 불가",
         "예금자보호 1인당 1억원까지(케이뱅크 다른 보호상품 합산)"
+      ],
+      "checklist": [
+        "케이뱅크 입출금통장 개설 후 플러스박스 연결 (1인 최대 10계좌)",
+        "우대조건 없음 — 5천만원 이하 연 1.81%, 초과분 연 2.50%",
+        "급여이체·결제성 계좌 등록 불가 — 입출금은 연결 통장으로"
       ]
     }
   ]

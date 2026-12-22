@@ -15,6 +15,7 @@ from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP_DIR / "scripts"))
+sys.path.insert(0, str(APP_DIR))
 
 import calc  # noqa: E402
 
@@ -96,6 +97,15 @@ const Calculator = require(path.join(process.argv[3], 'static', 'calculator.js')
 const out = {
   cards: input.cardScenarios.map(s => Calculator.calcCards(s, input.cards)),
   banks: input.bankScenarios.map(s => Calculator.calcBanks(s, input.banks)),
+  scenarios: Calculator.SCENARIOS,
+  wallets: Calculator.SCENARIOS.map(s => Calculator.calcWallet(s.card, s.bank, input.cards, input.banks)),
+  query: {
+    cardParsed: Calculator.parseCardQuery('?total=800000&utility=abc&mart=99999999&fuel=100000'),
+    cardBuilt: Calculator.buildCardQuery({total: 800000, utility: 100000, fuel: 0, mart: 100000, convenience: 50000, overseas: 400000, mileValue: 10, fuelPrice: 1700}),
+    bankParsed: Calculator.parseBankQuery('?principal=2000000&months=12&prefer=0'),
+    bankBad: Calculator.parseBankQuery('?principal=-5&months=0&prefer=maybe'),
+    bankBuilt: Calculator.buildBankQuery({principal: 2000000, months: 12, prefer: false})
+  }
 };
 fs.writeFileSync(process.argv[4], JSON.stringify(out));
 """
@@ -146,6 +156,8 @@ def main() -> int:
                         failures.append(f"card parity {sc} {a['slug']} {f}: py={a[f]} js={b[f]}")
                 if json.dumps(strip_float(a["lines"]), ensure_ascii=False) != json.dumps(b["lines"], ensure_ascii=False):
                     failures.append(f"card lines parity {sc} {a['slug']}: py={a['lines']} js={b['lines']}")
+                if a["conditionRank"] != b["conditionRank"] or a["gap"] != b["gap"]:
+                    failures.append(f"card gap parity {sc} {a['slug']}: py={a['conditionRank']}/{a['gap']} js={b['conditionRank']}/{b['gap']}")
             if py["bestSlug"] != jsr["bestSlug"] or py["aiTopSlug"] != jsr["aiTopSlug"]:
                 failures.append(f"card best/aiTop {sc}: py={py['bestSlug']}/{py['aiTopSlug']} js={jsr['bestSlug']}/{jsr['aiTopSlug']}")
         for i, sc in enumerate(BANK_SCENARIOS):
@@ -157,9 +169,46 @@ def main() -> int:
                         failures.append(f"bank parity {sc} {a['slug']} {f}: py={a[f]} js={b[f]}")
                 if bool(a["bonusApplied"]) != bool(b["bonusApplied"]):
                     failures.append(f"bank bonusApplied parity {sc} {a['slug']}")
+                if a["conditionRank"] != b["conditionRank"] or a["gap"] != b["gap"]:
+                    failures.append(f"bank gap parity {sc} {a['slug']}: py={a['conditionRank']}/{a['gap']} js={b['conditionRank']}/{b['gap']}")
             if py["bestSlug"] != jsr["bestSlug"] or py["aiTopSlug"] != jsr["aiTopSlug"]:
                 failures.append(f"bank best/aiTop {sc}: py={py['bestSlug']}/{py['aiTopSlug']} js={jsr['bestSlug']}/{jsr['aiTopSlug']}")
         print(f"[ok] JS-Python parity: cards {len(CARD_SCENARIOS)} scenarios, banks {len(BANK_SCENARIOS)} scenarios")
+
+        # --- 1b) 미니 검산기 상황 칩(4종) × 통합 지갑 → Python↔JS 일치 ---------------------------------
+        import build as ssg  # noqa: PLC0415
+        if json.dumps(js["scenarios"], ensure_ascii=False, sort_keys=True) != json.dumps(ssg.MINI_SCENARIOS, ensure_ascii=False, sort_keys=True):
+            failures.append("SCENARIOS: calculator.js 와 build.py MINI_SCENARIOS 가 다릅니다")
+        for i, sc in enumerate(ssg.MINI_SCENARIOS):
+            c = calc.calc_cards(sc["card"], cards)
+            b = calc.calc_banks(sc["bank"], banks)
+            w = js["wallets"][i]
+            ai_total = c["aiTopNet"] + b["aiTopNet"]
+            best_total = c["bestNet"] + b["bestNet"]
+            if w["card"]["bestSlug"] != c["bestSlug"] or w["bank"]["bestSlug"] != b["bestSlug"]:
+                failures.append(f"wallet {sc['id']} best slug: py={c['bestSlug']}/{b['bestSlug']} js={w['card']['bestSlug']}/{w['bank']['bestSlug']}")
+            if w["aiTotal"] != ai_total or w["bestTotal"] != best_total or w["diff"] != best_total - ai_total:
+                failures.append(f"wallet {sc['id']} total: py={ai_total}/{best_total} js={w['aiTotal']}/{w['bestTotal']}")
+        print(f"[ok] 미니 검산기 시나리오 {len(ssg.MINI_SCENARIOS)}종 · 통합 지갑 Python↔JS 일치")
+
+        # --- 1c) URL 쿼리 저장·복원 -----------------------------------------------
+        q = js["query"]
+        cp = q["cardParsed"]
+        if not cp.get("hasState") or set(cp.get("invalid", [])) != {"utility", "mart"}:
+            failures.append(f"parseCardQuery invalid: {cp.get('invalid')}")
+        if cp["input"].get("total") != 800000 or cp["input"].get("mart") != 1500000 or cp["input"].get("fuel") != 100000 or "utility" in cp["input"]:
+            failures.append(f"parseCardQuery input: {cp['input']}")
+        if q["cardBuilt"] != "total=800000&utility=100000&fuel=0&mart=100000&convenience=50000&overseas=400000&mileValue=10&fuelPrice=1700":
+            failures.append(f"buildCardQuery: {q['cardBuilt']}")
+        bp = q["bankParsed"]
+        if not bp.get("hasState") or bp["input"].get("principal") != 2000000 or bp["input"].get("prefer") is not False:
+            failures.append(f"parseBankQuery: {bp}")
+        bb2 = q["bankBad"]
+        if set(bb2.get("invalid", [])) != {"principal", "months", "prefer"}:
+            failures.append(f"parseBankQuery invalid: {bb2.get('invalid')}")
+        if q["bankBuilt"] != "principal=2000000&months=12&prefer=0":
+            failures.append(f"buildBankQuery: {q['bankBuilt']}")
+        print("[ok] URL 쿼리 저장·복원(잘못된 값·범위 밖 값 처리 포함)")
 
     # --- 2) 손계산 기대값 ---------------------------------------------------------
     # 기본 카드 시나리오: 월 120만 / 공과금 15만 / 주유 30만 / 마트 25만 / 편의점 10만 / 해외 15만 / 기타 20만
@@ -184,6 +233,11 @@ def main() -> int:
         failures.append(f"default aiTop: expected shinhan-mr-life, got {d['aiTopSlug']}")
     if by["shinhan-deep-oil"]["diff"] != 185000:
         failures.append(f"default deep-oil diff: expected 185000, got {by['shinhan-deep-oil']['diff']}")
+    # AI 순위 vs 내 조건 실제 순위 갭
+    if (by["shinhan-deep-oil"]["conditionRank"], by["shinhan-deep-oil"]["gap"]) != (1, 1):
+        failures.append(f"default gap deep-oil: {by['shinhan-deep-oil']['conditionRank']}/{by['shinhan-deep-oil']['gap']}")
+    if (by["shinhan-mr-life"]["conditionRank"], by["shinhan-mr-life"]["gap"]) != (2, -1):
+        failures.append(f"default gap mr-life: {by['shinhan-mr-life']['conditionRank']}/{by['shinhan-mr-life']['gap']}")
 
     # 기본 은행 시나리오: 1,000만원 · 12개월 · 우대조건 충족
     b = calc.calc_banks(None, banks)
@@ -203,6 +257,10 @@ def main() -> int:
                 failures.append(f"default bank {slug} {k}: expected {v}, got {r[k]}")
     if b["bestSlug"] != "k-bank":
         failures.append(f"default bank best: expected k-bank, got {b['bestSlug']}")
+    if (bby["k-bank"]["conditionRank"], bby["k-bank"]["gap"]) != (1, 5):
+        failures.append(f"default gap k-bank: {bby['k-bank']['conditionRank']}/{bby['k-bank']['gap']}")
+    if (bby["kakao-bank"]["conditionRank"], bby["kakao-bank"]["gap"]) != (2, -1):
+        failures.append(f"default gap kakao-bank: {bby['kakao-bank']['conditionRank']}/{bby['kakao-bank']['gap']}")
 
     # 200만원 · 12개월 · 우대 충족 → KB 4.0% 200만원: 세전 80,000 / 세후 67,680
     b2 = {r["slug"]: r for r in calc.calc_banks({"principal": 2000000, "months": 12, "prefer": True}, banks)["results"]}
