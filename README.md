@@ -245,10 +245,13 @@ Base URL: `https://www.genrank.com/api/v2` · 인증: `Authorization: Bearer <GE
 
 ## 8. 배포 메모
 
+- **라이브 배포 (GitHub Pages, 2026-12-22)**: <https://chosun8do40-sudo.github.io/ai-rank-receipt/>
+  (소스 저장소: <https://github.com/chosun8do40-sudo/ai-rank-receipt> — `main` 소스 + `gh-pages` 정적 산출물)
 - **Cloudflare Pages**: 루트 `genrank_c15/app`, Build command `python3 build.py`, Output directory `dist`,
   환경변수 `SITE_URL=https://<project>.pages.dev`
 - **Vercel**: Framework "Other", Build command `python3 build.py`, Output directory `dist`, 환경변수 `SITE_URL`
 - **GitHub Pages**: `dist/` 를 `gh-pages` 브랜치 루트로 올리고(또는 Pages artifact) `SITE_URL=https://<user>.github.io/<repo> BASE_PATH=/<repo>` 로 다시 빌드합니다. 저장소 Settings → Pages 의 Source 를 `gh-pages` / `/` 로 지정합니다.
+  이번 배포 빌드 명령: `SITE_URL="https://chosun8do40-sudo.github.io/ai-rank-receipt" BASE_PATH="/ai-rank-receipt" python3 build.py`
 - `robots.txt` 는 `Allow: /`, `sitemap.xml` 에 15개 URL, `.nojekyll` 포함(밑줄 폴더 문제 방지)
 - 배포 후에는 Search Console 등에 `sitemap.xml` 제출 권장.
 
