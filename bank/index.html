@@ -23,7 +23,7 @@
 <meta name="twitter:image" content="https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-bank.png">
 <meta name="twitter:image:alt" content="예치금 오추천 손실액 영수증 — 내 예치금으로 AI 1위 파킹통장 검산·손익분기점 | AI 오추천 손실액 영수증">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css?v=2026-12-22e">
+<link rel="stylesheet" href="../assets/style.css?v=2026-12-22f">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "예치금 오추천 손실액 영수증", "url": "https://chosun8do40-sudo.github.io/ai-rank-receipt/bank/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": "ko-KR", "image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-bank.png", "description": "예치금·기간·우대조건을 입력하면 GenRank 은행 Top 6 파킹통장의 세후 실수령 이자와 AI 1위 대비 차액·손익분기점을 계산"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "AI 오추천 손실액 영수증", "item": "https://chosun8do40-sudo.github.io/ai-rank-receipt/"}, {"@type": "ListItem", "position": 2, "name": "예치금 오추천 손실액 영수증", "item": "https://chosun8do40-sudo.github.io/ai-rank-receipt/bank/"}]}</script>
 </head>
@@ -317,14 +317,16 @@
     if (m && msg) m.textContent = msg;
   };
   window.setTimeout(function () {
-    if (!window.__c15ready) window.__c15fail('계산 스크립트 응답이 지연되고 있습니다(3초 이상). 네트워크 상태를 확인하고 다시 시도해 주세요.');
+    var slowDemo = false;
+    try { slowDemo = /[?&]slow=1(&|$)/.test(String(location.search || '')); } catch (e) { slowDemo = false; }
+    if (!window.__c15ready) window.__c15fail('계산 스크립트 응답이 지연되고 있습니다(3초 이상). 네트워크 상태를 확인하고 다시 시도해 주세요.' + (slowDemo ? ' (?slow=1 지연 테스트 데모 — 잠시 후 자동으로 다시 계산됩니다)' : ''));
   }, 3000);
   window.addEventListener('error', function (ev) {
     if (ev && ev.target && ev.target.tagName === 'SCRIPT') window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.');
   }, true);
 })();
 </script>
-<script src="../assets/calculator.js?v=2026-12-22e" onerror="window.__c15fail && window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.')"></script>
+<script src="../assets/calculator.js?v=2026-12-22f" onerror="window.__c15fail && window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.')"></script>
 <script>
 (function () {
   var data;
@@ -360,10 +362,12 @@
   function c15ChecksCount() {
     var out = document.querySelector('[data-out="ckCount"]');
     if (!out) return;
-    var group = null;
-    Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) { if (!g.hidden) group = g; });
-    if (!group) { out.textContent = ''; return; }
-    var boxes = Array.prototype.slice.call(group.querySelectorAll('[data-ck]'));
+    var boxes = [];
+    Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) {
+      if (g.hidden) return;
+      Array.prototype.slice.call(g.querySelectorAll('[data-ck]')).forEach(function (b) { boxes.push(b); });
+    });
+    if (!boxes.length) { out.textContent = ''; return; }
     var done = boxes.filter(function (b) { return b.checked; }).length;
     out.textContent = '· ' + done + ' / ' + boxes.length + ' 확인';
   }
@@ -383,12 +387,13 @@
     });
     c15ChecksApply();
   }
-  function c15ShowGroup(slug) {
+  function c15ShowGroup(slugs) {
+    if (typeof slugs === 'string') slugs = [slugs];
     var title = '';
     Array.prototype.slice.call(document.querySelectorAll('[data-ck-group]')).forEach(function (g) {
-      var show = g.getAttribute('data-ck-group') === slug;
+      var show = slugs.indexOf(g.getAttribute('data-ck-group')) >= 0;
       g.hidden = !show;
-      if (show) title = g.getAttribute('data-ck-label') || '';
+      if (show && !title) title = g.getAttribute('data-ck-label') || '';
     });
     var t = document.querySelector('[data-out="ckTitle"]');
     if (t) t.textContent = title || '이 조건 1위 상품';
@@ -441,6 +446,9 @@
     try { return new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date()); } catch (e) { return ''; }
   }
 
+  var slowMode = false;
+  try { slowMode = typeof location !== 'undefined' && /[?&]slow=1(&|$)/.test(String(location.search || '')); } catch (e) { slowMode = false; }
+  function start() {
   c15BindActions(function () {
     if (typeof location === 'undefined') return '';
     return location.origin + location.pathname + '?' + Calculator.buildBankQuery(last ? last.input : {});
@@ -570,11 +578,11 @@
       c15ShowGroup(out.bestSlug);
       fillPrint(out);
       if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {
-        history.replaceState(null, '', location.pathname + '?' + Calculator.buildBankQuery(out.input) + location.hash);
+        history.replaceState(null, '', location.pathname + (emptyDemo ? '?empty=1' : '?' + Calculator.buildBankQuery(out.input)) + location.hash);
       }
     }
-    // 주소(쿼리스트링)에 저장된 내 조건 복원
-    var restored = false, invalid = [];
+    // 주소(쿼리스트링)에 저장된 내 조건 복원 (+ ?empty=1 빈 입력 상태 데모)
+    var restored = false, invalid = [], emptyDemo = false;
     if (typeof location !== 'undefined' && location.search) {
       var q = Calculator.parseBankQuery(location.search);
       if (q.hasState) {
@@ -588,10 +596,18 @@
         restored = true;
         invalid = q.invalid || [];
       }
+      if (/[?&]empty=1(&|$)/.test(String(location.search || ''))) {
+        var pn = document.querySelector('[data-num="principal"]');
+        var pr = document.querySelector('[data-range="principal"]');
+        if (pn) pn.value = 0;
+        if (pr) pr.value = 0;
+        restored = true;
+        emptyDemo = true;
+      }
     }
-    nums.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
-    ranges.forEach(function (el) { el.addEventListener('input', function () { sync(el); render(); }); });
-    if (preferEl) preferEl.addEventListener('change', render);
+    nums.forEach(function (el) { el.addEventListener('input', function () { sync(el); if (emptyDemo) emptyDemo = false; render(); }); });
+    ranges.forEach(function (el) { el.addEventListener('input', function () { sync(el); if (emptyDemo) emptyDemo = false; render(); }); });
+    if (preferEl) preferEl.addEventListener('change', function () { if (emptyDemo) emptyDemo = false; render(); });
     Array.prototype.slice.call(document.querySelectorAll('[data-principal]')).forEach(function (btn) {
       btn.addEventListener('click', function () {
         var v = btn.getAttribute('data-principal');
@@ -599,6 +615,7 @@
         var r = document.querySelector('[data-range="principal"]');
         if (n) n.value = v;
         if (r) r.value = v;
+        if (emptyDemo) emptyDemo = false;
         render();
       });
     });
@@ -610,6 +627,7 @@
         document.querySelector('[data-num="months"]').value = dd.months;
         document.querySelector('[data-range="months"]').value = dd.months;
         if (preferEl) preferEl.checked = dd.prefer;
+        emptyDemo = false;
         render();
       });
     });
@@ -619,13 +637,21 @@
       var rm = document.querySelector('[data-out="restoreMsg"]');
       if (rm) {
         rm.hidden = false;
-        rm.textContent = '주소에 저장된 내 조건을 불러왔습니다.' + (invalid.length ? ' (읽을 수 없는 값 ' + invalid.length + '개는 기본값으로 채움: ' + invalid.join(', ') + ')' : ' 아래 입력값과 숫자를 확인하세요.');
+        rm.textContent = emptyDemo
+          ? '빈 입력 상태 데모(?empty=1) — 예치금을 0원으로 두었습니다. 아래 숫자를 올리거나 기본 시나리오 버튼을 누르면 바로 다시 계산합니다.'
+          : ('주소에 저장된 내 조건을 불러왔습니다.' + (invalid.length ? ' (읽을 수 없는 값 ' + invalid.length + '개는 기본값으로 채움: ' + invalid.join(', ') + ')' : ' 아래 입력값과 숫자를 확인하세요.'));
       }
     }
-    if (typeof window !== 'undefined') window.__c15ready = true;
+    if (typeof window !== 'undefined') {
+      window.__c15ready = true;
+      var le = document.querySelector('[data-out="loadErr"]');
+      if (le) le.hidden = true;
+    }
   } catch (err) {
     c15Fail(err && err.message ? err.message : '알 수 없는 오류');
   }
+  }
+  if (slowMode) { setTimeout(start, 3600); } else { start(); }
 })();
 </script>
 </main>
