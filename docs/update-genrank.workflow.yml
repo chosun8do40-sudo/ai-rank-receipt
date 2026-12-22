@@ -44,8 +44,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: 테스트 의존성 설치 (lxml)
-        run: python3 -m pip install --quiet lxml
+      - name: 테스트·OG 이미지 의존성 설치 (lxml, pillow) + 한글 폰트
+        run: |
+          python3 -m pip install --quiet lxml pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
 
       - name: GenRank API v2 스냅샷 갱신
         env:

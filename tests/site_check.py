@@ -5,8 +5,11 @@
 """
 from __future__ import annotations
 
+import csv
+import io
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -72,6 +75,8 @@ def main() -> int:
     titles: dict[str, str] = {}
     descs: dict[str, str] = {}
     canonicals: set[str] = set()
+    og_images: dict[str, str] = {}
+    og_png_info: dict[str, tuple[int, int, int]] = {}
 
     for f in html_files:
         rel = f.relative_to(DIST).as_posix()
@@ -104,8 +109,7 @@ def main() -> int:
         if not tree.xpath('.//head/meta[@name="twitter:card"]/@content'):
             failures.append(f"{rel}: twitter:card 없음")
         og_image = tree.xpath('.//head/meta[@property="og:image"]/@content')
-        if og_image and not og_image[0].endswith("/og-image.png"):
-            failures.append(f"{rel}: og:image 가 og-image.png 가 아님: {og_image[0]}")
+        tw_image = tree.xpath('.//head/meta[@name="twitter:image"]/@content')
         can = tree.xpath('.//head/link[@rel="canonical"]/@href')
         if not can:
             failures.append(f"{rel}: canonical 없음")
@@ -114,6 +118,47 @@ def main() -> int:
                 canonicals.add(can[0])
             if not can[0].startswith(ssg.SITE_URL):
                 failures.append(f"{rel}: canonical 이 SITE_URL 밖: {can[0]}")
+        if is_404:
+            if not og_image or not og_image[0].endswith("/og-image.png"):
+                failures.append(f"{rel}: 404 og:image 가 기본 og-image.png 가 아님: {og_image}")
+        elif can:
+            page_path = can[0][len(ssg.SITE_URL):] if can[0].startswith(ssg.SITE_URL) else path_for_url
+            expected_rel = ssg.og_image_rel_path(page_path)
+            expected_og = ssg.SITE_URL + "/" + expected_rel
+            if not og_image:
+                failures.append(f"{rel}: og:image 없음")
+            elif og_image[0] != expected_og:
+                failures.append(f"{rel}: og:image 불일치 {og_image[0]} != {expected_og}")
+            if not tw_image or tw_image[0] != (og_image[0] if og_image else ""):
+                failures.append(f"{rel}: twitter:image 가 og:image 와 다름")
+            og_images[page_path] = og_image[0] if og_image else ""
+            og_file = DIST / expected_rel
+            if not og_file.exists():
+                failures.append(f"{rel}: og:image 파일 없음 {expected_rel}")
+            else:
+                png_head = og_file.read_bytes()[:24]
+                if png_head[:8] != b"\x89PNG\r\n\x1a\n":
+                    failures.append(f"{rel}: og:image 가 PNG 가 아님 {expected_rel}")
+                else:
+                    w, h = struct.unpack(">II", png_head[16:24])
+                    og_png_info[page_path] = (w, h, og_file.stat().st_size)
+                    if (w, h) != (1200, 630):
+                        failures.append(f"{rel}: og:image 크기 {w}×{h} (1200×630 기대) {expected_rel}")
+                    if og_file.stat().st_size < 3000:
+                        failures.append(f"{rel}: og:image 파일이 너무 작음 {expected_rel} ({og_file.stat().st_size}B)")
+            # JSON-LD 객체에 페이지별 image 가 들어갔는지
+            ld_imgs = []
+            for ld_el in tree.xpath('.//script[@type="application/ld+json"]'):
+                try:
+                    obj = json.loads(ld_el.text or "")
+                except Exception:  # noqa: BLE001
+                    continue
+                if isinstance(obj, dict) and obj.get("image"):
+                    ld_imgs.append(obj["image"])
+            if ld_imgs and expected_og not in ld_imgs:
+                failures.append(f"{rel}: JSON-LD image 가 페이지별 og:image({expected_og}) 와 다름: {ld_imgs[:2]}")
+            if not ld_imgs:
+                failures.append(f"{rel}: JSON-LD image 없음")
         if tree.xpath('.//meta[@name="robots" and contains(@content, "noindex")]'):
             failures.append(f"{rel}: noindex 금지")
         if tree.get("lang") != "ko":
@@ -149,6 +194,12 @@ def main() -> int:
             elif raw_url.startswith("//"):
                 failures.append(f"{rel}: 프로토콜 상대 경로 '{raw_url}' 사용")
 
+        # 3-2) 전 페이지 공통: 1급 내비게이션에 AI 인용 편향 역추적(/bias/) 링크
+        if not re.search(r'href="[^"]*bias/"', raw):
+            failures.append(f"{rel}: 내비게이션에 /bias/ 링크 없음")
+        if "AI 인용 편향 역추적" not in raw:
+            failures.append(f"{rel}: 'AI 인용 편향 역추적' 문구 없음")
+
         # 3) 금지어·이모지
         text = tree.text_content()
         for w in BANNED_WORDS:
@@ -180,8 +231,22 @@ def main() -> int:
     locs = set(re.findall(r"<loc>([^<]+)</loc>", sitemap))
     if canonicals != locs:
         failures.append(f"sitemap({len(locs)}) ≠ canonical({len(canonicals)}): {sorted(locs ^ canonicals)[:6]}")
-    if len(locs) != 15:
-        failures.append(f"sitemap URL 개수 {len(locs)} (15 기대)")
+    if len(locs) != 16:
+        failures.append(f"sitemap URL 개수 {len(locs)} (16 기대)")
+    if (ssg.SITE_URL + "/bias/") not in locs:
+        failures.append("sitemap.xml: /bias/ URL 누락")
+    expected_pages = ["/", "/card/", "/bank/", "/bias/"] + [f"/brands/{x['slug']}/" for x in site.cards + site.banks]
+    if len(og_images) != 16:
+        failures.append(f"페이지별 og:image 가 {len(og_images)}개 (16 기대)")
+    if len(set(og_images.values())) != 16:
+        failures.append(f"og:image URL 이 페이지별로 고유하지 않음: {len(set(og_images.values()))}개")
+    if len(og_png_info) != 16:
+        failures.append(f"1200×630 og:image PNG 파일이 {len(og_png_info)}개 (16 기대)")
+    for p in expected_pages:
+        if p not in og_images:
+            failures.append(f"og:image 매핑 누락 페이지 {p}")
+        if p not in og_png_info:
+            failures.append(f"og:image PNG 누락 페이지 {p}")
     if base_path:
         if not (ssg.SITE_URL.endswith(base_path)):
             failures.append(f"SITE_URL 이 BASE_PATH({base_path}) 로 끝나지 않음: {ssg.SITE_URL}")
@@ -332,8 +397,8 @@ def main() -> int:
         if needle not in readme:
             failures.append(f"README.md: GenRank API 경로 표 누락 '{needle}'")
     shot_refs = re.findall(r"!\[[^\]]*\]\((docs/screenshots/[^)]+\.png)\)", readme)
-    if len(shot_refs) < 6:
-        failures.append(f"README.md: docs/screenshots 이미지 참조가 {len(shot_refs)}개 (6개 이상 필요)")
+    if len(shot_refs) < 8:
+        failures.append(f"README.md: docs/screenshots 이미지 참조가 {len(shot_refs)}개 (8개 이상 필요)")
     for rel in shot_refs:
         sp = APP_DIR / rel
         if not sp.exists():
@@ -341,7 +406,8 @@ def main() -> int:
         elif sp.stat().st_size < 8000:
             failures.append(f"README.md: 스크린샷 파일이 너무 작음 {rel} ({sp.stat().st_size} bytes)")
     for name in ("home-desktop.png", "home-mobile.png", "card-desktop.png", "card-mobile.png",
-                 "bank-desktop.png", "bank-mobile.png", "citations-desktop.png"):
+                 "bank-desktop.png", "bank-mobile.png", "citations-desktop.png",
+                 "bias-desktop.png", "bias-mobile.png"):
         if not (APP_DIR / "docs" / "screenshots" / name).exists():
             failures.append(f"docs/screenshots/{name} 없음")
     wf = APP_DIR / ".github" / "workflows" / "update-genrank.yml"
@@ -351,11 +417,137 @@ def main() -> int:
         wf_txt = wf.read_text(encoding="utf-8")
         for needle in ("schedule:", "cron: '0 2 * * 1'", "workflow_dispatch:", "secrets.GENRANK_API_KEY",
                        "scripts/fetch_genrank.py", "build.py", "tests/test_calculator.py", "tests/site_check.py",
-                       "gh-pages"):
+                       "gh-pages", "pillow", "fonts-noto-cjk"):
             if needle not in wf_txt:
                 failures.append(f"update-genrank.yml: '{needle}' 누락")
         if "GENRANK_API_KEY:" in wf_txt and "secret" not in wf_txt:
             failures.append("update-genrank.yml: API 키가 secret 이 아닌 곳에 있음")
+    docs_wf = APP_DIR / "docs" / "update-genrank.workflow.yml"
+    if not docs_wf.exists():
+        failures.append("docs/update-genrank.workflow.yml 없음")
+    else:
+        dwf = docs_wf.read_text(encoding="utf-8")
+        for needle in ("secrets.GENRANK_API_KEY", "build.py", "gh-pages", "pillow", "fonts-noto-cjk"):
+            if needle not in dwf:
+                failures.append(f"docs/update-genrank.workflow.yml: '{needle}' 누락")
+
+    # 13-1) README v3 — 실측 수치 요약·문서 링크·예외 처리 검증 표
+    for needle in ("docs/design-notes.md", "docs/route-map.md", "/bias/", "AI 인용 편향 역추적",
+                   "1200×630", "가로 넘침 0px", "44px", "HTTP 200",
+                   "예외·오류·빈 상태 처리 검증 결과", "예금자보호", "스크립트 지연", "타임아웃", "기존 스냅샷",
+                   "2.0배", "2.1배", "카카오뱅크", "토스뱅크"):
+        if needle not in readme:
+            failures.append(f"README.md: '{needle}' 누락")
+
+    # 13-2) /bias/ — AI 인용 편향 역추적 리포트 (v3 신설)
+    bias_path = DIST / "bias" / "index.html"
+    if not bias_path.exists():
+        failures.append("bias/index.html 없음")
+    else:
+        bias_html = bias_path.read_text(encoding="utf-8")
+        for needle in ("AI 인용 편향 역추적 리포트", 'aria-current="page"', 'href="../bias/"',
+                       'id="findings"', 'id="citation-bias"', 'id="domains"', 'id="question-analysis"',
+                       'id="weekly-change"', 'id="method"', 'id="cross-check"',
+                       'data-export="json"', 'data-export="csv-domains"', 'data-export="csv-questions"',
+                       'data-export="csv-weekly"', 'id="export-data"', 'data-out="exportMsg"',
+                       "공식 금융사", "네이버 블로그·카페", "10.3%", "20.6%", "14.3%", "30.0%",
+                       "2.0배", "2.1배", "카카오뱅크", "토스뱅크", "2026-51", "2026-52",
+                       "조건별 추천", "일반 추천", "수수료·혜택", "비교", "1위 역전", "6·7위 역전",
+                       "blog.naver.com", "shinhancard.com", "card.kbcard.com", "kakaobank.com", "tossbank.com",
+                       "questions API", "citations API", "CSV", "JSON", "공식 여부", "방법론과 한계"):
+            if needle not in bias_html:
+                failures.append(f"bias/index.html: 필수 요소·문구 누락 '{needle}'")
+        q_links = set(re.findall(r'https://www\.genrank\.com/ko-kr/q/[^"]+', bias_html))
+        if len(q_links) < 19:
+            failures.append(f"bias/index.html: 질문 개별 링크 {len(q_links)}개 (19 기대)")
+        for key in ssg.CATEGORY_KEYS:
+            ed = ssg.genrank_edition_url(key, site.week)
+            prev_ed = ssg.genrank_edition_url(key, site.prev_week)
+            if not ed or ssg.e(ed) not in bias_html:
+                failures.append(f"bias/index.html: 에디션 링크 누락 {key} ({ed})")
+            if not prev_ed or ssg.e(prev_ed) not in bias_html:
+                failures.append(f"bias/index.html: 전주 에디션 링크 누락 {key} ({prev_ed})")
+            for q in site.category(key)["questions"]:
+                if ssg.e(ssg.genrank_question_url(q["slug"])) not in bias_html:
+                    failures.append(f"bias/index.html: 질문 링크 누락 {q['slug']}")
+            for r in site.cite[key]["rows"]:
+                if r["domain"] not in bias_html:
+                    failures.append(f"bias/index.html: 전 도메인 표 누락 {r['domain']}")
+        # 내보내기 데이터 (CSV 3종 + JSON) — 실제 행 수·필드 검증
+        m = re.search(r'<script id="export-data" type="application/json">(.*?)</script>', bias_html, re.S)
+        if not m:
+            failures.append("bias: export-data JSON 스크립트 없음")
+        else:
+            try:
+                dsets = json.loads(m.group(1))
+            except Exception as exc:  # noqa: BLE001
+                failures.append(f"bias: export-data JSON 파싱 실패 {exc}")
+                dsets = {}
+            for key in ("json", "csv-domains", "csv-questions", "csv-weekly"):
+                if key not in dsets:
+                    failures.append(f"bias: 내보내기 데이터셋 누락 {key}")
+            if all(k in dsets for k in ("json", "csv-domains", "csv-questions", "csv-weekly")):
+                jd = json.loads(dsets["json"]["text"])
+                if len(jd.get("domains", [])) != 40:
+                    failures.append(f"bias JSON: domains {len(jd.get('domains', []))}개 (40 기대)")
+                if len(jd.get("questions", [])) != 19:
+                    failures.append(f"bias JSON: questions {len(jd.get('questions', []))}개 (19 기대)")
+                if len(jd.get("weekly", {})) != 2:
+                    failures.append("bias JSON: weekly 카테고리 2개 기대")
+                official_rows = [x for x in jd.get("domains", []) if x.get("is_official_bool")]
+                if len(official_rows) != 6:
+                    failures.append(f"bias JSON: 공식 금융사 도메인 행 {len(official_rows)}개 (6 기대)")
+                for d in jd.get("domains", []):
+                    if not str(d.get("genrank_source_url", "")).startswith("https://www.genrank.com/ko-kr/w/"):
+                        failures.append(f"bias JSON: 도메인 {d.get('domain')} genrank 출처 링크 없음")
+                dom_rows = list(csv.reader(io.StringIO(dsets["csv-domains"]["text"])))
+                if len(dom_rows) != 41 or dom_rows[0][:3] != ["category", "category_label", "domain_rank"]:
+                    failures.append(f"bias csv-domains: 행 {len(dom_rows)} (헤더+40 기대) / 헤더 불일치")
+                if "is_official" not in dom_rows[0]:
+                    failures.append("bias csv-domains: is_official 열 없음")
+                q_rows_csv = list(csv.reader(io.StringIO(dsets["csv-questions"]["text"])))
+                if len(q_rows_csv) != 20:
+                    failures.append(f"bias csv-questions: 행 {len(q_rows_csv)} (헤더+19 기대)")
+                w_rows_csv = list(csv.reader(io.StringIO(dsets["csv-weekly"]["text"])))
+                if len(w_rows_csv) != 17:
+                    failures.append(f"bias csv-weekly: 행 {len(w_rows_csv)} (헤더+16 기대)")
+                for k in ("csv-domains", "csv-questions", "csv-weekly"):
+                    if not dsets[k].get("bom"):
+                        failures.append(f"bias {k}: BOM 플래그 없음")
+                    if not str(dsets[k].get("filename", "")).endswith(".csv"):
+                        failures.append(f"bias {k}: 파일명이 .csv 가 아님")
+                if not str(dsets["json"].get("filename", "")).endswith(".json"):
+                    failures.append("bias json: 파일명이 .json 가 아님")
+                if dsets["json"].get("bom"):
+                    failures.append("bias json: JSON 에 BOM 플래그가 켜짐")
+
+    # 13-3) docs/design-notes.md · docs/route-map.md — 실측 디자인 근거·라이브 라우트 지도
+    design_path = APP_DIR / "docs" / "design-notes.md"
+    if not design_path.exists():
+        failures.append("docs/design-notes.md 없음")
+    else:
+        dn = design_path.read_text(encoding="utf-8")
+        if len(dn) < 2000:
+            failures.append(f"docs/design-notes.md: 본문이 너무 짧음 ({len(dn)}자)")
+        for needle in ("#FAF9F6", "#1C1917", "#134E4A", "#9F1239", "WCAG", "명암비", "1280", "390",
+                       "44px", "가로 넘침", "0px", "@media print", "720px", "420px", "Playwright", "Chromium",
+                       "콘솔 오류", "CSS 변수", "브레이크포인트", "타이포그래피", "여백"):
+            if needle not in dn:
+                failures.append(f"design-notes.md: '{needle}' 누락")
+    route_path = APP_DIR / "docs" / "route-map.md"
+    if not route_path.exists():
+        failures.append("docs/route-map.md 없음")
+    else:
+        rm_txt = route_path.read_text(encoding="utf-8")
+        for p in expected_pages:
+            if (ssg.SITE_URL + p) not in rm_txt:
+                failures.append(f"route-map.md: 라이브 URL 누락 {p}")
+            og_url = ssg.SITE_URL + "/" + ssg.og_image_rel_path(p)
+            if og_url not in rm_txt:
+                failures.append(f"route-map.md: og:image URL 누락 {og_url}")
+        for needle in ("HTTP 200", "curl", "2026-12-22"):
+            if needle not in rm_txt:
+                failures.append(f"route-map.md: '{needle}' 누락")
 
     # 14) 비밀키·개인정보·로컬 경로 미노출 (배포물 + 저장소 텍스트 파일)
     #    주의: 시크릿 문자열을 이 파일에 그대로 적지 않도록 일반 패턴으로 검사한다.
@@ -367,12 +559,16 @@ def main() -> int:
         re.compile("이" + "지훈"),
     ]
     scan_files = [
-        APP_DIR / "README.md", wf, APP_DIR / "build.py", APP_DIR / ".gitignore",
+        APP_DIR / "README.md", wf, docs_wf, APP_DIR / "build.py", APP_DIR / ".gitignore",
         APP_DIR / "scripts" / "fetch_genrank.py", APP_DIR / "scripts" / "calc.py",
+        APP_DIR / "scripts" / "make_og_image.py",
         APP_DIR / "static" / "calculator.js", APP_DIR / "static" / "style.css",
         APP_DIR / "data" / "terms_official.json", APP_DIR / "data" / "genrank_snapshot.json",
-    ] + sorted((APP_DIR / "tests").glob("*.py")) + sorted(DIST.rglob("*.html")) + sorted(DIST.rglob("*.txt")) \
-      + sorted(DIST.rglob("*.xml")) + sorted(DIST.rglob("*.js")) + sorted(DIST.rglob("*.css"))
+        APP_DIR / "data" / "prev_week_scores.json",
+    ] + sorted((APP_DIR / "docs").glob("*.md")) + sorted((APP_DIR / "tests").glob("*.py")) \
+      + sorted(DIST.rglob("*.html")) + sorted(DIST.rglob("*.txt")) \
+      + sorted(DIST.rglob("*.xml")) + sorted(DIST.rglob("*.js")) \
+      + sorted(DIST.rglob("*.css"))
     for f in scan_files:
         if not f.exists() or f.resolve() == Path(__file__).resolve():
             continue
@@ -381,16 +577,18 @@ def main() -> int:
             if pat.search(txt):
                 failures.append(f"{f.relative_to(APP_DIR)}: 개인정보·로컬 경로 패턴 노출 ({pat.pattern!r})")
         if f.is_relative_to(APP_DIR / "docs") or f.is_relative_to(DIST):
-            for needle in ("GENRANK_API_KEY", "Authorization", "Bearer "):
-                if needle in txt:
-                    failures.append(f"{f.relative_to(APP_DIR)}: 비밀키 관련 문자열 '{needle}' 노출")
+            # docs/update-genrank.workflow.yml 은 워크플로 템플릿이라 secrets.GENRANK_API_KEY 참조를 허용한다(실제 키 값은 없음).
+            if f.resolve() != docs_wf.resolve():
+                for needle in ("GENRANK_API_KEY", "Authorization", "Bearer "):
+                    if needle in txt:
+                        failures.append(f"{f.relative_to(APP_DIR)}: 비밀키 관련 문자열 '{needle}' 노출")
 
     # 15) 푸터 기준 문구
     for needle in (f"데이터 기준 주 {site.week}", f"약관 확인일 {site.verified_on}", "가입·발급·투자를 권유하지 않으며", "공식 상품설명서"):
         if needle not in home_html:
             failures.append(f"index.html: 푸터 기준 문구 누락 '{needle}'")
 
-    print(f"  canonical {len(canonicals)} · sitemap {len(locs)} · titles {len(titles)} · descriptions {len(descs)} · README 스크린샷 {len(shot_refs)}개")
+    print(f"  canonical {len(canonicals)} · sitemap {len(locs)} · titles {len(titles)} · descriptions {len(descs)} · 페이지별 og:image {len(og_images)}장(고유 URL {len(set(og_images.values()))}) · README 스크린샷 {len(shot_refs)}개")
     if failures:
         print(f"\nFAILURES ({len(failures)}):")
         for x in failures[:80]:

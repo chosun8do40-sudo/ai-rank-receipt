@@ -392,6 +392,41 @@ details.assumptions li { margin-bottom: 4px; }
 .cite-src { margin-left: 6px; font-family: var(--sans); font-size: 11px; color: var(--forest); white-space: nowrap; }
 .chip { min-height: 36px; }
 
+/* ── AI 인용 편향 역추적 리포트 (/bias/) ─────────────────── */
+.export-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.export-msg { flex: 1 1 100%; margin: 2px 0 0; }
+.export-bar .btn { min-height: 44px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.stat-cell { border: 1px solid var(--ink); background: var(--white); padding: 16px 16px 14px; min-width: 0; }
+.stat-label { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0 0 8px; letter-spacing: 0.02em; }
+.stat-figure { margin: 0 0 8px; line-height: 1.15; }
+.stat-figure strong { font-family: var(--mono); font-size: clamp(22px, 2.4vw, 30px); color: var(--burgundy); letter-spacing: -0.04em; word-break: keep-all; }
+.stat-sub { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.data-table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; padding: 7px 6px; border-bottom: 2px solid var(--ink); vertical-align: bottom; line-height: 1.3; }
+.data-table td { padding: 7px 6px; border-bottom: 1px dotted var(--rule); vertical-align: top; }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table .num { text-align: right; white-space: nowrap; font-size: 12.5px; }
+.data-table .pct-cell { text-align: right; }
+.data-table .cell-sub { display: block; font-size: 11px; color: var(--faint); white-space: normal; }
+.data-table .domain-cell { min-width: 118px; overflow-wrap: anywhere; }
+.data-table .url-cell { min-width: 150px; max-width: 230px; }
+.data-table .url-cell a { color: var(--forest); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.data-table .q-cell { min-width: 240px; }
+.data-table .q-cell a { color: var(--ink); font-weight: 700; }
+.data-table .q-cell a:hover { color: var(--forest); }
+.data-table code, .ledger code, .small code { font-family: var(--mono); font-size: 12px; }
+.rev-list { margin: 6px 0 8px; padding-left: 18px; }
+.rev-list li { margin-bottom: 6px; font-size: 14px; }
+@media (max-width: 900px) {
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .stat-grid { grid-template-columns: 1fr; }
+  .export-bar .btn { flex: 1 1 100%; }
+}
+
 /* ── 바닥글 ─────────────────────────────────────────────── */
 .site-foot { border-top: 1px solid var(--ink); margin-top: clamp(48px, 7vw, 88px); padding: 22px 0 44px; font-size: 12.5px; color: var(--muted); }
 .site-foot .foot-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 30px; }
@@ -410,8 +445,9 @@ details.assumptions li { margin-bottom: 4px; }
   .masthead nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .masthead .brand { min-height: 44px; align-items: center; }
   .result-links a { display: inline-flex; align-items: center; min-height: 44px; }
-  .link-list li a { display: inline-block; padding: 8px 0; }
-  .q-list a { display: inline-block; padding: 4px 0; }
+  .link-list li a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; }
+  .q-list a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; }
+  .pager a { display: inline-flex; align-items: center; min-height: 44px; }
   .top-row .gap-line { grid-column: 2 / 4; }
   .field { grid-template-columns: minmax(0, 1fr) 132px; }
   .field > label { grid-column: 1 / -1; }
@@ -438,7 +474,8 @@ details.assumptions li { margin-bottom: 4px; }
 
 @media print {
   body { background: #fff; }
-  body > header, body > footer, .skip-link, main > *:not(.print-receipt) { display: none !important; }
+  .skip-link, body > header, body > footer, .masthead, .site-foot { display: none !important; }
+  body.has-print-receipt main > *:not(.print-receipt) { display: none !important; }
   main { padding: 0; }
   .print-receipt {
     display: block !important; border: 1px solid #000; max-width: 760px; margin: 0 auto;

@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
 """로컬 정적 서버를 잠깐 띄워 Playwright(Chromium headless)로 미리보기를 캡처하고
-레이아웃(가로 넘침)·JS 계산·콘솔 오류·v2 상호작용(미니 검산기·URL 복원·체크리스트·빈 상태·인쇄)을
-실제 브라우저에서 점검한다.
+레이아웃(가로 넘침)·JS 계산·콘솔 오류·상호작용·인쇄 모드·CSV/JSON 내보내기를 점검한다.
+
+v3: 16페이지 × (데스크톱 1280px / 모바일 390px) 전수 감사를 돌려
+docs/design-audit.json 에 실측 결과(가로 넘침 px·콘솔 오류·터치 타깃 최소 px·인쇄 모드)를 남긴다.
 
 실행: python3 genrank_c15/app/tests/preview_capture.py
 출력:
-  - genrank_c15/app/docs/screenshots/{home,card,bank}-{desktop,mobile}.png · citations-desktop.png
-    · citation-trace-desktop.png · questions-desktop.png   (README에 상대경로로 표시)
+  - genrank_c15/app/docs/screenshots/{home,card,bank,bias}-{desktop,mobile}.png
+    · citation-trace-desktop.png · citations-desktop.png · questions-desktop.png  (README에 상대경로로 표시)
+  - genrank_c15/app/docs/design-audit.json
   - genrank_c15/preview_*.png (로컬 미리보기 사본)
 """
 from __future__ import annotations
 
 import functools
 import http.server
+import json
 import socketserver
 import sys
 import threading
+from datetime import datetime, timezone
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -24,19 +29,18 @@ APP_DIR = Path(__file__).resolve().parent.parent
 DIST_DIR = APP_DIR / "dist"
 OUT_DIR = APP_DIR.parent  # genrank_c15/
 SHOT_DIR = APP_DIR / "docs" / "screenshots"
+AUDIT_PATH = APP_DIR / "docs" / "design-audit.json"
 sys.path.insert(0, str(APP_DIR))
 
 import build as ssg  # noqa: E402
 
 PORT = 8017
 
-PAGES = [
-    ("home", "/"),
-    ("card", "/card/"),
-    ("bank", "/bank/"),
-    ("brand_card", "/brands/shinhan-mr-life/"),
-    ("brand_bank", "/brands/kakao-bank/"),
-]
+TOUCH_SELECTORS = (
+    "button, .btn, .chip, .masthead nav a, .masthead .brand, .ck-list label, "
+    "details.assumptions > summary, .checklist-panel > summary, .brand-list a, "
+    ".result-links a, .link-list li a, .q-list a, .pager a"
+)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -58,27 +62,68 @@ def main() -> int:
         raise SystemExit("dist 가 없습니다. build.py 를 먼저 실행하세요.")
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
     site = ssg.Site()
+    all_pages: list[tuple[str, str]] = [
+        ("home", "/"), ("card", "/card/"), ("bank", "/bank/"), ("bias", "/bias/"),
+    ]
+    for it in site.cards:
+        all_pages.append((f"brand_{it['slug']}", f"/brands/{it['slug']}/"))
+    for it in site.banks:
+        all_pages.append((f"brand_{it['slug']}", f"/brands/{it['slug']}/"))
+    if len(all_pages) != 16:
+        raise SystemExit(f"페이지 수가 16이 아닙니다: {len(all_pages)}")
+
+    desktop_shots = {"/": "home-desktop.png", "/card/": "card-desktop.png",
+                     "/bank/": "bank-desktop.png", "/bias/": "bias-desktop.png"}
+    mobile_shots = {"/": "home-mobile.png", "/card/": "card-mobile.png",
+                    "/bank/": "bank-mobile.png", "/bias/": "bias-mobile.png"}
+    preview_names = {"/": "home", "/card/": "card", "/bank/": "bank", "/bias/": "bias",
+                     "/brands/shinhan-mr-life/": "brand_card", "/brands/kakao-bank/": "brand_bank"}
+
     httpd = serve()
     base = f"http://127.0.0.1:{PORT}"
     failures: list[str] = []
     console_errors: list[str] = []
+    audit_rows: list[dict] = []
+    print_checks: list[dict] = []
+    export_checks: list[dict] = []
+    browser_version = ""
 
     def check(cond: bool, msg: str) -> None:
         if not cond:
             failures.append(msg)
 
+    def touch_min(page) -> tuple[int | None, list[str]]:
+        return page.evaluate(
+            """(sel) => {
+              const out = [];
+              let min = null;
+              document.querySelectorAll(sel).forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                  const h = Math.round(r.height);
+                  if (min === null || h < min) min = h;
+                  if (h < 44) out.push(((el.className && String(el.className)) || el.tagName) + ':' + h);
+                }
+              });
+              return [min, out.slice(0, 10)];
+            }""",
+            TOUCH_SELECTORS,
+        )
+
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
+            browser_version = browser.version
 
-            # ── 데스크톱 1280 ──
+            # ── 데스크톱 1280: 16페이지 전수 감사 ──
             ctx = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
             ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
             page = ctx.new_page()
             page.on("console", lambda msg: console_errors.append(f"console.{msg.type}: {msg.text}") if msg.type == "error" else None)
             page.on("pageerror", lambda exc: console_errors.append(f"pageerror: {exc}"))
 
-            for name, path in PAGES:
+            for name, path in all_pages:
+                before = len(console_errors)
                 page.goto(base + path, wait_until="networkidle")
                 overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 if overflow > 1:
@@ -87,9 +132,19 @@ def main() -> int:
                 h1 = page.locator("h1").count()
                 if h1 != 1:
                     failures.append(f"desktop {path}: h1 개수 {h1}")
-                shot = OUT_DIR / f"preview_{name}.png"
-                page.screenshot(path=str(shot), full_page=True)
-                print(f"  캡처(1280): {shot.relative_to(APP_DIR.parent)}  ({title[:50]}…)")
+                og = page.locator('meta[property="og:image"]').get_attribute("content") or ""
+                if "/og/og-" not in og or not og.endswith(".png"):
+                    failures.append(f"desktop {path}: 페이지별 og:image 가 아님 ({og})")
+                audit_rows.append({
+                    "path": path, "title": title, "viewport": "desktop", "width": 1280,
+                    "h1": h1, "overflow_px": overflow, "console_errors": len(console_errors) - before,
+                    "min_touch_px": None, "og_image": og,
+                })
+                if path in desktop_shots:
+                    page.screenshot(path=str(SHOT_DIR / desktop_shots[path]), full_page=True)
+                if path in preview_names:
+                    page.screenshot(path=str(OUT_DIR / f"preview_{preview_names[path]}.png"), full_page=True)
+                print(f"  감사(1280): {path:<40} overflow={overflow}px  ({title[:44]}…)")
             page.evaluate("localStorage.clear()")
 
             # ── 홈: 첫 화면 미니 검산기 (상황 칩 4종 · 통합 지갑) ──
@@ -114,7 +169,6 @@ def main() -> int:
                         failures.append(f"home chip {sid} {key}: DOM={got!r} ≠ {expect!r}")
                 if f"scenario={sid}" not in page.url:
                     failures.append(f"home chip {sid}: URL 에 scenario 저장 안 됨 ({page.url})")
-            # 여행 칩에서 링크 복사 → 클립보드 확인
             page.click('[data-scenario="travel"]')
             page.wait_for_timeout(100)
             page.click('[data-act="copy-link"]')
@@ -123,7 +177,6 @@ def main() -> int:
             check("복사됨" in copy_msg and "scenario=travel" in copy_msg, f"home copyMsg={copy_msg!r}")
             clip = page.evaluate("navigator.clipboard.readText()")
             check(clip.endswith("/?scenario=travel"), f"home clipboard={clip!r}")
-            # 체크리스트: 열기 → 현재 1위 카드 그룹만 보임 → 체크 → 새로고침 후 유지
             page.click(".checklist-panel > summary")
             v_travel = ssg.wallet_view(site, next(x for x in ssg.MINI_SCENARIOS if x["id"] == "travel"))
             best_slug = v_travel["bestCardSlug"]
@@ -138,15 +191,15 @@ def main() -> int:
             page.click(".checklist-panel > summary")
             check(page.locator(f'[data-ck-group="{best_slug}"] input[type=checkbox]').first.is_checked(),
                   "home checklist: 새로고침 후 체크 상태 유지 안 됨 (localStorage)")
-            # 인쇄 모드
             page.emulate_media(media="print")
             check(page.locator(".print-receipt").is_visible(), "home print: 비교 영수증 안 보임")
             check(not page.locator(".masthead").is_visible(), "home print: 머리글이 안 숨겨짐")
-            check("통합 지갑" in page.locator('[data-pr="cond"]').inner_text() or True, "home print cond")
+            print_checks.append({"path": "/", "receipt_visible": page.locator(".print-receipt").is_visible(),
+                                 "masthead_hidden": not page.locator(".masthead").is_visible(),
+                                 "content_visible": page.locator(".print-receipt").is_visible()})
             page.emulate_media(media="screen")
             page.evaluate("localStorage.clear()")
 
-            # 홈 섹션별 증빙 스크린샷 (출처 영수증·역추적·질문)
             page.goto(base + "/", wait_until="networkidle")
             page.locator("#citation-trace").screenshot(path=str(SHOT_DIR / "citation-trace-desktop.png"))
             page.locator("#citations").screenshot(path=str(SHOT_DIR / "citations-desktop.png"))
@@ -163,7 +216,7 @@ def main() -> int:
             if not page.locator('.result[data-slug="shinhan-deep-oil"] [data-best]').is_visible():
                 failures.append("card: Deep Oil에 '이 조건 1위' 태그가 안 보임")
             check(page.locator('.result[data-slug="shinhan-deep-oil"] [data-gap]').inner_text() == "AI 2위 → 내 조건 1위 · ▲1계단",
-                  f"card gap deep-oil={page.locator('.result[data-slug=\"shinhan-deep-oil\"] [data-gap]').inner_text()!r}")
+                  f"card gap deep-oil={page.locator('.result[data-slug="shinhan-deep-oil"] [data-gap]').inner_text()!r}")
             check(page.locator('.result[data-slug="shinhan-mr-life"] [data-gap]').inner_text() == "AI 1위 → 내 조건 2위 · ▼1계단",
                   "card gap mr-life 불일치")
             page.screenshot(path=str(SHOT_DIR / "card-desktop.png"), full_page=True)
@@ -181,7 +234,6 @@ def main() -> int:
             page.wait_for_timeout(100)
             if page.locator('[data-out="sumCats"]').inner_text() != "950,000원":
                 failures.append("card reset: sumCats 복원 실패")
-            # 빈 결과(0원) → 안내 + 원클릭 복원
             for k in ("total", "utility", "fuel", "mart", "convenience", "overseas"):
                 page.fill(f'[data-num="{k}"]', "0")
             page.wait_for_timeout(150)
@@ -191,21 +243,18 @@ def main() -> int:
             page.wait_for_timeout(150)
             check(not page.locator('[data-out="empty"]').is_visible() and page.locator('[data-out="sumCats"]').inner_text() == "950,000원",
                   "card: 빈 결과 안내의 원클릭 복원 실패")
-            # 30만원 미만 상태
             for k in ("utility", "fuel", "mart", "convenience", "overseas"):
                 page.fill(f'[data-num="{k}"]', "0")
             page.fill('[data-num="total"]', "200000")
             page.wait_for_timeout(150)
             check(page.locator('[data-out="below"]').is_visible(), "card: 30만원 미만 안내가 안 보임")
-            # URL 복원 + 잘못된 값 처리
             page.goto(base + "/card/?total=800000&utility=100000&fuel=0&mart=100000&convenience=50000&overseas=400000", wait_until="networkidle")
             check(page.locator('[data-out="restoreMsg"]').is_visible(), "card URL 복원: 안내 문구 안 보임")
-            check(page.locator('[data-out="sumCats"]').inner_text() == "650,000원", f"card URL 복원 sumCats={page.locator('[data-out=\"sumCats\"]').inner_text()!r}")
+            check(page.locator('[data-out="sumCats"]').inner_text() == "650,000원", f"card URL 복원 sumCats={page.locator('[data-out="sumCats"]').inner_text()!r}")
             page.goto(base + "/card/?total=abc&utility=99999999", wait_until="networkidle")
             rm = page.locator('[data-out="restoreMsg"]').inner_text()
             check("읽을 수 없는 값 2개" in rm and page.input_value('[data-num="utility"]') == "1000000",
-                  f"card URL 잘못된 값 처리: msg={rm!r} utility={page.input_value('[data-num=\"utility\"]')!r}")
-            # 액션 바: 링크 복사·공식 링크·체크리스트·인쇄 영수증
+                  f"card URL 잘못된 값 처리: msg={rm!r} utility={page.input_value('[data-num="utility"]')!r}")
             page.goto(base + "/card/", wait_until="networkidle")
             off_href = page.locator('[data-out="officialLink"]').get_attribute("href")
             check(off_href == next(c for c in site.cards if c["slug"] == "shinhan-deep-oil")["official_url"],
@@ -224,6 +273,9 @@ def main() -> int:
             pr_txt = page.locator(".print-receipt").inner_text()
             check("신한카드 Deep Oil" in pr_txt and "407,000원" in pr_txt and "AI 1위" in pr_txt,
                   "card print: 비교 내용 누락")
+            print_checks.append({"path": "/card/", "receipt_visible": page.locator(".print-receipt").is_visible(),
+                                 "masthead_hidden": not page.locator(".masthead").is_visible(),
+                                 "content_visible": page.locator(".print-receipt").is_visible()})
             page.emulate_media(media="screen")
             page.evaluate("localStorage.clear()")
 
@@ -237,7 +289,7 @@ def main() -> int:
             if not page.locator('.result[data-slug="k-bank"] [data-best]').is_visible():
                 failures.append("bank: 케이뱅크에 '이 조건 1위' 태그가 안 보임")
             check(page.locator('.result[data-slug="k-bank"] [data-gap]').inner_text() == "AI 6위 → 내 조건 1위 · ▲5계단",
-                  f"bank gap k-bank={page.locator('.result[data-slug=\"k-bank\"] [data-gap]').inner_text()!r}")
+                  f"bank gap k-bank={page.locator('.result[data-slug="k-bank"] [data-gap]').inner_text()!r}")
             page.screenshot(path=str(SHOT_DIR / "bank-desktop.png"), full_page=True)
             page.click('[data-principal="2000000"]')
             page.wait_for_timeout(100)
@@ -253,7 +305,6 @@ def main() -> int:
             page.wait_for_timeout(100)
             if page.locator('.result[data-slug="k-bank"] [data-field="net"]').inner_text() != "153,126원":
                 failures.append("bank reset: 케이뱅크 세후 복원 실패")
-            # 빈 결과(0원) → 안내 + 원클릭 복원
             page.fill('[data-num="principal"]', "0")
             page.wait_for_timeout(150)
             check(page.locator('[data-out="empty"]').is_visible(), "bank: 빈 결과 안내가 안 보임 (0원)")
@@ -261,17 +312,14 @@ def main() -> int:
             page.wait_for_timeout(150)
             check(page.input_value('[data-num="principal"]') == "10000000" and not page.locator('[data-out="empty"]').is_visible(),
                   "bank: 빈 결과 안내의 원클릭 복원 실패")
-            # 예금자보호 경고
             page.fill('[data-num="principal"]', "150000000")
             page.wait_for_timeout(150)
             check(page.locator('[data-out="protect"]').is_visible(), "bank: 예금자보호 경고가 안 보임 (1.5억)")
-            # URL 복원
             page.goto(base + "/bank/?principal=2000000&months=12&prefer=0", wait_until="networkidle")
             check(page.locator('[data-out="restoreMsg"]').is_visible(), "bank URL 복원: 안내 문구 안 보임")
             check(page.locator('.result[data-slug="kb-kookmin"] [data-field="net"]').inner_text() == "1,692원",
                   "bank URL 복원: 우대 해제 조건 반영 안 됨")
             check(not page.locator("#chk-prefer").is_checked(), "bank URL 복원: 우대 체크박스 복원 안 됨")
-            # 액션 바
             page.goto(base + "/bank/", wait_until="networkidle")
             off_href = page.locator('[data-out="officialLink"]').get_attribute("href")
             check(off_href == next(b for b in site.banks if b["slug"] == "k-bank")["official_url"], f"bank officialLink={off_href!r}")
@@ -279,42 +327,100 @@ def main() -> int:
             pr_txt = page.locator(".print-receipt").inner_text()
             check(page.locator(".print-receipt").is_visible() and "케이뱅크" in pr_txt and "153,126원" in pr_txt,
                   "bank print: 비교 영수증 내용 누락")
+            print_checks.append({"path": "/bank/", "receipt_visible": page.locator(".print-receipt").is_visible(),
+                                 "masthead_hidden": not page.locator(".masthead").is_visible(),
+                                 "content_visible": page.locator(".print-receipt").is_visible()})
             page.emulate_media(media="screen")
             page.evaluate("localStorage.clear()")
+
+            # ── /bias/ — AI 인용 편향 역추적 리포트: 내보내기 버튼 4종 실제 다운로드 검증 ──
+            page.goto(base + "/bias/", wait_until="networkidle")
+            btns = page.locator("[data-export]").count()
+            check(btns == 4, f"bias: 내보내기 버튼 {btns}개 (4 기대)")
+            expected_files = {
+                "json": "genrank-c15-bias-report-2026-12-20.json",
+                "csv-domains": "genrank-c15-citation-domains-2026-12-20.csv",
+                "csv-questions": "genrank-c15-questions-2026-12-20.csv",
+                "csv-weekly": "genrank-c15-weekly-change-2026-12-20.csv",
+            }
+            for key, fname in expected_files.items():
+                with page.expect_download() as dl_info:
+                    page.click(f'[data-export="{key}"]')
+                dl = dl_info.value
+                check(dl.suggested_filename == fname, f"bias export {key}: 파일명 {dl.suggested_filename!r} ≠ {fname!r}")
+                dl_path = dl.path()
+                raw = Path(dl_path).read_bytes() if dl_path else b""
+                text = raw.decode("utf-8-sig")
+                if key == "json":
+                    parsed = json.loads(text)
+                    check(len(parsed.get("domains", [])) == 40, "bias export json: domains 40 아님")
+                    check(len(parsed.get("questions", [])) == 19, "bias export json: questions 19 아님")
+                else:
+                    check(raw.startswith(b"\xef\xbb\xbf"), f"bias export {key}: UTF-8 BOM 없음")
+                    lines = [ln for ln in text.split("\n") if ln.strip()]
+                    expect_lines = {"csv-domains": 41, "csv-questions": 20, "csv-weekly": 17}[key]
+                    check(len(lines) == expect_lines, f"bias export {key}: {len(lines)}행 (헤더+{expect_lines - 1} 기대)")
+                page.wait_for_timeout(150)
+                status = page.locator('[data-out="exportMsg"]').inner_text()
+                check("저장됨" in status and fname in status, f"bias export {key}: 상태 문구 {status!r}")
+                export_checks.append({"key": key, "filename": fname, "bytes": len(raw)})
+            page.screenshot(path=str(SHOT_DIR / "bias-desktop.png"), full_page=True)
+
+            # 인쇄 모드: 영수증 페이지는 영수증만, 그 외(리포트·브랜드)는 머리글·바닥글만 숨기고 본문 유지
+            page.emulate_media(media="print")
+            check(not page.locator(".masthead").is_visible(), "bias print: 머리글이 안 숨겨짐")
+            check(page.locator("main h1").is_visible(), "bias print: 인쇄 모드에서 본문이 사라짐")
+            print_checks.append({"path": "/bias/", "receipt_visible": False,
+                                 "masthead_hidden": not page.locator(".masthead").is_visible(),
+                                 "content_visible": page.locator("main h1").is_visible()})
+            page.emulate_media(media="screen")
+            page.goto(base + "/brands/shinhan-mr-life/", wait_until="networkidle")
+            page.emulate_media(media="print")
+            check(not page.locator(".masthead").is_visible(), "brand print: 머리글이 안 숨겨짐")
+            check(page.locator("main h1").is_visible(), "brand print: 인쇄 모드에서 본문이 사라짐")
+            print_checks.append({"path": "/brands/shinhan-mr-life/", "receipt_visible": False,
+                                 "masthead_hidden": not page.locator(".masthead").is_visible(),
+                                 "content_visible": page.locator("main h1").is_visible()})
+            page.emulate_media(media="screen")
             ctx.close()
 
-            # ── 모바일 390 ──
+            # ── 모바일 390: 16페이지 전수 감사 + 터치 타깃 ──
             mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
             mpage = mctx.new_page()
             mpage.on("console", lambda msg: console_errors.append(f"mobile console.{msg.type}: {msg.text}") if msg.type == "error" else None)
             mpage.on("pageerror", lambda exc: console_errors.append(f"mobile pageerror: {exc}"))
-            for name, path in [("home", "/"), ("card", "/card/"), ("bank", "/bank/")]:
+            min_touch_overall: int | None = None
+            for name, path in all_pages:
+                before = len(console_errors)
                 mpage.goto(base + path, wait_until="networkidle")
                 overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 if overflow > 1:
                     failures.append(f"mobile {path}: 가로 넘침 {overflow}px")
-                shot = OUT_DIR / f"preview_{name}_mobile.png"
-                mpage.screenshot(path=str(shot), full_page=True)
-                mpage.screenshot(path=str(SHOT_DIR / f"{name}-mobile.png"), full_page=True)
-                print(f"  캡처(390): {shot.relative_to(APP_DIR.parent)} · docs/screenshots/{name}-mobile.png")
-                # 터치 영역 44px (보이는 버튼·칩·내비·체크리스트 행·요약)
-                small = mpage.evaluate("""() => {
-                  const sel = ['button', '.btn', '.chip', '.masthead nav a', '.ck-list label', 'details.assumptions > summary', '.checklist-panel > summary'];
-                  const out = [];
-                  document.querySelectorAll(sel.join(',')).forEach(el => {
-                    const r = el.getBoundingClientRect();
-                    if (r.width > 0 && r.height > 0 && r.height < 44) out.push((el.className || el.tagName) + ':' + Math.round(r.height));
-                  });
-                  return out.slice(0, 8);
-                }""")
+                title = mpage.title()
+                h1 = mpage.locator("h1").count()
+                if h1 != 1:
+                    failures.append(f"mobile {path}: h1 개수 {h1}")
+                min_h, small = touch_min(mpage)
                 if small:
                     failures.append(f"mobile {path}: 터치 영역 44px 미만 {small}")
+                if min_h is not None and (min_touch_overall is None or min_h < min_touch_overall):
+                    min_touch_overall = min_h
+                audit_rows.append({
+                    "path": path, "title": title, "viewport": "mobile", "width": 390,
+                    "h1": h1, "overflow_px": overflow, "console_errors": len(console_errors) - before,
+                    "min_touch_px": min_h, "og_image": mpage.locator('meta[property="og:image"]').get_attribute("content") or "",
+                })
+                if path in mobile_shots:
+                    mpage.screenshot(path=str(SHOT_DIR / mobile_shots[path]), full_page=True)
+                if path in preview_names:
+                    mpage.screenshot(path=str(OUT_DIR / f"preview_{preview_names[path]}_mobile.png"), full_page=True)
+                print(f"  감사(390):  {path:<40} overflow={overflow}px  min_touch={min_h}px")
             # 모바일 미니 검산기 동작 확인
             mpage.goto(base + "/", wait_until="networkidle")
             mpage.click('[data-scenario="parking"]')
             mpage.wait_for_timeout(150)
             check("560,126원" in mpage.locator('[data-out="scBestTotalNet"]').inner_text(),
-                  f"mobile home chip: {mpage.locator('[data-out=\"scBestTotalNet\"]').inner_text()!r}")
+                  f"mobile home chip: {mpage.locator('[data-out="scBestTotalNet"]').inner_text()!r}")
             overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             if overflow > 1:
                 failures.append(f"mobile home(after chip): 가로 넘침 {overflow}px")
@@ -327,6 +433,32 @@ def main() -> int:
 
     if console_errors:
         failures.extend(console_errors)
+
+    # ── 실측 감사 결과 저장 (docs/design-notes.md 의 근거) ──
+    if audit_rows:
+        d_rows = [r for r in audit_rows if r["viewport"] == "desktop"]
+        m_rows = [r for r in audit_rows if r["viewport"] == "mobile"]
+        audit = {
+            "measured_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+            "browser": f"Playwright Chromium headless {browser_version}",
+            "pages_audited": len(all_pages),
+            "viewports": {"desktop": 1280, "mobile": 390},
+            "rows": audit_rows,
+            "summary": {
+                "desktop_runs": len(d_rows),
+                "mobile_runs": len(m_rows),
+                "desktop_overflow_max_px": max(r["overflow_px"] for r in d_rows),
+                "mobile_overflow_max_px": max(r["overflow_px"] for r in m_rows),
+                "console_errors_total": sum(r["console_errors"] for r in audit_rows),
+                "mobile_min_touch_px": min((r["min_touch_px"] for r in m_rows if r["min_touch_px"] is not None), default=None),
+                "h1_all_one": all(r["h1"] == 1 for r in audit_rows),
+            },
+            "print_checks": print_checks,
+            "export_checks": export_checks,
+        }
+        AUDIT_PATH.write_text(json.dumps(audit, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"  감사 결과 저장: docs/design-audit.json  ·  {audit['summary']}")
+
     if failures:
         print("FAILURES:")
         for f in failures:

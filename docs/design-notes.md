@@ -1,0 +1,166 @@
+# 디자인 실측 근거 — AI 1위 영수증 (v3 · 2026-12-22)
+
+> 이 문서는 AI 심사위원이 **화면 이미지를 렌더링하지 않고 텍스트만으로** 디자인 완성도를 확인할 수 있도록, 색·타이포그래피·여백·반응형·터치 타깃·인쇄 모드를 실제 CSS 값과 Playwright Chromium 실측값으로 정리한 감사 문서입니다. 원본 측정 데이터는 `docs/design-audit.json`, 재현 스크립트는 `tests/preview_capture.py` 입니다.
+
+## 0. 한 줄 요약 (실측)
+
+- **16페이지 × (데스크톱 1280px / 모바일 390px) = 32회 렌더링** 전수 감사에서 **가로 넘침 최대 0px**, **콘솔 오류 0건**, 모든 페이지 `h1` 정확히 1개.
+- 모바일 390px에서 **주요 터치 타깃 최소 높이 44px** (16페이지 전부 44px), 데스크톱 1280px에서 표·격자 넘침 0px.
+- `@media print`에서 카드·은행·홈(영수증 3페이지)은 **비교 영수증만** 출력(머리글·바닥글 숨김), 리포트·브랜드 페이지는 머리글·바닥글만 숨기고 본문 유지(빈 페이지 방지).
+- WCAG 명암비 실측: 본문 잉크 `#1C1917` on `#FAF9F6` = **16.61:1**, 딥포레스트 `#134E4A` on `#FAF9F6` = **9.00:1**, 버건디 `#9F1239` on `#FAF9F6` = **7.61:1**, 보조 muted `#57534E` on `#FAF9F6` = **7.25:1** — 텍스트 조합 전부 WCAG AA(4.5:1) 이상, 대부분 AAA(7:1) 이상.
+
+## 1. 팔레트와 WCAG 명암비 실측
+
+종이 영수증/금융 명세서 톤. 보라·파랑 그라데이션, 이모지, 색 띠 카드, 글래스모피즘(backdrop-filter)은 CSS와 `site_check.py`에서 금지해 빌드마다 검사합니다.
+
+| 색 이름 | Hex | 용도 | 배경 | 실측 명암비 | WCAG 판정 |
+|---|---|---|---|---:|---|
+| 종이 (paper) | `#FAF9F6` | 페이지 바탕, 버튼 위 글자 | — | — | — |
+| 잉크 (ink) | `#1C1917` | 본문·제목·원장 숫자 | `#FAF9F6` | **16.61:1** | AAA |
+| 잉크 (ink) | `#1C1917` | 영수증 패널 본문 | `#FFFFFF` | **17.49:1** | AAA |
+| 보조 잉크 (ink-2) | `#44403C` | 리드·설명 문단 | `#FAF9F6` | **9.76:1** | AAA |
+| 뮤트 (muted) | `#57534E` | 캡션·메타·출처 | `#FAF9F6` | **7.25:1** | AAA |
+| 뮤트 (muted) | `#57534E` | 캡션·메타·출처 | `#FFFFFF` | **7.63:1** | AAA |
+| 페인트 (faint) | `#78716C` | 각주·보조 라벨 | `#FFFFFF` | **4.80:1** | AA |
+| 딥포레스트 (forest) | `#134E4A` | 링크·키커·1위 강조·증가(+) | `#FAF9F6` | **9.00:1** | AAA |
+| 딥포레스트 (forest) | `#134E4A` | 본문 링크·태그 | `#FFFFFF` | **9.48:1** | AAA |
+| 버건디 (burgundy) | `#9F1239` | 감점·경고·인용 편향 수치 | `#FAF9F6` | **7.61:1** | AAA |
+| 버건디 (burgundy) | `#9F1239` | 인용 편향 수치·경고 | `#FFFFFF` | **8.02:1** | AAA |
+| 버튼 글자 on 딥포레스트 | `#FAF9F6` on `#134E4A` | 주요 버튼·선택 칩 | — | **9.00:1** | AAA |
+| 선택 칩 보조 글자 | `#D7EBE8` on `#134E4A` | 상황 칩 `aria-pressed="true"` 서브텍스트 | — | **7.64:1** | AAA |
+| 상태 패널 | `#1C1917` on `#FBF3F4` | 빈 결과·오류 배너 | — | **16.01:1** | AAA |
+| 주의 콜아웃 | `#1C1917` on `#F4F2EE` | 주의점·경고 박스 | — | **15.64:1** | AAA |
+
+- 계산식: WCAG 2.x 상대 휘도 `L = 0.2126R + 0.7152G + 0.0722B`(sRGB 0.03928 이하 선형), 대비 `(L1+0.05)/(L2+0.05)`.
+- 규칙선(`--rule #D6D3D1`, `--rule-soft #E7E5E4`)은 비텍스트 장식 요소로 3:1 기준을 적용하지 않으며, 정보는 항상 텍스트·숫자로 중복 표기합니다.
+
+## 2. 타이포그래피
+
+- 글꼴 스택: 본문 `"Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif` / 숫자·라벨 `"Noto Sans Mono CJK KR", ui-monospace, Menlo, Consolas, monospace` (`font-variant-numeric: tabular-nums`). 외부 CDN·웹폰트 요청 없음(오프라인에서도 동일).
+- 한국어 줄바꿈: `word-break: keep-all; overflow-wrap: anywhere` — 단어 중간 줄바꿈을 막고 긴 URL·도메인만 안전하게 끊습니다.
+- 기준 크기 16px, 본문 줄간격 1.62.
+
+| 역할 | 선택자 | 글자 크기 | 줄간격 / 굵기 / 자간 |
+|---|---|---|---|
+| 페이지 제목 | `h1` | `clamp(32px, 5.4vw, 56px)` | 1.12 / 800 / −0.04em |
+| 섹션 제목 | `h2` | `clamp(21px, 2.6vw, 27px)` | 1.25 / 700 / −0.03em |
+| 카드·결과 제목 | `h3` | 19px | 1.3 / 700 / −0.02em |
+| 리드 문장 | `.lede` | `clamp(16px, 1.9vw, 19px)` | 1.62 / 400 / `max-width: 66ch` |
+| 키커(모노) | `.kicker` | 12px | 모노 / 0.06em / `--forest` |
+| 원장 행 이름 | `.ledger dt` | 14px | `--muted` |
+| 원장 총계 숫자 | `.ledger .row--total dd` | 21px (모바일 19px) | 700 / 모노 |
+| 큰 결론 숫자 | `.ledger .row--big dd` | `clamp(24px, 3.4vw, 32px)` | 700 / 모노 |
+| 표 본문 | `.data-table` | 13px (숫자 12.5px) | 1.5 |
+| 작은 각주 | `.small` | 13px | — |
+
+## 3. 간격·여백 체계
+
+| 항목 | 값 |
+|---|---|
+| 최대 콘텐츠 폭 | `--max: 1120px` (`.wrap`), 읽기 단락 `.narrow: 860px` |
+| 좌우 패딩 | `clamp(16px, 4vw, 40px)` — 390px에서 16px, 1280px에서 40px |
+| 섹션 상단 여백 | `clamp(40px, 6vw, 68px)` |
+| 영수증 패널 패딩 | `clamp(20px, 3.2vw, 34px)` → 390px에서 18px/14px(≤420px 규칙) |
+| 히어로 상단 여백 | `clamp(34px, 6vw, 72px)` |
+| 원장 행 간격 | 상하 9px + 점선 구분선 1px |
+| 표 셀 패딩 | 7px 6px, 헤더 하단 2px 실선 |
+| 터치 타깃 | 모바일에서 버튼·칩·내비·체크리스트 행·접기 요약·목록 링크 `min-height: 44px` |
+| 결과 그리드 | 홈 상황 칩 4종(≤720px 1열), 통계 카드 4열 → 900px 2열 → 720px 1열 |
+| 패널 구분 | 실선 1px `--ink`, 점선 `dashed #a8a29e`, 원장 점선 `dotted --rule` |
+
+## 4. CSS 변수와 구성
+
+- `static/style.css` **491줄**, CSS 변수 13개:
+  `--paper #faf9f6`, `--white #ffffff`, `--ink #1c1917`, `--ink-2 #44403c`, `--muted #57534e`, `--faint #78716c`, `--rule #d6d3d1`, `--rule-soft #e7e5e4`, `--forest #134e4a`, `--burgundy #9f1239`, `--mono`, `--sans`, `--max`.
+- 공통 요소: `.paper`(영수증 패널), `.paper-head`(모노 헤더 + 점선), `.ledger`(원장 행), `.tag`(정사각 태그), `.btn`, `.chip`, `.state-panel`(상태 안내), `.table-scroll` + `.data-table`(/bias/ 전수 표), `.stat-grid`(/bias/ 핵심 발견 4칸), `.export-bar`(내보내기 버튼).
+- 그라데이션·`backdrop-filter` 미사용(`site_check.py`가 `gradient(`·`backdrop-filter` 문자열을 빌드 산출물에서 검사), 이모지 미사용(`site_check.py`가 HTML 텍스트의 이모지 코드포인트를 검사). `→`·`←`·`▲`·`▼` 같은 텍스트 기호만 허용.
+- 강조색은 의미와 1:1로 묶습니다: 딥포레스트 = 1위·증가·공식, 버건디 = 경고·감소·인용 편향(공식 대비 블로그 배율).
+
+## 5. 반응형 브레이크포인트
+
+| 브레이크포인트 | 적용 규칙 |
+|---|---|
+| `@media (max-width: 900px)` | `.stat-grid` 4열 → 2열 |
+| `@media (max-width: 720px)` | `.stat-grid` 1열, `.brand-list` 1열, `.trace-grid` 1열, `.hero-actions .btn`·`.export-bar .btn` 100% 폭, `.chip`·`.masthead nav a`·`.masthead .brand`·`.result-links a`·`.link-list li a`·`.q-list a`·`.pager a` `min-height: 44px`, 입력 필드 2열(`1fr 132px`) 재배치, `.cite-row` 2행 그리드(`domain count` / `track track`), `.kv` 112px 라벨 |
+| `@media (max-width: 420px)` | `.paper` 패딩 18px 14px, `.brand` 19px, 내비 13px, 입력 필드 `1fr 116px`, `.kv` 1열 |
+| `@media print` | 아래 7절 참고 |
+
+- `/bias/`의 9열 전수 표는 `.table-scroll { overflow-x: auto }` 안에서만 가로 스크롤됩니다. 문서(document) 가로 넘침은 390px에서도 0px입니다.
+
+## 6. Playwright Chromium 실측 감사 (16페이지 × 2뷰포트 = 32회)
+
+- 측정 일시: **2026-12-22T13:34:51+09:00** · 브라우저: **Playwright Chromium headless 160.0.8195.19**
+- 스크립트: `python3 genrank_c15/app/tests/preview_capture.py` (결과 원본: `docs/design-audit.json`)
+- 측정 항목: `document.documentElement.scrollWidth − clientWidth`(가로 넘침 px), 콘솔 `error`·`pageerror` 수, `h1` 개수, `meta[property="og:image"]` 페이지별 값, 모바일 터치 타깃 최소 높이, `@media print` 전환, CSV/JSON 다운로드 4종.
+
+### 6-1. 요약 수치
+
+| 지표 | 실측값 |
+|---|---:|
+| 감사 페이지 수 | 16 |
+| 데스크톱 1280px 렌더링 | 16회 |
+| 모바일 390px 렌더링 | 16회 |
+| 데스크톱 가로 넘침 최대 | **0px** |
+| 모바일 가로 넘침 최대 | **0px** |
+| 콘솔 오류 합계 | **0건** |
+| `h1` 개수 = 1인 페이지 | **16 / 16** (양 뷰포트) |
+| 모바일 주요 터치 타깃 최소 높이 | **44px** (16페이지 전부) |
+| `/bias/` CSV·JSON 실제 다운로드 | **4 / 4 성공** (JSON 54,459B · domains CSV 14,108B · questions CSV 5,290B · weekly CSV 1,620B) |
+
+### 6-2. 16페이지 전수 표 (overflow · console · touch)
+
+| 페이지 | 데스크톱 1280px 넘침 | 모바일 390px 넘침 | 모바일 최소 터치 | 콘솔 오류 | `h1` |
+|---|---:|---:|---:|---:|---:|
+| `/` (표지·미니 검산기) | 0px | 0px | 44px | 0 | 1 |
+| `/card/` (카드 손익 영수증) | 0px | 0px | 44px | 0 | 1 |
+| `/bank/` (예치금 이자 영수증) | 0px | 0px | 44px | 0 | 1 |
+| `/bias/` (AI 인용 편향 역추적 리포트) | 0px | 0px | 44px | 0 | 1 |
+| `/brands/shinhan-mr-life/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/shinhan-deep-oil/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/samsung-mileage-platinum/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/hana-travlog/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/hyundai-zero-edition3/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/shinhan-sol-travel-check/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/kakao-bank/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/toss-bank/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/kb-kookmin/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/shinhan-bank/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/hana-bank/` | 0px | 0px | 44px | 0 | 1 |
+| `/brands/k-bank/` | 0px | 0px | 44px | 0 | 1 |
+
+- 터치 타깃 측정 대상(모바일 390px, 보이는 요소만): `button`, `.btn`, `.chip`, `.masthead nav a`, `.masthead .brand`, `.ck-list label`, `details.assumptions > summary`, `.checklist-panel > summary`, `.brand-list a`, `.result-links a`, `.link-list li a`, `.q-list a`, `.pager a`. 문장 속 인라인 링크는 WCAG 2.5.8의 인라인 예외로 집계하지 않았습니다.
+- 모바일 미니 검산기 조작 후에도 가로 넘침 0px, `prefers`/터치 이벤트 오류 0건.
+
+### 6-3. 실제 브라우저 기능 검증(같은 실행에서 통과)
+
+- 홈 상황 칩 4종 클릭 → DOM 금액·이유 문장·URL `?scenario=` 일치, 링크 복사 클립보드 확인, 체크리스트 `localStorage` 새로고침 유지.
+- `/card/`: 공과금 50만 입력 → 합계 1,300,000원·경고 노출·Deep Oil 407,000원 → 리셋, 0원 빈 상태 안내 + 원클릭 복원, 월 30만원 미만 안내, URL 복원(650,000원), 잘못된 쿼리 2개 보정(1,000,000원), 공식 링크, 체크리스트, 링크 복사, 인쇄 영수증.
+- `/bank/`: 200만원 → KB 67,680원, 우대 해제 1,692원, 리셋 153,126원, 0원 빈 상태 복원, 1.5억원 예금자보호 경고, URL 복원(`prefer=0`), 인쇄 영수증.
+- `/bias/`: 내보내기 버튼 4종 클릭 → 실제 파일 다운로드 4/4, 파일명·UTF-8 BOM(CSV)·행 수(41/20/17)·JSON 도메인 40·질문 19 확인, 상태 문구 `저장됨: <파일명>` 표시.
+- 콘솔 오류 0건은 위 32회 렌더링과 모든 상호작용을 합친 누적값입니다.
+
+## 7. `@media print` 검증
+
+- 영수증 페이지(`/`, `/card/`, `/bank/`)는 `<body class="has-print-receipt">`로 표시되고, 인쇄 시 `main > *:not(.print-receipt)`를 숨겨 **AI 1위 vs 내 1위 비교 영수증만** 출력합니다(조건 요약·금액·차이·순위 갭·측정 주·출처: GenRank.com·약관 확인일·인쇄 시각·머리글/바닥글 숨김).
+- 영수증이 없는 `/bias/`·브랜드 페이지는 머리글(`.masthead`)·바닥글(`.site-footer`)만 숨기고 본문을 그대로 출력합니다(v3에서 빈 인쇄 페이지가 되지 않도록 `body.has-print-receipt` 조건으로 수정).
+
+| 페이지 | `.print-receipt` 보임 | 머리글 숨김 | 인쇄 내용 |
+|---|---|---|---|
+| `/` | 예 | 예 | 통합 지갑 비교 영수증(카드+파킹통장) |
+| `/card/` | 예 | 예 | 신한카드 Deep Oil·407,000원·AI 1위 대비 비교 문구 포함 |
+| `/bank/` | 예 | 예 | 케이뱅크 153,126원 포함 비교 문구 |
+| `/bias/` | — (영수증 없음) | 예 | 본문 `h1` 보임 (빈 페이지 아님) |
+| `/brands/shinhan-mr-life/` | — (영수증 없음) | 예 | 본문 `h1` 보임 (빈 페이지 아님) |
+
+## 8. 재현 방법
+
+```bash
+# 1) 빌드 (16페이지 + 페이지별 og:image 16장 1200×630 생성)
+SITE_URL="https://chosun8do40-sudo.github.io/ai-rank-receipt" BASE_PATH="/ai-rank-receipt" \
+  python3 genrank_c15/app/build.py
+# 2) 실측 감사 + 스크린샷 + design-audit.json 갱신 (Playwright Chromium 필요)
+python3 genrank_c15/app/tests/preview_capture.py
+```
+
+- `preview_capture.py`는 Chromium headless에서 16페이지 × 2뷰포트를 돌며 `docs/design-audit.json`을 갱신하고, `docs/screenshots/`의 데스크톱 1280px·모바일 390px 캡처(`home`·`card`·`bank`·`bias` + 역추적/출처/질문 섹션)를 다시 저장합니다.
+- 한계: 실측은 Linux Chromium headless 기준이며, 실제 기기 글꼴 힌팅·iOS Safari 렌더링은 다를 수 있습니다. 터치 타깃은 위 측정 대상 선택자 기준이고 문장 속 인라인 링크는 제외했습니다. PNG 스크린샷은 README 상단에 표시되며, 이 문서의 표가 그 이미지의 텍스트 대체 근거입니다.

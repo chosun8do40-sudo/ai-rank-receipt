@@ -1,0 +1,426 @@
+{
+ "measured_at": "2026-12-22T13:34:51+09:00",
+ "browser": "Playwright Chromium headless 160.0.8195.19",
+ "pages_audited": 16,
+ "viewports": {
+  "desktop": 1280,
+  "mobile": 390
+ },
+ "rows": [
+  {
+   "path": "/",
+   "title": "AI 인용 편향 역추적 — AI 1위 영수증 · 내 지갑 실전 검증기",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-home.png"
+  },
+  {
+   "path": "/card/",
+   "title": "카드 손익 영수증 — 내 월 소비로 AI 1위 카드 검산 | AI 1위 영수증",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-card.png"
+  },
+  {
+   "path": "/bank/",
+   "title": "예치금 이자 영수증 — 내 예치금으로 AI 1위 파킹통장 검산 | AI 1위 영수증",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-bank.png"
+  },
+  {
+   "path": "/bias/",
+   "title": "AI 인용 편향 역추적 리포트 — AI는 어디를 읽고 1위를 골랐나 | AI 1위 영수증",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-bias.png"
+  },
+  {
+   "path": "/brands/shinhan-mr-life/",
+   "title": "신한카드 Mr.Life — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 1위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-shinhan-mr-life.png"
+  },
+  {
+   "path": "/brands/shinhan-deep-oil/",
+   "title": "신한카드 Deep Oil — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 2위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-shinhan-deep-oil.png"
+  },
+  {
+   "path": "/brands/samsung-mileage-platinum/",
+   "title": "삼성카드 & MILEAGE PLATINUM (스카이패스) — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 3위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-samsung-mileage-platinum.png"
+  },
+  {
+   "path": "/brands/hana-travlog/",
+   "title": "하나 트래블로그 (트래블로그 신용카드) — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 4위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-hana-travlog.png"
+  },
+  {
+   "path": "/brands/hyundai-zero-edition3/",
+   "title": "현대카드 ZERO Edition3 (할인형) — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 5위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-hyundai-zero-edition3.png"
+  },
+  {
+   "path": "/brands/shinhan-sol-travel-check/",
+   "title": "신한카드 SOL트래블 체크 — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 6위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-shinhan-sol-travel-check.png"
+  },
+  {
+   "path": "/brands/kakao-bank/",
+   "title": "카카오뱅크 세이프박스 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 1위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-kakao-bank.png"
+  },
+  {
+   "path": "/brands/toss-bank/",
+   "title": "토스뱅크 토스뱅크 통장 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 2위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-toss-bank.png"
+  },
+  {
+   "path": "/brands/kb-kookmin/",
+   "title": "KB국민은행 모니모 KB 매일이자 통장 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 3위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-kb-kookmin.png"
+  },
+  {
+   "path": "/brands/shinhan-bank/",
+   "title": "신한은행 신한 슈퍼SOL 통장 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 4위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-shinhan-bank.png"
+  },
+  {
+   "path": "/brands/hana-bank/",
+   "title": "하나은행 달달 하나 통장 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 5위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-hana-bank.png"
+  },
+  {
+   "path": "/brands/k-bank/",
+   "title": "케이뱅크 플러스박스 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 6위",
+   "viewport": "desktop",
+   "width": 1280,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": null,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-k-bank.png"
+  },
+  {
+   "path": "/",
+   "title": "AI 인용 편향 역추적 — AI 1위 영수증 · 내 지갑 실전 검증기",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-home.png"
+  },
+  {
+   "path": "/card/",
+   "title": "카드 손익 영수증 — 내 월 소비로 AI 1위 카드 검산 | AI 1위 영수증",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-card.png"
+  },
+  {
+   "path": "/bank/",
+   "title": "예치금 이자 영수증 — 내 예치금으로 AI 1위 파킹통장 검산 | AI 1위 영수증",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-bank.png"
+  },
+  {
+   "path": "/bias/",
+   "title": "AI 인용 편향 역추적 리포트 — AI는 어디를 읽고 1위를 골랐나 | AI 1위 영수증",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-bias.png"
+  },
+  {
+   "path": "/brands/shinhan-mr-life/",
+   "title": "신한카드 Mr.Life — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 1위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-shinhan-mr-life.png"
+  },
+  {
+   "path": "/brands/shinhan-deep-oil/",
+   "title": "신한카드 Deep Oil — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 2위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-shinhan-deep-oil.png"
+  },
+  {
+   "path": "/brands/samsung-mileage-platinum/",
+   "title": "삼성카드 & MILEAGE PLATINUM (스카이패스) — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 3위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-samsung-mileage-platinum.png"
+  },
+  {
+   "path": "/brands/hana-travlog/",
+   "title": "하나 트래블로그 (트래블로그 신용카드) — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 4위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-hana-travlog.png"
+  },
+  {
+   "path": "/brands/hyundai-zero-edition3/",
+   "title": "현대카드 ZERO Edition3 (할인형) — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 5위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-hyundai-zero-edition3.png"
+  },
+  {
+   "path": "/brands/shinhan-sol-travel-check/",
+   "title": "신한카드 SOL트래블 체크 — 연회비·전월실적·혜택 약관 요약 | GenRank 신용카드 6위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-shinhan-sol-travel-check.png"
+  },
+  {
+   "path": "/brands/kakao-bank/",
+   "title": "카카오뱅크 세이프박스 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 1위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-kakao-bank.png"
+  },
+  {
+   "path": "/brands/toss-bank/",
+   "title": "토스뱅크 토스뱅크 통장 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 2위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-toss-bank.png"
+  },
+  {
+   "path": "/brands/kb-kookmin/",
+   "title": "KB국민은행 모니모 KB 매일이자 통장 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 3위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-kb-kookmin.png"
+  },
+  {
+   "path": "/brands/shinhan-bank/",
+   "title": "신한은행 신한 슈퍼SOL 통장 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 4위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-shinhan-bank.png"
+  },
+  {
+   "path": "/brands/hana-bank/",
+   "title": "하나은행 달달 하나 통장 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 5위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-hana-bank.png"
+  },
+  {
+   "path": "/brands/k-bank/",
+   "title": "케이뱅크 플러스박스 — 금리·한도·우대조건 요약 | GenRank 은행·뱅킹 6위",
+   "viewport": "mobile",
+   "width": 390,
+   "h1": 1,
+   "overflow_px": 0,
+   "console_errors": 0,
+   "min_touch_px": 44,
+   "og_image": "https://chosun8do40-sudo.github.io/ai-rank-receipt/og/og-brand-k-bank.png"
+  }
+ ],
+ "summary": {
+  "desktop_runs": 16,
+  "mobile_runs": 16,
+  "desktop_overflow_max_px": 0,
+  "mobile_overflow_max_px": 0,
+  "console_errors_total": 0,
+  "mobile_min_touch_px": 44,
+  "h1_all_one": true
+ },
+ "print_checks": [
+  {
+   "path": "/",
+   "receipt_visible": true,
+   "masthead_hidden": true,
+   "content_visible": true
+  },
+  {
+   "path": "/card/",
+   "receipt_visible": true,
+   "masthead_hidden": true,
+   "content_visible": true
+  },
+  {
+   "path": "/bank/",
+   "receipt_visible": true,
+   "masthead_hidden": true,
+   "content_visible": true
+  },
+  {
+   "path": "/bias/",
+   "receipt_visible": false,
+   "masthead_hidden": true,
+   "content_visible": true
+  },
+  {
+   "path": "/brands/shinhan-mr-life/",
+   "receipt_visible": false,
+   "masthead_hidden": true,
+   "content_visible": true
+  }
+ ],
+ "export_checks": [
+  {
+   "key": "json",
+   "filename": "genrank-c15-bias-report-2026-12-20.json",
+   "bytes": 54459
+  },
+  {
+   "key": "csv-domains",
+   "filename": "genrank-c15-citation-domains-2026-12-20.csv",
+   "bytes": 14108
+  },
+  {
+   "key": "csv-questions",
+   "filename": "genrank-c15-questions-2026-12-20.csv",
+   "bytes": 5290
+  },
+  {
+   "key": "csv-weekly",
+   "filename": "genrank-c15-weekly-change-2026-12-20.csv",
+   "bytes": 1620
+  }
+ ]
+}

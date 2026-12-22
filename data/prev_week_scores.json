@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "purpose": "GenRank 에디션 페이지(공개)에서 2026-12-22 열람한 전주(2026-12-13 측정 주 = 2026-51 에디션) 브랜드별 순위·점수입니다. 이번 주(2026-12-20 = 2026-52 에디션) 순위·점수는 data/genrank_snapshot.json(GenRank API v2)에서 읽어 /bias/ 주간 변화 표에 씁니다.",
+    "previous_week": "2026-12-13",
+    "previous_edition": "2026-51",
+    "current_week": "2026-12-20",
+    "current_edition": "2026-52",
+    "fetched_on": "2026-12-22",
+    "source_pages": {
+      "services-financial-creditcards": "https://www.genrank.com/ko-kr/w/2026-51/c/services-financial-creditcards",
+      "services-financial-banks": "https://www.genrank.com/ko-kr/w/2026-51/c/services-financial-banks"
+    },
+    "methodology_note": "2026-51 에디션 방법론 v7.1 → 2026-52 에디션 v7.2. 전주 대비 점수 증감에는 방법론 변경 영향이 함께 들어 있으므로 순위 변동과 함께 해석해야 합니다."
+  },
+  "categories": {
+    "services-financial-creditcards": {
+      "top": [
+        {"rank": 1, "name": "신한카드 Mr.Life", "score": 172.8},
+        {"rank": 2, "name": "신한카드 Deep Oil", "score": 143.4},
+        {"rank": 3, "name": "삼성카드 & MILEAGE PLATINUM (스카이패스)", "score": 106.7},
+        {"rank": 4, "name": "하나 트래블로그", "score": 100.8},
+        {"rank": 5, "name": "현대카드 ZERO Edition3 (할인형)", "score": 86.7},
+        {"rank": 6, "name": "우리 카드의정석 2 SUPER", "score": 80.4},
+        {"rank": 7, "name": "신한 SOL트래블 체크", "score": 76.4},
+        {"rank": 8, "name": "우리 카드의정석 EVERY MILE SKYPASS", "score": 60.5}
+      ]
+    },
+    "services-financial-banks": {
+      "top": [
+        {"rank": 1, "name": "토스뱅크", "score": 302.7},
+        {"rank": 2, "name": "카카오뱅크", "score": 287.3},
+        {"rank": 3, "name": "KB국민은행", "score": 212.6},
+        {"rank": 4, "name": "신한은행", "score": 162.2},
+        {"rank": 5, "name": "하나은행", "score": 127.5},
+        {"rank": 6, "name": "케이뱅크", "score": 121.7},
+        {"rank": 7, "name": "IBK기업은행", "score": 70.8},
+        {"rank": 8, "name": "우리은행", "score": 60.7}
+      ]
+    }
+  }
+}
