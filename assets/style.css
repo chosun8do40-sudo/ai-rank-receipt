@@ -419,6 +419,28 @@ details.assumptions li { margin-bottom: 4px; }
 .data-table code, .ledger code, .small code { font-family: var(--mono); font-size: 12px; }
 .rev-list { margin: 6px 0 8px; padding-left: 18px; }
 .rev-list li { margin-bottom: 6px; font-size: 14px; }
+
+/* ── AI 1위 적중 성적표 / AI 맹점 지수 (v6) ─────────────── */
+.audit-matrix { margin-top: 18px; }
+.audit-summary { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: var(--ink); }
+.audit-combined { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--ink); background: var(--bg); font-size: 14px; line-height: 1.55; color: var(--ink); }
+.audit-gap-line { margin: 10px 0 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.audit-table { min-width: 600px; }
+.audit-table--compact { min-width: 600px; }
+.audit-table--profiles { min-width: 900px; }
+.audit-table--products { min-width: 840px; }
+.audit-ai-common { margin: 0 0 6px; }
+.audit-table tbody th { color: var(--ink); font-weight: 700; font-size: 13px; letter-spacing: 0; border-bottom: 1px dotted var(--rule); padding: 7px 6px; vertical-align: top; text-align: left; }
+.audit-table tbody tr:last-child th { border-bottom: 0; }
+.audit-table td strong { font-weight: 700; }
+.faq-list { display: grid; gap: 0; border-top: 1px solid var(--ink); }
+.faq-item { padding: 14px 0; border-bottom: 1px dashed var(--rule); }
+.faq-item h3 { margin: 0 0 6px; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.faq-item p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+@media (max-width: 720px) {
+  .audit-combined { font-size: 13.5px; padding: 9px 11px; }
+  .audit-summary { font-size: 13.5px; }
+}
 @media (max-width: 900px) {
   .stat-grid { grid-template-columns: 1fr 1fr; }
 }
