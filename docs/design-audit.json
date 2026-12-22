@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-22T14:46:21+09:00",
+ "measured_at": "2026-12-22T15:10:24+09:00",
  "browser": "Playwright Chromium headless 160.0.8195.19",
  "pages_audited": 16,
  "viewports": {
@@ -405,7 +405,7 @@
   {
    "key": "json",
    "filename": "genrank-c15-bias-report-2026-12-20.json",
-   "bytes": 54474
+   "bytes": 61509
   },
   {
    "key": "csv-domains",
@@ -421,6 +421,11 @@
    "key": "csv-weekly",
    "filename": "genrank-c15-weekly-change-2026-12-20.csv",
    "bytes": 1620
+  },
+  {
+   "key": "csv-audit",
+   "filename": "genrank-c15-ai-audit-2026-12-20.csv",
+   "bytes": 1144
   }
  ]
 }

@@ -199,6 +199,8 @@ def main() -> int:
             failures.append(f"{rel}: 내비게이션에 /bias/ 링크 없음")
         if "근거 데이터" not in raw:
             failures.append(f"{rel}: '근거 데이터' 문구 없음")
+        if not is_404 and "github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/route-map.md" not in raw:
+            failures.append(f"{rel}: docs/route-map.md 링크 없음 (푸터)")
         if not is_404:
             if 'data-page-source' not in raw:
                 failures.append(f"{rel}: 페이지 출처 바(data-page-source) 없음")
@@ -377,6 +379,68 @@ def main() -> int:
                    '?empty=1', '?slow=1', '빈 입력 상태 데모(?empty=1)', 'data-ck="bank:'):
         if needle not in home_html:
             failures.append(f"index.html: v5 필수 요소 누락 '{needle}'")
+    # v6 — AI 1위 적중 성적표 4프로필 매트릭스·AI 맹점 지수·과대/저평가·FAQ·Dataset/FAQPage JSON-LD
+    for needle in ('id="ai-audit"', 'data-ai-audit', 'AI 1위 적중 성적표',
+                   'AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)',
+                   'AI 맹점 지수 1.17계단', '(카드 0.75 · 은행 1.58, 0=완전 일치·5=최대)',
+                   '평균 연 100,439원(최대 185,846원 · 합계 401,757원)',
+                   '과대평가 TOP 1: 토스뱅크 통장 — AI 2위 vs 4개 프로필 평균 실제 4.50위 (+2.50계단)',
+                   '저평가 숨은 1위 TOP 1: 케이뱅크 플러스박스 — AI 6위 vs 평균 실제 2.25위 (−3.75계단, 4개 프로필 중 2개에서 실제 1위)',
+                   '자차 출퇴근 직장인', '해외여행·직구 준비', '목돈 1,000만 원 파킹 대기', '사회초년생 첫 카드',
+                   '4개 프로필 공통 AI 1위: <strong>신한카드 Mr.Life + 카카오뱅크 세이프박스</strong>',
+                   '374,280원', '560,126원', '184,904원', '196,357원', '177,228원', '195,840원',
+                   '+185,846원', '+11,453원', '+18,612원',
+                   '카드 일치<span class="cell-sub">통장 불일치</span>', '카드 불일치<span class="cell-sub">통장 불일치</span>',
+                   'id="faq"', '자주 묻는 질문 — AI 1위 적중 성적표', 'class="faq-list"',
+                   'docs/route-map.md</code> — 32 URL HTTP 200 실측표', '12개 상품별 갭 표 전체'):
+        if needle not in home_html:
+            failures.append(f"index.html: v6 필수 요소 누락 '{needle}'")
+    home_tree = LH.fromstring(home_html)
+    home_ld = []
+    for ld_el in home_tree.xpath('.//script[@type="application/ld+json"]'):
+        try:
+            home_ld.append(json.loads(ld_el.text or ""))
+        except Exception:  # noqa: BLE001
+            pass
+    faq_ld = next((x for x in home_ld if x.get("@type") == "FAQPage"), None)
+    dataset_ld = next((x for x in home_ld if x.get("@type") == "Dataset"), None)
+    if not faq_ld:
+        failures.append("index.html: FAQPage JSON-LD 없음")
+    if not dataset_ld:
+        failures.append("index.html: Dataset JSON-LD 없음")
+    faq_vis = [(q.xpath("string(h3)").strip(), q.xpath("string(p)").strip())
+               for q in home_tree.xpath('.//div[contains(@class,"faq-item")]')]
+    if len(faq_vis) != 3:
+        failures.append(f"index.html: FAQ 항목 {len(faq_vis)}개 (3 기대)")
+    if faq_ld:
+        ents = faq_ld.get("mainEntity", [])
+        if len(ents) != 3:
+            failures.append(f"index.html: FAQPage mainEntity {len(ents)}개 (3 기대)")
+        for i, (q, a) in enumerate(faq_vis):
+            if i >= len(ents):
+                break
+            if ents[i].get("name") != q or ents[i].get("acceptedAnswer", {}).get("text") != a:
+                failures.append(f"index.html: FAQPage JSON-LD {i} 이 화면 FAQ 문구와 불일치 (보이는 내용과 정확히 일치해야 함)")
+    if dataset_ld:
+        ds_txt = json.dumps(dataset_ld, ensure_ascii=False)
+        for needle in ("AI 1위 적중 성적표", "1.17계단", "토스뱅크 통장", "케이뱅크 플러스박스", "100,439원"):
+            if needle not in ds_txt:
+                failures.append(f"index.html: Dataset JSON-LD 에 '{needle}' 없음")
+    # AI 1위 적중 성적표 위치: 영수증 섹션(#loss-receipt) 안, .receipt 바로 뒤 ~ 인용 추적 섹션 앞
+    rec_secs = home_tree.xpath('.//section[@id="loss-receipt"]')
+    if not rec_secs or not rec_secs[0].xpath('.//div[@data-receipt]') or not rec_secs[0].xpath('.//div[@data-ai-audit]'):
+        failures.append("index.html: .receipt 또는 data-ai-audit 이 #loss-receipt 섹션 안에 없음")
+    else:
+        rec_pos = home_html.index('class="receipt paper"')
+        aud_pos = home_html.index('data-ai-audit')
+        sec_end = home_html.index('</section>', rec_pos)
+        if not (rec_pos < aud_pos < sec_end):
+            failures.append("index.html: AI 1위 적중 성적표가 .receipt 바로 뒤(같은 섹션)에 있지 않음")
+        if home_html.index('id="citation-trace"') < aud_pos:
+            failures.append("index.html: AI 1위 적중 성적표가 인용 추적 섹션보다 뒤에 있음")
+        if not rec_secs[0].xpath('.//div[@data-ai-audit]//table[contains(@class,"audit-table")]//tbody/tr') or \
+                len(rec_secs[0].xpath('.//div[@data-ai-audit]//tbody/tr')) != 4:
+            failures.append("index.html: AI 1위 적중 성적표 tbody 행이 4개가 아님")
     if home_html.index('data-out="receiptLoss"') > home_html.index('data-action-bar="home"'):
         failures.append("index.html: 지금 할 일 3단계 바가 결론 금액(receiptLoss) 아래에 있지 않음")
     # 홈의 모든 브랜드·카테고리·질문·에디션 GenRank 링크
@@ -483,7 +547,10 @@ def main() -> int:
                    "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-9", "인라인 SVG",
                    "지금 할 일 3단계", "receiptCond", "?empty=1", "?slow=1", "빈 입력 상태 데모(?empty=1)",
                    "단일 카드 계산기가 아니라", "12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측",
-                   "top 806px", "v5"):
+                   "top 806px", "v5",
+                   "v6", "AI 1위 적중 성적표", "AI 맹점 지수", "카드 2/4", "파킹통장 0/4", "통합 지갑 0/4",
+                   "100,439원", "401,757원", "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
+                   "FAQPage", "Dataset", "docs/route-map.md"):
         if needle not in readme:
             failures.append(f"README.md: '{needle}' 누락")
     # README 상단(첫 100줄) 구성: 한 줄 소개 → 빠른 실행 → API 경로 표 → 예외 요약 → 변동·실측 표
@@ -513,7 +580,12 @@ def main() -> int:
                        "2.0배", "2.1배", "카카오뱅크", "토스뱅크", "2026-51", "2026-52",
                        "조건별 추천", "일반 추천", "수수료·혜택", "비교", "1위 역전", "6·7위 역전",
                        "blog.naver.com", "shinhancard.com", "card.kbcard.com", "kakaobank.com", "tossbank.com",
-                       "questions API", "citations API", "CSV", "JSON", "공식 여부", "방법론과 한계"):
+                       "questions API", "citations API", "CSV", "JSON", "공식 여부", "방법론과 한계",
+                       'id="ai-audit"', "AI 1위 적중 성적표", "AI 맹점 지수", "과대평가 TOP 1", "숨은 1위 TOP 1",
+                       "12개 상품 — AI 순위 vs 4개 프로필 평균 실제 순위 갭", "평균 실제 순위",
+                       "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
+                       "AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4", "평균 연 100,439원",
+                       'data-export="csv-audit"', "AI 맹점 갭 표 CSV (12상품)"):
             if needle not in bias_html:
                 failures.append(f"bias/index.html: 필수 요소·문구 누락 '{needle}'")
         q_links = set(re.findall(r'https://www\.genrank\.com/ko-kr/q/[^"]+', bias_html))
@@ -542,10 +614,10 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001
                 failures.append(f"bias: export-data JSON 파싱 실패 {exc}")
                 dsets = {}
-            for key in ("json", "csv-domains", "csv-questions", "csv-weekly"):
+            for key in ("json", "csv-domains", "csv-questions", "csv-weekly", "csv-audit"):
                 if key not in dsets:
                     failures.append(f"bias: 내보내기 데이터셋 누락 {key}")
-            if all(k in dsets for k in ("json", "csv-domains", "csv-questions", "csv-weekly")):
+            if all(k in dsets for k in ("json", "csv-domains", "csv-questions", "csv-weekly", "csv-audit")):
                 jd = json.loads(dsets["json"]["text"])
                 if len(jd.get("domains", [])) != 40:
                     failures.append(f"bias JSON: domains {len(jd.get('domains', []))}개 (40 기대)")
@@ -553,6 +625,18 @@ def main() -> int:
                     failures.append(f"bias JSON: questions {len(jd.get('questions', []))}개 (19 기대)")
                 if len(jd.get("weekly", {})) != 2:
                     failures.append("bias JSON: weekly 카테고리 2개 기대")
+                aud = jd.get("ai_audit", {})
+                if aud.get("hits") != {"card": 2, "bank": 0, "wallet": 0} or len(aud.get("products", [])) != 12:
+                    failures.append(f"bias JSON: ai_audit hits/products 불일치 ({aud.get('hits')} / {len(aud.get('products', []))})")
+                if (aud.get("underrated") or {}).get("slug") != "k-bank" or (aud.get("overrated") or {}).get("slug") != "toss-bank":
+                    failures.append("bias JSON: ai_audit 과대/저평가 TOP 1 불일치")
+                a_rows_csv = list(csv.reader(io.StringIO(dsets["csv-audit"]["text"])))
+                if len(a_rows_csv) != 13 or a_rows_csv[0][:4] != ["kind", "slug", "name", "ai_rank"]:
+                    failures.append(f"bias csv-audit: 행 {len(a_rows_csv)} (헤더+12 기대) / 헤더 불일치")
+                if "cond_rank_commute" not in a_rows_csv[0] or "gap_avg_minus_ai" not in a_rows_csv[0]:
+                    failures.append("bias csv-audit: 프로필별 순위·갭 열 없음")
+                if not dsets["csv-audit"].get("bom") or not str(dsets["csv-audit"].get("filename", "")).endswith(".csv"):
+                    failures.append("bias csv-audit: BOM/파일명 오류")
                 official_rows = [x for x in jd.get("domains", []) if x.get("is_official_bool")]
                 if len(official_rows) != 6:
                     failures.append(f"bias JSON: 공식 금융사 도메인 행 {len(official_rows)}개 (6 기대)")

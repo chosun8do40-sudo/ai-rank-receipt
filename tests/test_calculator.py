@@ -328,6 +328,50 @@ def main() -> int:
     if b5["kakao-bank"]["preTax"] != 3150000:
         failures.append(f"1.5억 카카오: {b5['kakao-bank']}")
 
+    # --- 3) AI 1위 적중률 4종 매트릭스 & AI 맹점 지수 (v6) ----------------------
+    import build as ssg_audit  # noqa: PLC0415
+    audit = calc.ai_audit(cards, banks, ssg_audit.MINI_SCENARIOS)
+    if audit["hits"] != {"card": 2, "bank": 0, "wallet": 0}:
+        failures.append(f"ai_audit hits: {audit['hits']}")
+    if audit["n"] != 4 or audit["hitRate"]["cellsHit"] != 2 or audit["hitRate"]["cellsTotal"] != 12:
+        failures.append(f"ai_audit hitRate: {audit['hitRate']}")
+    if audit["hitRate"]["overall"] != 16.7 or audit["hitRate"]["card"] != 50.0 or audit["hitRate"]["bank"] != 0.0:
+        failures.append(f"ai_audit hitRate pct: {audit['hitRate']}")
+    if audit["loss"]["total"] != 401757 or audit["loss"]["max"] != 185846 or audit["loss"]["min"] != 11453:
+        failures.append(f"ai_audit loss: {audit['loss']}")
+    if round(audit["loss"]["avg"]) != 100439:
+        failures.append(f"ai_audit loss avg: {audit['loss']['avg']}")
+    if audit["blindSpot"] != {"overall": 1.17, "card": 0.75, "bank": 1.58}:
+        failures.append(f"ai_audit blindSpot: {audit['blindSpot']}")
+    if len(audit["products"]) != 12:
+        failures.append(f"ai_audit products: {len(audit['products'])}")
+    over, under = audit["overrated"], audit["underrated"]
+    if (over["slug"], over["aiRank"], over["avgRank"], over["gap"]) != ("toss-bank", 2, 4.5, 2.5):
+        failures.append(f"ai_audit overrated: {over}")
+    if (under["slug"], under["aiRank"], under["avgRank"], under["gap"], under["bestCount"]) != ("k-bank", 6, 2.25, -3.75, 2):
+        failures.append(f"ai_audit underrated: {under}")
+    pby = {p["slug"]: p for p in audit["products"]}
+    if pby["shinhan-deep-oil"]["condRanks"] != [1, 6, 1, 4] or pby["k-bank"]["condRanks"] != [1, 3, 1, 4]:
+        failures.append(f"ai_audit condRanks: deep={pby['shinhan-deep-oil']['condRanks']} kbank={pby['k-bank']['condRanks']}")
+    if pby["hyundai-zero-edition3"]["gap"] != 0.0 or pby["hana-bank"]["gap"] != 0.0:
+        failures.append("ai_audit gap 0.0 products mismatch")
+    prof_by = {p["id"]: p for p in audit["profiles"]}
+    exp_prof = {
+        "commute": (374280, 560126, 185846, False, False),
+        "travel": (184904, 196357, 11453, True, False),
+        "parking": (374280, 560126, 185846, False, False),
+        "firstcard": (177228, 195840, 18612, True, False),
+    }
+    for pid, (ai_t, best_t, diff, chit, bhit) in exp_prof.items():
+        p = prof_by[pid]
+        if (p["aiTotal"], p["bestTotal"], p["totalDiff"], p["cardHit"], p["bankHit"]) != (ai_t, best_t, diff, chit, bhit):
+            failures.append(f"ai_audit profile {pid}: {p['aiTotal']}/{p['bestTotal']}/{p['totalDiff']}/{p['cardHit']}/{p['bankHit']}")
+        if p["walletHit"] != (chit and bhit):
+            failures.append(f"ai_audit profile {pid} walletHit")
+    if prof_by["commute"]["bestCardName"] != "신한카드 Deep Oil" or prof_by["commute"]["bestBankName"] != "케이뱅크 플러스박스":
+        failures.append(f"ai_audit names: {prof_by['commute']['bestCardName']} / {prof_by['commute']['bestBankName']}")
+    print(f"[ok] AI 1위 적중 성적표 — 카드 {audit['hits']['card']}/4 · 파킹통장 {audit['hits']['bank']}/4 · 통합 {audit['hits']['wallet']}/4 · 맹점 지수 {audit['blindSpot']['overall']:.2f}계단 · 과대평가 {over['name']} / 숨은 1위 {under['name']}")
+
     print(f"default cards: best={d['bestSlug']} ({d['bestNet']:,}) · aiTop={d['aiTopSlug']} ({d['aiTopNet']:,})")
     print(f"default banks: best={b['bestSlug']} ({b['bestNet']:,}) · aiTop={b['aiTopSlug']} ({b['aiTopNet']:,})")
     for r in d["results"]:

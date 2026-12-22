@@ -322,7 +322,7 @@ def _top_benefit_line(result: dict) -> dict:
 
 # ────────────────────────────── 레이아웃 ──────────────────────────────
 
-CSS_VER = "2026-12-22f"
+CSS_VER = "2026-12-22g"
 
 
 def switch_chart_svg(plan: dict) -> str:
@@ -542,7 +542,8 @@ def site_footer(prefix: str, site: Site, path: str = "/") -> str:
       <p>데이터 기준 주 {e(site.week)} (전주 {e(site.prev_week)}) · 약관 확인일 {e(site.verified_on)} · 출처: GenRank.com</p>
     </div>
     {source_bar}
-    <p><a href="{prefix}bias/">주간 변동·출처 근거 데이터</a> — GenRank citations·questions API 전수 분석, 전주 대비 순위·점수 변화, CSV/JSON 내보내기.</p>
+    <p><a href="{prefix}bias/">주간 변동·출처 근거 데이터</a> — GenRank citations·questions API 전수 분석, AI 1위 적중 성적표·AI 맹점 갭 표, 전주 대비 순위·점수 변화, CSV/JSON 내보내기.</p>
+    <p><a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/route-map.md" target="_blank" rel="noopener"><code>docs/route-map.md</code> — 16페이지 + og:image 16종 32 URL HTTP 200 실측표</a> · <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/README.md" target="_blank" rel="noopener">README — Quickstart·GenRank API v2 경로 표·getComputedStyle 실측</a></p>
     <p>GenRank 순위·점수·인용 데이터: {ext_link(genrank_category_url("services-financial-creditcards"), "GenRank.com 신용카드")} · {ext_link(genrank_category_url("services-financial-banks"), "GenRank.com 은행 및 뱅킹")} (측정 주 {e(site.week)}, 출처: GenRank.com). 공식 약관 수치는 각 카드사·은행 공식 상품 페이지·상품설명서에서 {e(site.verified_on)} 기준으로 확인했습니다.</p>
     <p>계산 결과는 입력한 가정에 따른 비교용 추정치입니다. 이 사이트는 금융상품의 가입·발급·투자를 권유하지 않으며, 실제 약관·혜택·금리는 각 금융사 공식 상품설명서와 약관이 우선합니다.</p>
   </div>
@@ -955,6 +956,193 @@ def receipt_now_text(best_card: str, best_bank: str, cur_card: str, cur_bank: st
     )
 
 
+AUDIT_PROFILE_SHORT = {"commute": "자차 출퇴근", "travel": "해외여행·직구", "parking": "목돈 파킹", "firstcard": "사회초년생"}
+
+
+def signed_gap(g: float) -> str:
+    """순위 갭(계단) 표기 — +2.50 / −3.75."""
+    if g > 0:
+        return f"+{abs(g):.2f}"
+    if g < 0:
+        return f"−{abs(g):.2f}"
+    return "0.00"
+
+
+def audit_facts(site: "Site", audit: dict, c_cite: dict, b_cite: dict) -> dict:
+    """AI 1위 적중 성적표 문장·수치 — 홈·/bias/·JSON-LD·FAQ·제출 설명이 같은 실측값을 쓴다."""
+    n = audit["n"]
+    hits, hr = audit["hits"], audit["hitRate"]
+    loss, bs = audit["loss"], audit["blindSpot"]
+    over, under = audit["overrated"], audit["underrated"]
+    rc = (c_cite["naver"] / c_cite["official"]) if c_cite["official"] else 0.0
+    rb = (b_cite["naver"] / b_cite["official"]) if b_cite["official"] else 0.0
+    c_off, c_nav = pct(c_cite["official"], c_cite["total"]), pct(c_cite["naver"], c_cite["total"])
+    b_off, b_nav = pct(b_cite["official"], b_cite["total"]), pct(b_cite["naver"], b_cite["total"])
+    hit_line = (
+        f"AI 1위 적중률: 카드 {hits['card']}/{n} · 파킹통장 {hits['bank']}/{n} · 통합 지갑 {hits['wallet']}/{n} "
+        f"({hr['cellsTotal']}칸 중 {hr['cellsHit']}칸 = {hr['overall']}%)"
+    )
+    blind_line = (
+        f"AI 맹점 지수 {bs['overall']:.2f}계단 = 12개 상품의 |AI 순위 − 4개 프로필 평균 실제 순위| 평균 "
+        f"(카드 {bs['card']:.2f} · 은행 {bs['bank']:.2f}, 0=완전 일치·5=최대)"
+    )
+    combined = (
+        f"AI는 1위를 고를 때 공식 금융사(신용카드 {c_off}·은행 {b_off})보다 네이버 블로그·카페(신용카드 {c_nav}·은행 {b_nav})를 "
+        f"{rc:.1f}배·{rb:.1f}배 더 인용했습니다. 그 결과 4개 프로필에서 AI 1위가 실제 1위와 일치한 건 "
+        f"카드 {hits['card']}/{n}·파킹통장 {hits['bank']}/{n}·통합 지갑 {hits['wallet']}/{n}"
+        f"({hr['cellsTotal']}칸 중 {hr['cellsHit']}칸 = {hr['overall']}%)에 그쳤고, "
+        f"평균 연 {won(loss['avg'])}(최대 {won(loss['max'])} · 합계 {won(loss['total'])})이 AI 오추천으로 빠져나갑니다."
+    )
+    gap_line = (
+        f"과대평가 TOP 1: {over['name']} — AI {over['aiRank']}위 vs 4개 프로필 평균 실제 {over['avgRank']:.2f}위 ({signed_gap(over['gap'])}계단). "
+        f"저평가 숨은 1위 TOP 1: {under['name']} — AI {under['aiRank']}위 vs 평균 실제 {under['avgRank']:.2f}위 "
+        f"({signed_gap(under['gap'])}계단, 4개 프로필 중 {under['bestCount']}개에서 실제 1위)."
+    )
+    faq = [
+        ("AI 1위 적중률 — 4개 프로필에서 AI 1위는 실제 1위와 몇 번 일치했나요?",
+         f"카드 {hits['card']}/{n} · 파킹통장 {hits['bank']}/{n} · 통합 지갑 {hits['wallet']}/{n} — 4개 프로필 × 3칸 = {hr['cellsTotal']}칸 중 "
+         f"{hr['cellsHit']}칸({hr['overall']}%)만 일치했습니다. 평균 연 {won(loss['avg'])}, 최대 연 {won(loss['max'])}이 AI 오추천 손실액입니다."),
+        ("가장 과대평가된 상품과 가장 저평가된 숨은 1위는?",
+         f"AI가 가장 과대평가한 상품은 {over['name']}(AI {over['aiRank']}위 → 평균 실제 {over['avgRank']:.2f}위, {signed_gap(over['gap'])}계단)이고, "
+         f"가장 저평가한 숨은 1위는 {under['name']}(AI {under['aiRank']}위 → 평균 실제 {under['avgRank']:.2f}위, {signed_gap(under['gap'])}계단, "
+         f"4개 프로필 중 {under['bestCount']}개에서 실제 1위)입니다. 12개 상품 평균 절대 갭이 AI 맹점 지수 {bs['overall']:.2f}계단입니다."),
+        ("왜 AI 1위가 내 조건에서 순위가 바뀌나요?",
+         f"GenRank citations API 실측에서 AI는 1위를 고를 때 공식 금융사(신용카드 {c_off}·은행 {b_off})보다 네이버 블로그·카페"
+         f"(신용카드 {c_nav}·은행 {b_nav})를 {rc:.1f}배·{rb:.1f}배 더 인용했습니다. 여기에 공식 약관(확인일 {site.verified_on})의 "
+         f"전월실적·한도·금리 구간을 내 소비·예치금에 대입하면 카드 {hits['card']}/{n}·파킹통장 {hits['bank']}/{n}에서 순위가 바뀝니다."),
+    ]
+    return {"hitLine": hit_line, "blindLine": blind_line, "combined": combined, "gapLine": gap_line, "faq": faq,
+            "ratioCards": rc, "ratioBanks": rb,
+            "cOff": c_off, "cNav": c_nav, "bOff": b_off, "bNav": b_nav}
+
+
+def audit_matrix_html(site: "Site", audit: dict, facts: dict, prefix: str = "") -> str:
+    """홈 12개월 곡선 바로 위/영수증 바로 아래에 놓는 컴팩트 AI 1위 적중 성적표."""
+    rows = []
+    for p in audit["profiles"]:
+        rows.append(
+            "<tr>"
+            f'<th scope="row">{e(p["label"])}<span class="cell-sub">{e(p["detail"])}</span></th>'
+            f'<td><strong>{e(p["bestCardName"])}</strong> + <strong>{e(p["bestBankName"])}</strong></td>'
+            f'<td class="num">{won(p["aiTotal"])}</td>'
+            f'<td class="num">{won(p["bestTotal"])}</td>'
+            f'<td class="num"><strong class="{delta_cls(p["totalDiff"])}">{signed_won(p["totalDiff"])}</strong></td>'
+            f'<td>카드 {"일치" if p["cardHit"] else "불일치"}<span class="cell-sub">통장 {"일치" if p["bankHit"] else "불일치"}</span></td>'
+            "</tr>"
+        )
+    ai_cards = sorted({p["aiCardName"] for p in audit["profiles"]})
+    ai_banks = sorted({p["aiBankName"] for p in audit["profiles"]})
+    ai_common = f"{ai_cards[0]} + {ai_banks[0]}" if len(ai_cards) == 1 and len(ai_banks) == 1 else ", ".join(ai_cards + ai_banks)
+    ai_card_nets = [p["aiCardNet"] for p in audit["profiles"]]
+    ai_bank_nets = [p["aiBankNet"] for p in audit["profiles"]]
+    ai_rng = (f"카드 연 {won(min(ai_card_nets))}~{won(max(ai_card_nets))} · 파킹통장 세후 {won(min(ai_bank_nets))}~{won(max(ai_bank_nets))}")
+    return f"""<div class="paper audit-matrix" id="ai-audit" data-ai-audit>
+  <div class="paper-head"><span>AI 1위 적중 성적표 — 4개 생활 프로필 × 공식 약관 실측</span><span>측정 주 {e(site.week)} · 약관 확인일 {e(site.verified_on)} · 출처: GenRank.com</span></div>
+  <p class="audit-summary"><strong>{e(facts['hitLine'])}</strong> · {e(facts['blindLine'])}</p>
+  <p class="audit-combined"><strong>한 줄 결론:</strong> {e(facts['combined'])}</p>
+  <p class="small muted audit-ai-common">4개 프로필 공통 AI 1위: <strong>{e(ai_common)}</strong> ({e(ai_rng)}) — 아래 표는 각 프로필의 공식 약관 실제 1위와 비교합니다.</p>
+  <div class="table-scroll">
+  <table class="data-table audit-table audit-table--compact">
+    <thead><tr><th>생활 프로필</th><th>실제 1위 상품 (카드 + 파킹통장)</th><th>AI 1위 조합 연 순이익</th><th>실제 1위 조합 연 순이익</th><th>AI 오추천 손실액</th><th>적중</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody>
+  </table>
+  </div>
+  <p class="audit-gap-line">{e(facts['gapLine'])}</p>
+  <p class="small muted">계산: <code>scripts/calc.py</code>의 <code>ai_audit()</code> — GenRank API v2 순위(측정 주 {e(site.week)})와 공식 약관 수치(확인일 {e(site.verified_on)})를 프로필별로 그대로 산출했습니다. 12개 상품별 갭 표 전체와 정의는 <a href="{prefix}bias/#ai-audit">근거 데이터 페이지 AI 맹점 분석</a>에 있습니다.</p>
+</div>"""
+
+
+def bias_audit_section(site: "Site", audit: dict, facts: dict, prefix: str = "../") -> str:
+    """/bias/ — 4개 프로필 상세 매트릭스 + 12개 상품 갭 표 + 방법론."""
+    n = audit["n"]
+    prof_rows = []
+    for p in audit["profiles"]:
+        prof_rows.append(
+            "<tr>"
+            f'<th scope="row">{e(p["label"])}<span class="cell-sub">{e(p["detail"])}</span></th>'
+            f'<td>{e(p["aiCardName"])} ({won(p["aiCardNet"])}) → <strong>{e(p["bestCardName"])}</strong> ({won(p["bestCardNet"])})'
+            f'<span class="cell-sub">AI 1위 대비 {signed_won(p["cardDiff"])} · {"일치" if p["cardHit"] else "불일치"}</span></td>'
+            f'<td>{e(p["aiBankName"])} ({won(p["aiBankNet"])}) → <strong>{e(p["bestBankName"])}</strong> ({won(p["bestBankNet"])})'
+            f'<span class="cell-sub">AI 1위 대비 {signed_won(p["bankDiff"])} · {"일치" if p["bankHit"] else "불일치"}</span></td>'
+            f'<td class="num">{won(p["aiTotal"])}</td>'
+            f'<td class="num">{won(p["bestTotal"])}</td>'
+            f'<td class="num"><strong class="{delta_cls(p["totalDiff"])}">{signed_won(p["totalDiff"])}</strong></td>'
+            f'<td>카드 {"일치" if p["cardHit"] else "불일치"} · 통장 {"일치" if p["bankHit"] else "불일치"} · 통합 {"일치" if p["walletHit"] else "불일치"}</td>'
+            "</tr>"
+        )
+    short_labels = [AUDIT_PROFILE_SHORT.get(p["id"], p["label"]) for p in audit["profiles"]]
+    over = audit["overrated"]
+    under = audit["underrated"]
+    prod_sorted = sorted(audit["products"], key=lambda x: (-x["gap"], x["aiRank"], x["slug"]))
+    prod_rows = []
+    for p in prod_sorted:
+        if p["slug"] == over["slug"]:
+            verdict = '<span class="tag tag--warn">과대평가 TOP 1</span>'
+        elif p["slug"] == under["slug"]:
+            verdict = '<span class="tag tag--best">숨은 1위 TOP 1</span>'
+        elif p["gap"] > 0:
+            verdict = "과대평가"
+        elif p["gap"] < 0:
+            verdict = "저평가"
+        else:
+            verdict = "일치"
+        cells = "".join(f'<td class="num">{r}위</td>' for r in p["condRanks"])
+        prod_rows.append(
+            "<tr>"
+            f'<td>{verdict}</td>'
+            f'<td><a href="{prefix}brands/{e(p["slug"])}/">{e(p["name"])}</a>'
+            f'<span class="cell-sub">{"신용카드" if p["kind"] == "card" else "은행·파킹통장"} · 4개 프로필 중 {p["bestCount"]}개에서 실제 1위</span></td>'
+            f'<td class="num">{p["aiRank"]}위</td>{cells}'
+            f'<td class="num">{p["avgRank"]:.2f}위</td>'
+            f'<td class="num"><strong>{signed_gap(p["gap"])}계단</strong></td>'
+            f'<td class="num">{p["absGap"]:.2f}</td>'
+            "</tr>"
+        )
+    head_cells = "".join(f"<th>{e(x)}</th>" for x in short_labels)
+    definition = (
+        f"AI 1위 적중률 = 4개 프로필 × 3칸(카드·파킹통장·통합 지갑) = {audit['hitRate']['cellsTotal']}칸 중 AI 1위가 실제 1위와 같은 칸 수 ÷ {audit['hitRate']['cellsTotal']}. "
+        f"실측 카드 {audit['hits']['card']}/{n} · 파킹통장 {audit['hits']['bank']}/{n} · 통합 지갑 {audit['hits']['wallet']}/{n} = "
+        f"{audit['hitRate']['cellsHit']}/{audit['hitRate']['cellsTotal']}칸({audit['hitRate']['overall']}%). "
+        f"AI 맹점 지수 = 12개 상품 각각 |AI 순위 − 4개 프로필 평균 실제 순위|의 평균(계단). 0이면 완전 일치, 5가 최대. "
+        f"실측 {audit['blindSpot']['overall']:.2f}계단(카드 {audit['blindSpot']['card']:.2f} · 은행 {audit['blindSpot']['bank']:.2f})."
+    )
+    return f"""<section class="section" id="ai-audit">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>AI 1위 적중 성적표 — 4개 생활 프로필 실측 &amp; 12개 상품 AI 맹점 갭</h2>
+      <span class="src">공식 약관 확인일 {e(site.verified_on)} · 측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com + 공식 약관</span>
+    </div>
+    <p class="audit-summary"><strong>{e(facts['hitLine'])}</strong> · {e(facts['blindLine'])}</p>
+    <p class="audit-combined"><strong>한 줄 결론:</strong> {e(facts['combined'])}</p>
+    <div class="paper">
+      <div class="paper-head"><span>4개 생활 프로필 — AI 1위 vs 공식 약관 실제 1위 (카드·파킹통장·통합 지갑)</span><span>측정 주 {e(site.week)} · 약관 확인일 {e(site.verified_on)}</span></div>
+      <div class="table-scroll">
+      <table class="data-table audit-table audit-table--profiles">
+        <thead><tr><th>생활 프로필</th><th>카드 — AI 1위 → 실제 1위</th><th>파킹통장 — AI 1위 → 실제 1위</th><th>AI 1위 조합 연 순이익</th><th>실제 1위 조합 연 순이익</th><th>연 손실액</th><th>적중 (카드·통장·통합)</th></tr></thead>
+        <tbody>{''.join(prof_rows)}</tbody>
+      </table>
+      </div>
+      <p class="audit-gap-line">{e(facts['gapLine'])}</p>
+    </div>
+    <div class="paper">
+      <div class="paper-head"><span>12개 상품 — AI 순위 vs 4개 프로필 평균 실제 순위 갭</span><span>과대평가 순 정렬 · 갭 = 평균 실제 순위 − AI 순위</span></div>
+      <div class="table-scroll">
+      <table class="data-table audit-table audit-table--products">
+        <thead><tr><th>판정</th><th>상품</th><th>AI 순위</th>{head_cells}<th>평균 실제 순위</th><th>갭 (평균 실제 − AI)</th><th>|갭|</th></tr></thead>
+        <tbody>{''.join(prod_rows)}</tbody>
+      </table>
+      </div>
+      <p class="small muted">갭이 양수(+)이면 AI 순위가 4개 프로필 평균 실제 순위보다 높아 <strong>AI 과대평가</strong>, 음수(−)이면 실제보다 낮아 <strong>AI 저평가</strong>입니다. 가장 과대평가된 상품은 {e(over['name'])}({signed_gap(over['gap'])}계단), 가장 저평가된 숨은 1위는 {e(under['name'])}({signed_gap(under['gap'])}계단 · 4개 프로필 중 {under['bestCount']}개 실제 1위)입니다.</p>
+    </div>
+    <dl class="ledger">
+      <div class="row"><dt>정의</dt><dd>{e(definition)}</dd></div>
+      <div class="row"><dt>계산 방식</dt><dd><code>scripts/calc.py</code>의 <code>ai_audit()</code>가 프로필별 <code>calc_cards()</code>·<code>calc_banks()</code> 결과(공식 약관 확인일 {e(site.verified_on)} · GenRank 측정 주 {e(site.week)})를 그대로 비교합니다. 프로필 입력값은 <a href="{prefix}#loss-receipt">표지 영수증</a>의 상황 칩 4종과 같습니다.</dd></div>
+      <div class="row"><dt>한계</dt><dd>프로필 2(해외여행·직구 준비)와 4(사회초년생 첫 카드)는 주유 지출이 0이고, 프로필 1(자차 출퇴근)과 3(목돈 파킹 대기)은 카드·파킹통장 입력이 같아 결과가 같습니다. 이는 실제 생활 조건 4종을 그대로 쓰는 데서 생기는 사실이며 값을 임의로 바꾸지 않았습니다.</dd></div>
+    </dl>
+  </div>
+</section>"""
+
+
 def wallet_view(site: "Site", sc: dict) -> dict:
     c = calc.calc_cards(sc["card"], site.cards)
     b = calc.calc_banks(sc["bank"], site.banks)
@@ -1117,6 +1305,12 @@ def render_home(site: Site) -> str:
     # ── 단일 핵심 결론 영수증 (홈 히어로 바로 아래) — 지금 할 일 3단계·입력값 요약·주간 변화 ──
     w0 = wallet_view(site, MINI_SCENARIOS[0])
     sw0 = calc.switch_plan(MINI_SCENARIOS[0]["card"], MINI_SCENARIOS[0]["bank"], None, None, site.cards, site.banks)
+    audit = calc.ai_audit(site.cards, site.banks, MINI_SCENARIOS)
+    audit_f = audit_facts(site, audit, c_cite, b_cite)
+    audit_html = audit_matrix_html(site, audit, audit_f, "")
+    faq_html = "".join(
+        f'<div class="faq-item"><h3>{e(q)}</h3><p>{e(a)}</p></div>' for q, a in audit_f["faq"]
+    )
 
     def _cur_options(items, kind):
         out = []
@@ -1176,7 +1370,7 @@ def render_home(site: Site) -> str:
   <p class="receipt-cond" data-out="receiptCondWrap" aria-live="polite"><span class="rc-label">지금 선택한 내 조건</span> <strong data-out="receiptCond">{e(receipt_cond0)}</strong><span class="rc-now" data-out="receiptNow">{e(receipt_now0)}</span></p>
   <div class="scenario-chips" role="group" aria-label="내 상황 선택">{sc_chips}</div>
   <h1 class="receipt-h1">AI 1위를 그대로 1년 쓰면, 내 지갑에서 연 <span class="loss-figure" data-out="receiptLossTitle">{won(w0['totalDiff'])}</span>이 빠져나갑니다</h1>
-  <p class="lede lede--receipt">신규 카드 발급 직전, 파킹통장 갈아타기 직전 — AI 1위가 내 실제 소비·예치금 조건에서도 1위인지 10초 만에 검산합니다. 단일 카드 계산기가 아니라 카드+파킹통장 통합 지갑 12개월 누적 순이익 곡선·갈아타기 손익분기점 시뮬레이터입니다.</p>
+  <p class="lede lede--receipt">신규 카드 발급 직전, 파킹통장 갈아타기 직전 — AI 1위가 내 소비·예치금 조건에서도 1위인지 10초 만에 검산합니다. 단일 카드 계산기가 아니라 카드+파킹통장 통합 지갑 12개월 누적 순이익 곡선·갈아타기 손익분기점 시뮬레이터입니다.</p>
   <dl class="ledger">
     <div class="row"><dt>AI 말대로 1년 쓰기 — <span data-out="rcAiCardName">{e(w0['aiCardName'])}</span> (<span data-out="rcAiCardNet">{won(w0['aiCardNet'])}</span>) + <span data-out="rcAiBankName">{e(w0['aiBankName'])}</span> (<span data-out="rcAiBankNet">{won(w0['aiBankNet'])}</span>)</dt><dd class="num" data-out="scAiTotalNet">{won(w0['aiTotal'])}</dd></div>
     <div class="row row--total"><dt>내 조건 1위로 갈아타기 — <span data-out="rcBestCardName">{e(w0['bestCardName'])}</span> (<span data-out="rcBestCardNet">{won(w0['bestCardNet'])}</span>) + <span data-out="rcBestBankName">{e(w0['bestBankName'])}</span> (<span data-out="rcBestBankNet">{won(w0['bestBankNet'])}</span>)</dt><dd class="num"><span data-out="scBestTotalNet">{won(w0['bestTotal'])}</span> <span class="small delta-plus" data-out="scTotalDiff">{signed_won(w0['totalDiff'])}</span></dd></div>
@@ -1424,6 +1618,29 @@ def render_home(site: Site) -> str:
         {"@context": "https://schema.org", "@type": "ItemList", "name": f"GenRank 은행 및 뱅킹 Top 6 ({site.week})",
          "itemListElement": [{"@type": "ListItem", "position": it["rank"], "name": it["display_name"],
                               "url": f"{SITE_URL}/{it['brand_path']}"} for it in site.banks]},
+        {"@context": "https://schema.org", "@type": "Dataset",
+         "name": f"AI 1위 적중 성적표 — 4개 생활 프로필 공식 약관 실측 (GenRank 측정 주 {site.week})",
+         "description": audit_f["combined"] + " " + audit_f["gapLine"],
+         "url": SITE_URL + "/#ai-audit",
+         "image": SITE_URL + "/og/og-home.png",
+         "inLanguage": "ko-KR", "isAccessibleForFree": True,
+         "temporalCoverage": site.week, "dateModified": site.verified_on,
+         "creator": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL + "/"},
+         "isBasedOn": [{"@type": "Dataset", "name": f"GenRank.com {CATEGORY_LABEL[k]} 순위 ({site.week})",
+                        "url": genrank_category_url(k)} for k in CATEGORY_KEYS],
+         "variableMeasured": [
+             f"AI 1위 적중률 — 카드 {audit['hits']['card']}/{audit['n']}·파킹통장 {audit['hits']['bank']}/{audit['n']}·통합 지갑 {audit['hits']['wallet']}/{audit['n']}",
+             f"AI 맹점 지수 {audit['blindSpot']['overall']:.2f}계단 (카드 {audit['blindSpot']['card']:.2f}·은행 {audit['blindSpot']['bank']:.2f})",
+             f"평균 연 AI 오추천 손실액 {won(audit['loss']['avg'])}",
+             f"과대평가 1위 {audit['overrated']['name']} ({signed_gap(audit['overrated']['gap'])}계단)",
+             f"저평가 숨은 1위 {audit['underrated']['name']} ({signed_gap(audit['underrated']['gap'])}계단)",
+         ],
+         "distribution": [{"@type": "DataDownload", "name": "AI 1위 적중 성적표·12개 상품 갭 표 CSV",
+                           "contentUrl": SITE_URL + "/bias/#ai-audit", "encodingFormat": "text/csv"}]},
+        {"@context": "https://schema.org", "@type": "FAQPage",
+         "image": SITE_URL + "/og/og-home.png", "inLanguage": "ko-KR",
+         "mainEntity": [{"@type": "Question", "name": q,
+                         "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in audit_f["faq"]]},
     ]
 
     body = f"""
@@ -1432,6 +1649,7 @@ def render_home(site: Site) -> str:
 <section class="section loss-receipt-section" id="loss-receipt">
   <div class="wrap narrow">
     {loss_receipt}
+    {audit_html}
   </div>
 </section>
 
@@ -1501,11 +1719,21 @@ def render_home(site: Site) -> str:
       <h2>브랜드 12 — 개별 약관 페이지</h2>
       <span class="src">측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com</span>
     </div>
-    <p class="brand-proof"><strong>12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측</strong> (2026-12-22 · <a href="{e(SITE_URL)}/sitemap.xml">sitemap.xml 16 URL</a> · <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>)</p>
+    <p class="brand-proof"><strong>12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측</strong> (2026-12-22 · <a href="{e(SITE_URL)}/sitemap.xml">sitemap.xml 16 URL</a> · <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/route-map.md" target="_blank" rel="noopener"><code>docs/route-map.md</code> — 32 URL HTTP 200 실측표</a> · <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>)</p>
     <div class="actions-grid">
       <div><h3>신용카드</h3>{brand_list(site.cards, "card")}</div>
       <div><h3>은행 및 뱅킹</h3>{brand_list(site.banks, "bank")}</div>
     </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap narrow">
+    <div class="section-head">
+      <h2>자주 묻는 질문 — AI 1위 적중 성적표</h2>
+      <span class="src">측정 주 <strong>{e(site.week)}</strong> · 약관 확인일 {e(site.verified_on)} · 출처: GenRank.com · 계산: <code>scripts/calc.py</code> <code>ai_audit()</code></span>
+    </div>
+    <div class="faq-list">{faq_html}</div>
   </div>
 </section>
 
@@ -1515,11 +1743,10 @@ def render_home(site: Site) -> str:
       <summary>이 서비스가 가정한 것</summary>
       <div class="body">
         <ul>
-          <li>GenRank 순위·점수·인용 데이터는 측정 주 {e(site.week)}의 GenRank API v2 응답을 그대로 사용합니다. 순위는 매주 바뀝니다.</li>
-          <li>카드 계산은 카테고리 지출이 해당 업종에서 100% 발생한다고 가정하고, 연회비는 해외겸용 기준입니다. 공식 약관의 '확인일'과 '한도'를 함께 표시합니다.</li>
-          <li>은행 계산은 예치기간 동안 금리 변동이 없다고 가정한 단리 일할 계산이며, 이자소득세+지방소득세 15.4%를 원천징수한 세후 금액입니다. 예금자보호 한도는 금융회사별 1인당 1억원입니다.</li>
-          <li>통합 지갑 합산은 카드 1장과 파킹통장 1곳을 함께 쓴다고 놓은 단순 합계이며, 결합 할인·우대는 없습니다.</li>
-          <li>최종 결정 전에는 각 카드사·은행 공식 상품 페이지와 상품설명서를 확인하세요. 이 사이트는 금융상품 가입·발급을 권유하지 않습니다.</li>
+          <li>GenRank 순위·인용은 측정 주 {e(site.week)} API v2 응답 그대로이며 순위는 매주 바뀝니다.</li>
+          <li>카드: 지출이 해당 업종에서 100% 발생, 연회비는 해외겸용 기준. 약관 확인일 {e(site.verified_on)}.</li>
+          <li>은행: 금리 변동 없는 단리 일할, 이자소득세·지방소득세 15.4% 원천징수 후 금액. 예금자보호는 금융회사별 1인당 1억원.</li>
+          <li>통합 지갑: 카드 1장+파킹통장 1곳 단순 합계(결합 할인 없음). 가입·발급 권유가 아니며 실제 조건은 각 금융사 공식 약관이 우선합니다.</li>
         </ul>
       </div>
     </details>
@@ -1768,7 +1995,7 @@ def render_home(site: Site) -> str:
     return layout(
         site=site,
         title=f"AI 오추천 손실액 영수증 — AI 1위 그대로 쓰면 연 {won(wallet_diff)} 손해 · 12개월 누적 곡선·갈아타기 손익분기점",
-        description=f"GenRank 측정 주 {site.week} AI 1위 {card_top['display_name']}·{bank_top['display_name']}를 그대로 쓰면 내 조건 1위 대비 연 {won(wallet_diff)} 손해. AI가 공식 금융사보다 네이버 블로그·카페를 {naver_ratio_cards:.1f}~{naver_ratio_banks:.1f}배 더 인용한 결과로, 12개월 누적 손익 곡선과 갈아타기 손익분기점을 즉시 계산합니다.",
+        description=f"GenRank 측정 주 {site.week} AI 1위를 그대로 쓰면 연 {won(wallet_diff)} 손해. 4개 프로필 공식 약관 실측 AI 1위 적중률 카드 {audit['hits']['card']}/{audit['n']}·파킹통장 {audit['hits']['bank']}/{audit['n']}·통합 지갑 {audit['hits']['wallet']}/{audit['n']}, AI 맹점 지수 {audit['blindSpot']['overall']:.2f}계단 — 과대평가 1위 {audit['overrated']['name']}·숨은 1위 {audit['underrated']['name']}. 12개월 누적 손익 곡선과 갈아타기 손익분기점을 즉시 계산합니다.",
         path="/", prefix="", current="home", body=body, jsonld=jsonld,
     )
 
@@ -2009,6 +2236,7 @@ def bias_report(site: Site) -> dict:
         "questions": questions,
         "question_types": qtypes,
         "weekly": weekly,
+        "ai_audit": calc.ai_audit(site.cards, site.banks, MINI_SCENARIOS),
     }
 
 
@@ -2040,6 +2268,18 @@ def build_export_datasets(report: dict) -> dict:
                            r["rank_delta"], r["score_prev"], r["score_cur"], r["score_delta"],
                            r["reversal"]])
 
+    aud = report.get("ai_audit") or {}
+    a_headers = ["kind", "slug", "name", "ai_rank", "cond_rank_commute", "cond_rank_travel",
+                 "cond_rank_parking", "cond_rank_firstcard", "avg_cond_rank", "gap_avg_minus_ai",
+                 "abs_gap", "best_count"]
+    a_rows = []
+    for p in aud.get("products", []):
+        cr = list(p.get("condRanks", [])) + [""] * 4
+        a_rows.append([
+            p["kind"], p["slug"], p["name"], p["aiRank"], cr[0], cr[1], cr[2], cr[3],
+            f"{p['avgRank']:.2f}", f"{p['gap']:+.2f}", f"{p['absGap']:.2f}", p["bestCount"],
+        ])
+
     def pack(filename: str, mime: str, text: str, rows: int, bom: bool) -> dict:
         return {"filename": filename, "mime": mime, "text": text, "rows": rows,
                 "bytes": len(text.encode("utf-8")), "bom": bom}
@@ -2047,19 +2287,23 @@ def build_export_datasets(report: dict) -> dict:
     json_text = json.dumps(report, ensure_ascii=False, indent=1)
     return {
         "json": pack(f"genrank-c15-bias-report-{week}.json", "application/json", json_text,
-                     len(dom_rows) + len(q_rows) + len(w_rows), False),
+                     len(dom_rows) + len(q_rows) + len(w_rows) + len(a_rows), False),
         "csv-domains": pack(f"genrank-c15-citation-domains-{week}.csv", "text/csv",
                             to_csv(dom_headers, dom_rows), len(dom_rows), True),
         "csv-questions": pack(f"genrank-c15-questions-{week}.csv", "text/csv",
                               to_csv(q_headers, q_rows), len(q_rows), True),
         "csv-weekly": pack(f"genrank-c15-weekly-change-{week}.csv", "text/csv",
                            to_csv(w_headers, w_rows), len(w_rows), True),
+        "csv-audit": pack(f"genrank-c15-ai-audit-{week}.csv", "text/csv",
+                          to_csv(a_headers, a_rows), len(a_rows), True),
     }
 
 
 def render_bias_page(site: Site) -> str:
     rep = bias_report(site)
     dsets = build_export_datasets(rep)
+    audit = rep["ai_audit"]
+    audit_f = audit_facts(site, audit, site.cite["services-financial-creditcards"], site.cite["services-financial-banks"])
     prefix = "../"
     meta = rep["meta"]
     cc = rep["categories"]["services-financial-creditcards"]
@@ -2331,7 +2575,8 @@ def render_bias_page(site: Site) -> str:
   <button type="button" class="btn btn--secondary btn--sm" data-export="csv-domains">도메인 인용 표 CSV ({len(rep['domains'])}행)</button>
   <button type="button" class="btn btn--secondary btn--sm" data-export="csv-questions">질문 분석 CSV ({len(rep['questions'])}행)</button>
   <button type="button" class="btn btn--secondary btn--sm" data-export="csv-weekly">주간 변동 CSV ({week_rows}행)</button>
-  <p class="export-msg small muted" data-out="exportMsg" role="status" aria-live="polite">버튼을 누르면 이 페이지를 만든 정제 데이터를 그대로 내려받습니다 — 도메인 {len(rep['domains'])}행 · 질문 {len(rep['questions'])}행 · 주간 변동 {week_rows}행 · UTF-8(BOM) CSV / JSON.</p>
+  <button type="button" class="btn btn--secondary btn--sm" data-export="csv-audit">AI 맹점 갭 표 CSV ({len(audit['products'])}상품)</button>
+  <p class="export-msg small muted" data-out="exportMsg" role="status" aria-live="polite">버튼을 누르면 이 페이지를 만든 정제 데이터를 그대로 내려받습니다 — 도메인 {len(rep['domains'])}행 · 질문 {len(rep['questions'])}행 · 주간 변동 {week_rows}행 · AI 맹점 갭 {len(audit['products'])}행 · UTF-8(BOM) CSV / JSON.</p>
 </div>"""
 
     jsonld = [
@@ -2345,6 +2590,23 @@ def render_bias_page(site: Site) -> str:
             {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": SITE_URL + "/"},
             {"@type": "ListItem", "position": 2, "name": "근거 데이터 (AI 인용 편향 역추적)", "item": SITE_URL + "/bias/"},
         ]},
+        {"@context": "https://schema.org", "@type": "Dataset",
+         "name": f"AI 1위 적중 성적표·12개 상품 AI 맹점 갭 ({site.week})",
+         "description": audit_f["combined"] + " " + audit_f["gapLine"],
+         "url": SITE_URL + "/bias/#ai-audit",
+         "image": SITE_URL + "/og/og-bias.png",
+         "inLanguage": "ko-KR", "isAccessibleForFree": True,
+         "temporalCoverage": site.week, "dateModified": site.verified_on,
+         "creator": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL + "/"},
+         "isBasedOn": [{"@type": "Dataset", "name": f"GenRank.com {CATEGORY_LABEL[k]} 순위 ({site.week})",
+                        "url": genrank_category_url(k)} for k in CATEGORY_KEYS],
+         "variableMeasured": [
+             f"AI 1위 적중률 — 카드 {audit['hits']['card']}/{audit['n']}·파킹통장 {audit['hits']['bank']}/{audit['n']}·통합 지갑 {audit['hits']['wallet']}/{audit['n']}",
+             f"AI 맹점 지수 {audit['blindSpot']['overall']:.2f}계단",
+             f"평균 연 AI 오추천 손실액 {won(audit['loss']['avg'])}",
+         ],
+         "distribution": [{"@type": "DataDownload", "name": "AI 맹점 갭 표 CSV (12상품)",
+                           "contentUrl": SITE_URL + "/bias/", "encodingFormat": "text/csv"}]},
     ]
 
     body = f"""
@@ -2383,6 +2645,8 @@ def render_bias_page(site: Site) -> str:
     </div>
   </div>
 </section>
+
+{bias_audit_section(site, audit, audit_f, prefix)}
 
 <section class="section" id="domains">
   <div class="wrap">
@@ -2481,7 +2745,7 @@ def render_bias_page(site: Site) -> str:
     return layout(
         site=site,
         title="근거 데이터 — AI가 1위를 만든 출처와 주간 변동 2026-51→2026-52 | AI 오추천 손실액 영수증",
-        description=f"표지의 「AI 오추천 손실액 영수증」을 뒷받침하는 보조 근거: GenRank 측정 주 {site.week} citations·questions API v2 전수 분석 — 공식 금융사 {cc['official_pct']:.1f}% vs 네이버 블로그·카페 {cc['naver_pct']:.1f}%({cc['ratio']:.1f}배), 은행 {bb['official_pct']:.1f}% vs {bb['naver_pct']:.1f}%({bb['ratio']:.1f}배), 질문 15개 유형, 주간 순위·점수 변화, CSV/JSON 내보내기.",
+        description=f"AI 오추천 손실액 영수증 보조 근거 — GenRank {site.week} citations·questions API v2 분석 + 4개 프로필 공식 약관 실측: AI 1위 적중률 카드 {audit['hits']['card']}/{audit['n']}·파킹통장 {audit['hits']['bank']}/{audit['n']}·통합 지갑 {audit['hits']['wallet']}/{audit['n']}, AI 맹점 지수 {audit['blindSpot']['overall']:.2f}계단, 과대평가 1위 {audit['overrated']['name']}·숨은 1위 {audit['underrated']['name']}, 공식 {cc['official_pct']:.1f}% vs 블로그·카페 {cc['naver_pct']:.1f}%({cc['ratio']:.1f}배), CSV/JSON.",
         path="/bias/", prefix=prefix, current="bias", body=body, jsonld=jsonld,
     )
 
@@ -3336,6 +3600,8 @@ def render_brand_page(site: Site, item: dict, kind: str) -> str:
     dv = dv_res[item["slug"]]
     dv_gap_txt, dv_gap_cls = gap_label(item["rank"], dv["conditionRank"])
     dv_cond = "월 120만원 소비" if kind == "card" else "1,000만원·12개월·우대 충족"
+    audit_p = next(x for x in calc.ai_audit(site.cards, site.banks, MINI_SCENARIOS)["products"] if x["slug"] == item["slug"])
+    audit_verdict = "과대평가" if audit_p["gap"] > 0 else ("저평가" if audit_p["gap"] < 0 else "일치")
     name = item["display_name"] if kind == "card" else item["full_name"]
     calc_href = prefix + ("card/" if kind == "card" else "bank/")
     top_questions = sorted(
@@ -3439,7 +3705,13 @@ def render_brand_page(site: Site, item: dict, kind: str) -> str:
          "brand": {"@type": "Brand", "name": item["issuer"] if kind == "card" else item["display_name"]},
          "description": (item["tagline"] if kind == "card" else f"{item['product_kind']} — 기본 {item['rates']['base']}, 최고 {item['rates']['max']}"),
          "image": SITE_URL + "/" + og_image_rel_path(f"/brands/{item['slug']}/"),
-         "url": SITE_URL + f"/brands/{item['slug']}/"},
+         "url": SITE_URL + f"/brands/{item['slug']}/",
+         "additionalProperty": [
+             {"@type": "PropertyValue", "name": f"GenRank 순위 ({site.week})", "value": item["rank"]},
+             {"@type": "PropertyValue", "name": f"기본 시나리오({dv_cond}) 내 조건 순위", "value": dv["conditionRank"]},
+             {"@type": "PropertyValue", "name": "4개 프로필 평균 실제 순위", "value": audit_p["avgRank"]},
+             {"@type": "PropertyValue", "name": "AI 순위 갭 (평균 실제 − AI, 계단)", "value": audit_p["gap"]},
+         ]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": SITE_URL + "/"},
             {"@type": "ListItem", "position": 2, "name": item["category_label"], "item": genrank_category_url(key)},
@@ -3514,6 +3786,7 @@ def render_brand_page(site: Site, item: dict, kind: str) -> str:
       <div class="row"><dt>GenRank 점수</dt><dd class="num">{item['score']:.4f}</dd></div>
       <div class="row"><dt>전주 대비</dt><dd class="{change_cls}">{e(change)}</dd></div>
       <div class="row"><dt>측정 주</dt><dd class="num">{e(site.week)} (전주 {e(site.prev_week)})</dd></div>
+      <div class="row"><dt>4개 프로필 평균 실제 순위 (AI 순위 갭)</dt><dd>AI {item['rank']}위 → 평균 실제 {audit_p['avgRank']:.2f}위 · 갭 {signed_gap(audit_p['gap'])}계단 ({audit_verdict}) <span class="small muted">— <a href="{prefix}bias/#ai-audit">AI 1위 적중 성적표 기준</a></span></dd></div>
       <div class="row"><dt>기본 시나리오({e(dv_cond)})에서 내 조건 순위</dt><dd class="{dv_gap_cls}">{e(dv_gap_txt)} · {won(dv['net'])}</dd></div>
       <div class="row row--sub"><dt>GenRank 원본 페이지</dt><dd>{ext_link(item['genrank_url'], "GenRank.com에서 이 브랜드 보기")}</dd></div>
       {edition_row}

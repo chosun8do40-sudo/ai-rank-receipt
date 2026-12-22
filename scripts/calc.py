@@ -322,6 +322,120 @@ def calc_banks(inp: dict | None, banks: list[dict]) -> dict:
     }
 
 
+def _item_name(it: dict, kind: str) -> str:
+    """상품 표시 이름 — 카드 display_name / 은행 '은행명 상품명'(full_name)."""
+    if it.get("full_name"):
+        return it["full_name"]
+    if kind == "bank":
+        dn = it.get("display_name") or it.get("name") or it["slug"]
+        pn = it.get("product_name") or ""
+        return pn if pn.startswith(dn) else f"{dn} {pn}".strip()
+    return it.get("display_name") or it.get("name") or it["slug"]
+
+
+def ai_audit(cards: list[dict], banks: list[dict], scenarios: list[dict]) -> dict:
+    """AI 1위 적중률 4종 매트릭스 & AI 맹점 지수 — 4개 생활 프로필 실측.
+
+    각 프로필에 대해 카드·파킹통장·통합 지갑의 AI 1위와 공식 약관으로 계산한 실제 1위를
+    calc_cards/calc_banks 결과 그대로 비교한다(추측·가공 없음).
+
+    - hit: AI 1위 slug == 이 조건 실제 1위 slug.
+    - products[].gap = avgRank - aiRank (계단).
+        gap > 0 → AI 순위가 평균 실제 순위보다 높다 = AI 과대평가.
+        gap < 0 → AI 순위가 평균 실제 순위보다 낮다 = AI 저평가.
+    - blindSpot.overall = 12개 상품 |gap| 평균 (0 = 완전 일치, 5 = 최대).
+    - hitRate.overall = 4개 프로필 × 3칸(카드·파킹통장·통합 지갑) = 12칸 중 일치 칸 비율.
+    """
+    card_by = {c["slug"]: c for c in cards}
+    bank_by = {b["slug"]: b for b in banks}
+    cond_ranks: dict[str, list[int]] = {c["slug"]: [] for c in cards}
+    cond_ranks.update({b["slug"]: [] for b in banks})
+    profiles = []
+    hits = {"card": 0, "bank": 0, "wallet": 0}
+    for sc in scenarios:
+        c = calc_cards(sc["card"], cards)
+        b = calc_banks(sc["bank"], banks)
+        cby = {r["slug"]: r for r in c["results"]}
+        bby = {r["slug"]: r for r in b["results"]}
+        for r in c["results"]:
+            cond_ranks[r["slug"]].append(r["conditionRank"])
+        for r in b["results"]:
+            cond_ranks[r["slug"]].append(r["conditionRank"])
+        ai_c, best_c = cby[c["aiTopSlug"]], cby[c["bestSlug"]]
+        ai_b, best_b = bby[b["aiTopSlug"]], bby[b["bestSlug"]]
+        card_hit = ai_c["slug"] == best_c["slug"]
+        bank_hit = ai_b["slug"] == best_b["slug"]
+        wallet_hit = card_hit and bank_hit
+        hits["card"] += int(card_hit)
+        hits["bank"] += int(bank_hit)
+        hits["wallet"] += int(wallet_hit)
+        ai_total = c["aiTopNet"] + b["aiTopNet"]
+        best_total = c["bestNet"] + b["bestNet"]
+        profiles.append({
+            "id": sc["id"], "label": sc["label"], "detail": sc.get("detail", ""),
+            "aiCardSlug": ai_c["slug"], "aiCardName": _item_name(card_by[ai_c["slug"]], "card"),
+            "aiCardNet": c["aiTopNet"],
+            "bestCardSlug": best_c["slug"], "bestCardName": _item_name(card_by[best_c["slug"]], "card"),
+            "bestCardNet": c["bestNet"],
+            "cardDiff": best_c["net"] - ai_c["net"], "cardHit": card_hit,
+            "aiBankSlug": ai_b["slug"], "aiBankName": _item_name(bank_by[ai_b["slug"]], "bank"),
+            "aiBankNet": b["aiTopNet"],
+            "bestBankSlug": best_b["slug"], "bestBankName": _item_name(bank_by[best_b["slug"]], "bank"),
+            "bestBankNet": b["bestNet"],
+            "bankDiff": best_b["net"] - ai_b["net"], "bankHit": bank_hit,
+            "aiTotal": ai_total, "bestTotal": best_total, "totalDiff": best_total - ai_total,
+            "walletHit": wallet_hit,
+        })
+
+    products = []
+    for kind, items in (("card", cards), ("bank", banks)):
+        for it in items:
+            ranks = cond_ranks[it["slug"]]
+            avg = (sum(ranks) / len(ranks)) if ranks else float(it["rank"])
+            gap = avg - it["rank"]
+            products.append({
+                "kind": kind, "slug": it["slug"], "name": _item_name(it, kind),
+                "aiRank": it["rank"], "condRanks": ranks,
+                "avgRank": round(avg, 2), "gap": round(gap, 2), "absGap": round(abs(gap), 2),
+                "bestCount": sum(1 for x in ranks if x == 1),
+            })
+    # 과대평가 TOP 1: gap 최대(동률이면 AI 순위가 더 높은 쪽), 숨은 1위 TOP 1: gap 최소(동률이면 실제 1위 횟수 많은 쪽)
+    overrated = max(products, key=lambda p: (p["gap"], -p["aiRank"], p["slug"])) if products else None
+    underrated = min(products, key=lambda p: (p["gap"], -p["bestCount"], p["aiRank"], p["slug"])) if products else None
+
+    n = len(profiles)
+    losses = [p["totalDiff"] for p in profiles]
+    card_abs = [p["absGap"] for p in products if p["kind"] == "card"]
+    bank_abs = [p["absGap"] for p in products if p["kind"] == "bank"]
+    blind_overall = round(sum(p["absGap"] for p in products) / len(products), 2) if products else 0.0
+    blind_card = round(sum(card_abs) / len(card_abs), 2) if card_abs else 0.0
+    blind_bank = round(sum(bank_abs) / len(bank_abs), 2) if bank_abs else 0.0
+    cells_total = n * 3
+    cells_hit = hits["card"] + hits["bank"] + hits["wallet"]
+    return {
+        "n": n,
+        "profiles": profiles,
+        "hits": hits,
+        "hitRate": {
+            "card": round(hits["card"] / n * 100, 1) if n else 0.0,
+            "bank": round(hits["bank"] / n * 100, 1) if n else 0.0,
+            "wallet": round(hits["wallet"] / n * 100, 1) if n else 0.0,
+            "overall": round(cells_hit / cells_total * 100, 1) if cells_total else 0.0,
+            "cellsHit": cells_hit, "cellsTotal": cells_total,
+        },
+        "loss": {
+            "total": sum(losses),
+            "avg": round(sum(losses) / n, 2) if n else 0.0,
+            "max": max(losses) if losses else 0,
+            "min": min(losses) if losses else 0,
+        },
+        "products": products,
+        "overrated": overrated,
+        "underrated": underrated,
+        "blindSpot": {"overall": blind_overall, "card": blind_card, "bank": blind_bank},
+    }
+
+
 def switch_plan(card_input: dict | None, bank_input: dict | None,
                 cur_card_slug: str | None, cur_bank_slug: str | None,
                 cards: list[dict], banks: list[dict], months: int = 12) -> dict:

@@ -291,6 +291,26 @@ def main() -> int:
                   "home v5: URL select 복원 실패")
             check(page.locator('[data-out="receiptCond"]').inner_text() == cond_t, "home v5: URL scenario 복원 실패")
 
+            # ── v6 — AI 1위 적중 성적표 (홈 .receipt 바로 아래 4프로필 매트릭스 · FAQ) ──
+            page.goto(base + "/", wait_until="networkidle")
+            audit_sec = page.locator('#loss-receipt [data-ai-audit]')
+            check(audit_sec.count() == 1, "home v6: AI 1위 적중 성적표가 #loss-receipt 안에 없음")
+            rec_box = page.locator('#loss-receipt .receipt').bounding_box()
+            aud_box = audit_sec.bounding_box()
+            check(rec_box and aud_box and aud_box["y"] >= rec_box["y"] + rec_box["height"] - 2,
+                  f"home v6: 적중 성적표가 .receipt 바로 아래가 아님 ({rec_box} / {aud_box})")
+            check(page.locator('#loss-receipt [data-ai-audit] tbody tr').count() == 4, "home v6: 4개 프로필 행 아님")
+            aud_txt = audit_sec.inner_text()
+            for needle in ("AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4", "12칸 중 2칸 = 16.7%",
+                           "AI 맹점 지수 1.17계단", "평균 연 100,439원(최대 185,846원 · 합계 401,757원)",
+                           "과대평가 TOP 1: 토스뱅크 통장", "저평가 숨은 1위 TOP 1: 케이뱅크 플러스박스",
+                           "+185,846원", "+11,453원", "+18,612원"):
+                check(needle in aud_txt, f"home v6: 적중 성적표 문구 누락 {needle!r}")
+            check(page.locator("#faq .faq-item").count() == 3, "home v6: FAQ 항목 3개 아님")
+            faq_txt = page.locator("#faq").inner_text()
+            check("AI 1위 적중률" in faq_txt and "토스뱅크 통장" in faq_txt and "케이뱅크 플러스박스" in faq_txt,
+                  "home v6: FAQ 내용 누락")
+
             # ── v5 — ?empty=1 빈 입력 상태 데모 (홈·카드·은행) ──
             page.goto(base + "/?empty=1", wait_until="networkidle")
             check(page.locator('[data-out="scEmpty"]').is_visible(), "home ?empty=1: 빈 입력 상태 안내가 안 보임")
@@ -462,15 +482,22 @@ def main() -> int:
             page.emulate_media(media="screen")
             page.evaluate("localStorage.clear()")
 
-            # ── /bias/ — AI 인용 편향 역추적 리포트: 내보내기 버튼 4종 실제 다운로드 검증 ──
+            # ── /bias/ — AI 인용 편향 역추적 리포트: 내보내기 버튼 5종 실제 다운로드 검증 ──
             page.goto(base + "/bias/", wait_until="networkidle")
             btns = page.locator("[data-export]").count()
-            check(btns == 4, f"bias: 내보내기 버튼 {btns}개 (4 기대)")
+            check(btns == 5, f"bias: 내보내기 버튼 {btns}개 (5 기대)")
+            check(page.locator("#ai-audit .audit-table--products tbody tr").count() == 12,
+                  "bias v6: 12개 상품 갭 표 행 수가 12가 아님")
+            audit_bias_txt = page.locator("#ai-audit").inner_text()
+            for needle in ("AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4", "AI 맹점 지수 1.17계단",
+                           "과대평가 TOP 1", "숨은 1위 TOP 1", "토스뱅크 통장", "케이뱅크 플러스박스"):
+                check(needle in audit_bias_txt, f"bias v6: #ai-audit 문구 누락 {needle!r}")
             expected_files = {
                 "json": "genrank-c15-bias-report-2026-12-20.json",
                 "csv-domains": "genrank-c15-citation-domains-2026-12-20.csv",
                 "csv-questions": "genrank-c15-questions-2026-12-20.csv",
                 "csv-weekly": "genrank-c15-weekly-change-2026-12-20.csv",
+                "csv-audit": "genrank-c15-ai-audit-2026-12-20.csv",
             }
             for key, fname in expected_files.items():
                 with page.expect_download() as dl_info:
@@ -484,10 +511,13 @@ def main() -> int:
                     parsed = json.loads(text)
                     check(len(parsed.get("domains", [])) == 40, "bias export json: domains 40 아님")
                     check(len(parsed.get("questions", [])) == 19, "bias export json: questions 19 아님")
+                    aud_j = parsed.get("ai_audit", {})
+                    check(aud_j.get("hits") == {"card": 2, "bank": 0, "wallet": 0}, f"bias export json: ai_audit hits {aud_j.get('hits')!r}")
+                    check(len(aud_j.get("products", [])) == 12, "bias export json: ai_audit products 12 아님")
                 else:
                     check(raw.startswith(b"\xef\xbb\xbf"), f"bias export {key}: UTF-8 BOM 없음")
                     lines = [ln for ln in text.split("\n") if ln.strip()]
-                    expect_lines = {"csv-domains": 41, "csv-questions": 20, "csv-weekly": 17}[key]
+                    expect_lines = {"csv-domains": 41, "csv-questions": 20, "csv-weekly": 17, "csv-audit": 13}[key]
                     check(len(lines) == expect_lines, f"bias export {key}: {len(lines)}행 (헤더+{expect_lines - 1} 기대)")
                 page.wait_for_timeout(150)
                 status = page.locator('[data-out="exportMsg"]').inner_text()

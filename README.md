@@ -1,9 +1,11 @@
 # AI 오추천 손실액 영수증 — AI vs 내 지갑 역전 시뮬레이터
 
-GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 (**참가 번호 0368** · 작품 `c_15` · 「AI 1위 영수증」의 v5).
+GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 (**참가 번호 0368** · 작품 `c_15` · 「AI 1위 영수증」의 v6).
 **AI가 1위라고 추천한 카드·파킹통장을 그대로 1년 쓰면 내 지갑에서 얼마가 빠져나가는지** — 「AI 말대로 1년 쓰기 vs 내 조건 1위로 갈아타기」 **12개월 누적 순이익 곡선(순수 인라인 SVG)** 과 **갈아타기 손익분기점(몇 개월째부터 흑자 전환)** 으로 즉시 계산하는 정적 웹 서비스입니다. GenRank AI 1위를 카드·은행 공식 약관 숫자로 검산하고, AI가 1위를 고를 때 공식 금융사보다 **네이버 블로그·카페를 2.0배/2.1배 더 인용**한 사실(GenRank `citations` API)을 "내 지갑 연 손실액 **+185,846원**"이라는 한 줄 결론으로 묶었습니다.
 
 **v5: 홈 첫 화면은 히어로 문단이 아니라 단일 결론 영수증(`.receipt`)으로 시작합니다.** 영수증 상단의 **지금 선택한 내 조건 요약 줄**(`월 120만 · 주유 30만 · 목돈 1,000만 · 우대 충족`)과 상황 칩 4종 → `h1` 결론 금액 → **결론 금액 바로 아래 `지금 할 일 3단계` 실행 액션 바**(① 내 조건 링크 복사 ② 1위 상품 공식 안내 확인 → ③ 우대·전월실적 체크리스트·영수증 인쇄)가 1280×900 첫 화면 안(top 806px)에 고정됩니다. 단일 카드 계산기가 아니라 **신용카드 + 파킹통장 통합 지갑 12개월 누적 순이익 곡선 & 갈아타기 손익분기점 시뮬레이터**입니다.
+
+**v6: 「AI 1위 적중 성적표」 — GenRank 실제 순위 × 공식 약관 교차 실측.** 4개 생활 프로필(자차 출퇴근 직장인 · 해외여행·직구 준비 · 목돈 1,000만 원 파킹 대기 · 사회초년생 첫 카드)에서 AI 1위 조합과 공식 약관으로 다시 계산한 실제 1위 조합을 `scripts/calc.py` `ai_audit()`로 실측했습니다. **AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)**, **AI 맹점 지수 1.17계단**(카드 0.75 · 은행 1.58), **과대평가 TOP 1 토스뱅크 통장**(AI 2위 → 평균 실제 4.50위, +2.50계단) · **저평가 숨은 1위 TOP 1 케이뱅크 플러스박스**(AI 6위 → 평균 실제 2.25위, −3.75계단, 4개 프로필 중 2개 실제 1위), 4개 프로필 평균 연 손실액 **100,439원**(최대 185,846원 · 합계 401,757원). 홈 `.receipt` 바로 아래 컴팩트 표 `AI 1위 적중 성적표`, `/bias/#ai-audit` 12개 상품 갭 표 전체와 CSV 내보내기, 홈 `FAQPage` + `Dataset` JSON-LD(화면 FAQ 3개와 글자까지 일치), 브랜드 12페이지 `additionalProperty`, `docs/route-map.md` 링크.
 
 - **라이브**: <https://chosun8do40-sudo.github.io/ai-rank-receipt/> · **저장소**: <https://github.com/chosun8do40-sudo/ai-rank-receipt>
 - **측정 주** 2026-12-20 (`2026-52` 에디션, 전주 `2026-51`) · **약관 확인일** 2026-12-22 · **출처: GenRank.com**
@@ -43,7 +45,7 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 
 - **빈 결과**: 월 소비 0원·예치금 0원 → 안내 패널 + 원클릭 기본값 복원(`data-out="empty"`), 월 30만원 미만 전월실적 안내(`below`), 예치금 1억원 초과 예금자보호 경고(`protect`).
 - **지연·오류**: 계산 스크립트 3초 지연 타임아웃(`setTimeout`)·차단(`onerror`)·JSON 파싱/계산 예외(`try/catch`) → `계산 데이터를 불러오지 못했습니다` 배너 + `다시 시도`(`loadErr`); `fetch_genrank.py`는 30초 타임아웃·429/5xx 백오프·빈 응답·JSON 오류 시 **기존 스냅샷 보존** 후 종료 코드 1.
-- **자동 검증**: `tests/preview_capture.py` Playwright Chromium 16페이지×2뷰포트 — 가로 넘침 **0px**·콘솔 오류 **0건**·모바일 터치 **44px**·`h1` 1개·인쇄 5페이지·CSV/JSON 다운로드 4/4 · `tests/test_calculator.py`·`dom_test.py`·`site_check.py` 통과 (2026-12-22, 전체 표는 아래 7절).
+- **자동 검증**: `tests/preview_capture.py` Playwright Chromium 16페이지×2뷰포트 — 가로 넘침 **0px**·콘솔 오류 **0건**·모바일 터치 **44px**·`h1` 1개·인쇄 5페이지·CSV/JSON 다운로드 5/5 (도메인·질문·주간·AI 맹점 갭 CSV + JSON) · `tests/test_calculator.py`·`dom_test.py`·`site_check.py` 통과 (2026-12-22, 전체 표는 아래 7절).
 - **예외 데모 링크(실제 동작 검증)**: 빈 입력 상태 데모(?empty=1) <https://chosun8do40-sudo.github.io/ai-rank-receipt/?empty=1> · </ai-rank-receipt/card/?empty=1> · </ai-rank-receipt/bank/?empty=1> (안내 패널 + 원클릭 기본값 복원) · 지연·오류 배너 <https://chosun8do40-sudo.github.io/ai-rank-receipt/?slow=1>·</ai-rank-receipt/card/?slow=1> (3초 타임아웃 배너 `?slow=1 지연 테스트 데모` → 3.6초 뒤 자동 복구). 홈 영수증 상단 `paper-head`에도 `?empty=1`·`?slow=1` 링크가 있습니다.
 
 ## 이번 주 변동 (2026-51 → 2026-52) & getComputedStyle 실측
