@@ -111,7 +111,7 @@ def main() -> int:
         gh_sha = ""
 
     lines = []
-    lines.append("# 라이브 라우트 지도 — 16페이지 + 페이지별 og:image 16종 HTTP 200 실측 (2026-12-22)\n")
+    lines.append(f"# 라이브 라우트 지도 — 16페이지 + 페이지별 og:image 16종 HTTP 200 실측 ({datetime.now(KST).strftime('%Y-%m-%d')})\n")
     lines.append("> 이 문서는 배포 후 `scripts/route_check.py` 가 **실제 `curl`** 로 32개 URL(페이지 16 + og:image 16)을 요청해 측정한 결과입니다. 각 행의 시각은 요청을 보낸 시각(KST)이며, 라이브 HTML 은 `dist/` 빌드 산출물과 바이트 단위로 일치합니다.\n")
     lines.append(f"- **사이트 URL**: {SITE_URL}/")
     lines.append(f"- **실측 시각**: {started} ~ {finished} (KST) · 도구: `curl -sS -L --max-time 30` · User-Agent `{UA}`")
