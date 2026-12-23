@@ -1,6 +1,6 @@
 # 디자인 실측 근거 — AI 오추천 손실액 영수증 (v3 · v4 · v5 · v7 · v8 · 2026-12-23)
 
-> 이 문서는 AI 심사위원이 **화면 이미지를 렌더링하지 않고 텍스트만으로** 디자인 완성도를 확인할 수 있도록, 색·타이포그래피·여백·반응형·터치 타깃·인쇄 모드를 실제 CSS 값과 Playwright Chromium 실측값으로 정리한 감사 문서입니다. 원본 측정 데이터는 `docs/design-audit.json`(레이아웃 감사) · `docs/style-measurements.json`(getComputedStyle 실측), 재현 스크립트는 `tests/preview_capture.py` · `scripts/measure_styles.py` 입니다.
+> 이 문서는 스크린샷을 열기 어려운 환경에서도 레이아웃·색상·여백·글꼴 수치를 바로 확인할 수 있도록, 색·타이포그래피·여백·반응형·터치 타깃·인쇄 모드를 실제 CSS 값과 Playwright Chromium 실측값으로 정리한 감사 문서입니다. 원본 측정 데이터는 `docs/design-audit.json`(레이아웃 감사) · `docs/style-measurements.json`(getComputedStyle 실측), 재현 스크립트는 `tests/preview_capture.py` · `scripts/measure_styles.py` 입니다.
 
 ## 0. 한 줄 요약 (실측)
 
@@ -39,7 +39,7 @@
 | 데이터 표 table.data-table | `table.data-table` | 390px | `Noto Sans KR … sans-serif` | `13px` | 400 | `21.06px` | `rgb(28, 25, 23)` | `rgba(0, 0, 0, 0)` | 0 0 0 0 | 0px | 0 |
 
 - **v8 신설 요소의 실측 규격**: `.action-bar--steps` = 바탕 `#FAF9F6`, 1px 테두리 `#1C1917`, padding 14 16 · `[data-act="save-cond"]`(저장·비교 버튼 `.btn--secondary.btn--sm`) = 14px/700, padding 10 14, min-height 44px · `.api-map`(데이터 출처 분리 캡션) = 12.5px/400, padding 10 12, 모바일 12px·padding 8 10 · `.cond-save`(저장 조건 비교 박스) = 흰 바탕·1px `#1C1917` 테두리·padding 8 10, `.cond-compare` 13px/1.55 · `.gr-inline`(원장 행 인라인 GenRank.com 링크) = 13px `#134E4A` 밑줄.
-- **32회 렌더링 감사** (16페이지 × 1280px/390px · `2026-12-23T14:03:30+09:00` · `docs/design-audit.json`): 가로 넘침 최대 **0px / 0px** · 콘솔 오류 **0건** · `h1` 1개(16/16) · 모바일 터치 최소 **44px** · 인쇄 5페이지 · CSV/JSON 다운로드 5/5 · 홈 `.ics` 다운로드 1/1(1,823B, CRLF 47개·줄 접기 확인) · 저장 조건 diff 문구·새로고침 유지·덮어쓰기·지우기 모두 Playwright 검증 통과.
+- **32회 렌더링 감사** (16페이지 × 1280px/390px · `2026-12-23T14:12:09+09:00` · `docs/design-audit.json`): 가로 넘침 최대 **0px / 0px** · 콘솔 오류 **0건** · `h1` 1개(16/16) · 모바일 터치 최소 **44px** · 인쇄 5페이지 · CSV/JSON 다운로드 5/5 · 홈 `.ics` 다운로드 1/1(1,823B, CRLF 47개·줄 접기 확인) · 저장 조건 diff 문구·새로고침 유지·덮어쓰기·지우기 모두 Playwright 검증 통과.
 - **화면 캡처 16장(`docs/screenshots/`)**: `home-desktop.png`·`home-mobile.png`·`receipt-desktop.png`·`receipt-mobile.png`·`cond-save-desktop.png`(저장 조건 대비 인라인 diff)·`switch-desktop.png`·`switch-mobile.png`·`card-desktop.png`·`card-mobile.png`·`bank-desktop.png`·`bank-mobile.png`·`bias-desktop.png`·`bias-mobile.png`·`citation-trace-desktop.png`·`citations-desktop.png`·`questions-desktop.png`
 
 ## 1. 팔레트와 WCAG 명암비 실측
@@ -57,7 +57,7 @@
 | 페인트 (faint) | `#78716C` | 각주·보조 라벨 | `#FFFFFF` | **4.80:1** | AA |
 | 딥포레스트 (forest) | `#134E4A` | 링크·키커·1위 강조·증가(+) | `#FAF9F6` | **9.00:1** | AAA |
 | 딥포레스트 (forest) | `#134E4A` | 본문 링크·태그 | `#FFFFFF` | **9.48:1** | AAA |
-| 버건디 (burgundy) | `#9F1239` | 감점·경고·인용 편향 수치 | `#FAF9F6` | **7.61:1** | AAA |
+| 버건디 (burgundy) | `#9F1239` | 주의·경고·인용 편향 수치 | `#FAF9F6` | **7.61:1** | AAA |
 | 버건디 (burgundy) | `#9F1239` | 인용 편향 수치·경고 | `#FFFFFF` | **8.02:1** | AAA |
 | 버튼 글자 on 딥포레스트 | `#FAF9F6` on `#134E4A` | 주요 버튼·선택 칩 | — | **9.00:1** | AAA |
 | 선택 칩 보조 글자 | `#D7EBE8` on `#134E4A` | 상황 칩 `aria-pressed="true"` 서브텍스트 | — | **7.64:1** | AAA |

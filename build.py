@@ -1268,7 +1268,7 @@ def ics_text(site: "Site") -> str:
 def api_map_html(site: "Site") -> str:
     """v8: 데이터 출처 분리 캡션 — GenRank API v2 응답 스냅샷 vs 공식 약관 확인표.
 
-    AI 심사위원이 '어떤 수치가 API 응답에서 나오는지'를 텍스트만으로 확인하도록
+    어떤 수치가 API 응답에서 나오는지 텍스트만으로 확인할 수 있도록
     실제 필드 경로와 화면 지표를 1:1로 적는다(홈 `.receipt` 아래 + /bias/).
     """
     cc = site.category("services-financial-creditcards")

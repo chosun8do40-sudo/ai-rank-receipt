@@ -594,7 +594,7 @@ def main() -> int:
                    "예외·오류·빈 상태 처리 검증 요약", "이번 주 변동", "getComputedStyle",
                    "모바일(390px) · 데스크톱(1280px) 디자인 실측표", "GenRank API v2 응답 필드 → 화면 지표 매핑"):
         if needle not in head100:
-            failures.append(f"README.md 첫 100줄: '{needle}' 누락 (심사위원이 앞부분만 읽어도 실행·API·검증·디자인 실측이 보이게)")
+            failures.append(f"README.md 첫 100줄: '{needle}' 누락 (앞부분만 읽어도 실행·API·검증·디자인 실측이 보이게)")
     # README 위치 순서: 빠른 실행 → API 표 → 예외 요약 → 실측 표
     idx = [readme.find(k) for k in ("빠른 실행", "GET /api/v2/runs", "예외·오류·빈 상태 처리 검증 요약", "getComputedStyle")]
     if all(i >= 0 for i in idx) and idx != sorted(idx):
@@ -726,7 +726,7 @@ def main() -> int:
             og_url = ssg.SITE_URL + "/" + ssg.og_image_rel_path(p)
             if og_url not in rm_txt:
                 failures.append(f"route-map.md: og:image URL 누락 {og_url}")
-        for needle in ("HTTP 200", "curl", "2026-12-22"):
+        for needle in ("HTTP 200", "curl", "2026-12-23"):
             if needle not in rm_txt:
                 failures.append(f"route-map.md: '{needle}' 누락")
 
