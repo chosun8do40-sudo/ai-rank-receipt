@@ -358,10 +358,10 @@ def main() -> int:
                    '12개월 누적 순이익 곡선', '<svg', 'polyline', 'curve-table', '흑자 전환',
                    '1개월째부터 흑자 전환', '+185,846원', '560,126원', '374,280원',
                    'data-cur-card', 'data-cur-bank', 'data-out="swVerdict"', 'data-out="swBreak"',
-                   'data-sw-chart', 'data-sw-table', 'id="switch"', 'AI 오추천 10초 진단소', '내 감각 vs GenRank AI'):
+                   'data-sw-chart', 'data-sw-table', 'id="switch"', 'AI vs 내 지갑 역전 시뮬레이터'):
         if needle not in home_html:
             failures.append(f"index.html: 필수 요소 누락 '{needle}'")
-    for needle in ('신규 카드 발급 직전', '파킹통장 갈아타기 직전', '10초 만에 검산', '통합 지갑 검산',
+    for needle in ('카드·파킹통장을 새로 고르기 직전', 'AI 1위 조합을 그대로 썼을 때 1년에 얼마 손해인지 1초 만에 영수증으로 확인하세요', '통합 지갑 검산',
                    'class="verdict"', 'class="reason"', 'class="cite-contrast"', 'class="cite-guide"',
                    '이 페이지에서 확인할 것', 'cite-urls', 'cite-src'):
         if needle not in home_html:
@@ -371,7 +371,7 @@ def main() -> int:
                    'data-out="receiptLossTitle"', 'data-out="officialName"', 'data-out="scEmpty"',
                    'data-act="restore-scenario"', 'class="action-bar action-bar--steps"', 'class="receipt-cond"',
                    'class="step-no">1<', 'class="step-no">2<', 'class="step-no">3<',
-                   '내 진단 결과 링크 복사', '1위 상품 공식 안내 확인 →', '우대·전월실적 체크리스트', '영수증 인쇄',
+                   '내 조건 링크 복사', '1위 상품 공식 안내 확인 →', '우대·전월실적 체크리스트', '영수증 인쇄',
                    '내 조건 기준 주간 변화', '주간 변동: 은행 1위 역전', '20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨',
                    '매주 월요일 새 측정 주 갱신', '프로모션 D-8(2026-12-31 종료)',
                    '단일 카드 계산기가 아니라', '통합 지갑 12개월 누적 순이익 곡선',
@@ -379,16 +379,32 @@ def main() -> int:
                    '?empty=1', '?slow=1', '빈 입력 상태 데모(?empty=1)', 'data-ck="bank:'):
         if needle not in home_html:
             failures.append(f"index.html: v5 필수 요소 누락 '{needle}'")
-    # v7 — 홈 `.receipt` 바로 아래 초슬림 2줄 요약 박스 (v6 4행 표는 /bias/#ai-audit 로 분리)
+    # v7/v10 — 홈 `.receipt` 바로 아래 초슬림 2줄 요약 박스 (v6 4행 표는 /bias/#ai-audit 로 분리)
     for needle in ('id="ai-audit"', 'data-ai-audit', 'class="paper audit-slim"', 'AI 1위 적중 성적표',
-                   'AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (16.7%) · AI 맹점 지수 1.17계단',
+                   'AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%) · AI 맹점 지수 1.17계단',
                    '과대평가 1위 토스뱅크 통장(+2.50)', '저평가 숨은 1위 케이뱅크 플러스박스(−3.75)',
-                   '평균 연 손실 100,439원', 'href="bias/#ai-audit">상세 표 보기</a>',
+                   '4개 프로필 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)',
+                   'href="bias/#ai-audit">상세 표 보기</a>',
                    'id="faq"', '자주 묻는 질문 — AI 1위 적중 성적표', 'class="faq-list"',
                    'docs/route-map.md</code> — 32 URL HTTP 200 실측표'):
         if needle not in home_html:
-            failures.append(f"index.html: v7 필수 요소 누락 '{needle}'")
-    # v8 — .receipt ledger 인라인 GenRank.com 링크 · 내 조건 저장·비교 · .ics 알림 · 데이터 출처 분리 캡션
+            failures.append(f"index.html: v10 필수 요소 누락 '{needle}'")
+    # v10 — 적중 요약 박스에 출처 GenRank.com 인라인 링크 · v9 진단/순수 API 블록 미포함
+    aud_el = LH.fromstring(home_html).xpath('.//div[@data-ai-audit]')
+    if not aud_el:
+        failures.append("index.html: data-ai-audit 블록 없음")
+    else:
+        aud_links = [(a.xpath("string(@href)"), a.xpath("string(.)")) for a in aud_el[0].xpath('.//a')]
+        if not any(h.startswith("https://www.genrank.com/") and t.strip() == "GenRank.com" for h, t in aud_links):
+            failures.append(f"index.html: 적중 요약 박스에 GenRank.com 인라인 링크 없음 ({aud_links})")
+        if not any(h == "bias/#ai-audit" for h, _ in aud_links):
+            failures.append("index.html: 적중 요약 박스에 bias/#ai-audit 링크 없음")
+    for forbidden in ('id="diagnosis"', 'data-dx-', 'dxReveal', 'id="api-only"', 'data-api-only', 'unstableTop3'):
+        if forbidden in home_html:
+            failures.append(f"index.html: v10 에서 제거한 v9 요소가 남아 있음 '{forbidden}'")
+    home_title_el = LH.fromstring(home_html).xpath('.//title/text()')
+    if not home_title_el or not home_title_el[0].startswith("AI 오추천 손실액 영수증 — AI 1위 그대로 쓰면 연 185,846원 손해"):
+        failures.append(f"index.html: 홈 title 이 v8-fix 정체성과 다름 ({home_title_el[:1]})")
     for needle in ('data-act="save-cond"', 'data-act="download-ics"', 'data-act="overwrite-cond"',
                    'data-act="clear-cond"', 'data-out="condSaveBox"', 'data-out="condCompare"',
                    'data-out="condSavedAt"', 'data-out="condMsg"', 'data-out="icsMsg"',
@@ -417,44 +433,6 @@ def main() -> int:
         failures.append("index.html: ics-data 스크립트 없음")
     elif ics_el[0].count("BEGIN:VEVENT") != 2:
         failures.append(f"index.html: ics VEVENT {ics_el[0].count('BEGIN:VEVENT')}개 (2 기대)")
-    # v9 — AI 오추천 10초 진단소: 3문항 진단 게임 · 직감 적중 배지 · 순수 GenRank API v2 실측 영수증 · 불안정 TOP 3
-    for needle in ('AI 오추천 10초 진단소', '내 감각 vs GenRank AI', 'id="diagnosis"', 'data-diagnosis',
-                   'data-dx-q="1"', 'data-dx-q="2"', 'data-dx-q="3"', '10초 AI 추천 진단 게임',
-                   '내 소비 유형', 'AI가 1위로 미는 은행/카드는 실제 내 조건 1위와 같을까?', 'AI 인용 출처 중 1위는 어디일까?',
-                   'data-dx-g1="same"', 'data-dx-g1="diff"', '같을 것 같다', '다를 것 같다 — 숨은 1위가 있다',
-                   'data-dx-g2="official"', 'data-dx-g2="naver"', '공식 금융사', '네이버 블로그·카페',
-                   'data-dx-result', 'data-out="dxBadge"', '직감 대기 중', 'data-out="dxDesc"', 'data-out="dxReveal"',
-                   '실측 정답 2 · 다를 것 같다', '실측 정답 3 · 네이버 블로그·카페',
-                   'data-api-only', 'id="api-only"', '순수 GenRank API v2 실측 영수증 — 공식 약관 미사용',
-                   '이번 주 AI 추천 불안정 TOP 3', 'data-out="unstableTop3"',
-                   'data-unstable="1"', 'data-unstable="2"', 'data-unstable="3"',
-                   'KB국민 트래블러스 체크', '▲11계단', '신한카드 Air One', '▲7계단', 'KB국민 굿데이카드', '▼7계단',
-                   '신용카드 179개 · 은행 89개', '신용카드 13/20개', '은행 12/20개', '역전 5쌍',
-                   '21.41점', '5.28점', '최다 인용 도메인 blog.naver.com',
-                   '활성 질문 15개 중', '최대 격차 5계단', '혜택이 가장 좋은 신용카드는?',
-                   '내 진단 결과 링크 복사'):
-        if needle not in home_html:
-            failures.append(f"index.html: v9 필수 요소 누락 '{needle}'")
-    api_rep = ssg.api_only_report(site)
-    if len(api_rep["unstable_top3"]) != 3:
-        failures.append(f"api_only_report: unstable_top3 {len(api_rep['unstable_top3'])}개 (3 기대)")
-    for i, u in enumerate(api_rep["unstable_top3"], 1):
-        sign = "▲" if u["delta"] > 0 else "▼"
-        block = f'data-unstable="{i}"'
-        if block not in home_html or ssg.e(u["url"]) not in home_html:
-            failures.append(f"index.html: 불안정 TOP {i} ({u['name']}) 또는 GenRank 개별 링크 누락")
-        if f'{sign}{abs(u["delta"])}계단' not in home_html or f'전주 {u["previous_rank"]}위 → 이번 주 {u["rank"]}위' not in home_html:
-            failures.append(f"index.html: 불안정 TOP {i} 변동 문구 불일치 ({u['name']})")
-    if 'id="api-only"' not in home_html or home_html.index('data-out="receiptLoss"') > home_html.index('id="api-only"'):
-        failures.append("index.html: 순수 API v2 실측 영수증(#api-only)이 손실액 영수증 뒤에 없음")
-    rec_sec_tmp = LH.fromstring(home_html).xpath('.//section[@id="loss-receipt"]')
-    if not rec_sec_tmp or not rec_sec_tmp[0].xpath('.//div[@data-api-only]'):
-        failures.append("index.html: data-api-only 영수증이 #loss-receipt 안에 없음")
-    # 진단 게임 정답 문구가 api_only_report 와 일치(기본 시나리오 commute)
-    v0_tmp = ssg.wallet_view(site, ssg.MINI_SCENARIOS[0])
-    dx_tmp = ssg.dx_reveal_text(v0_tmp, api_rep)
-    if ssg.e(dx_tmp) not in home_html:
-        failures.append("index.html: 기본 시나리오 dxReveal 문장이 dx_reveal_text 와 불일치")
     # v6 강점 보존: 홈 FAQ 3개 · JSON-LD(FAQPage·Dataset) ↔ 화면 문구 일치
     home_tree = LH.fromstring(home_html)
     home_ld = []
@@ -610,8 +588,10 @@ def main() -> int:
                    "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-8", "인라인 SVG",
                    "지금 할 일 3단계", "receiptCond", "?empty=1", "?slow=1", "빈 입력 상태 데모(?empty=1)",
                    "단일 카드 계산기가 아니라", "12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측",
-                   "top **858px**", "v5",
-                   "v6", "v7", "v8", "v9", "AI 1위 적중 성적표", "AI 맹점 지수", "카드 2/4", "파킹통장 0/4", "통합 지갑 0/4",
+                   "top **820px**", "v5",
+                   "v6", "v7", "v8", "v10", "AI 1위 적중 성적표", "AI 맹점 지수", "카드 2/4", "파킹통장 0/4", "통합 지갑 0/4",
+                   "12칸 중 2칸 = 16.7%", "4개 프로필 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)",
+                   "여는 순간", "1초 만에 영수증으로 확인하세요", "GenRank.com 인라인 링크", "26행", "13요소",
                    "100,439원", "401,757원", "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
                    "FAQPage", "Dataset", "docs/route-map.md",
                    "모바일(390px) · 데스크톱(1280px) 디자인 실측표", "팔레트 HEX", "WCAG 명암비",
@@ -621,13 +601,13 @@ def main() -> int:
                    "categories[slug].rankings.rankings[].rank·score·previous_rank",
                    "citations.domains[].domain·responses·urls[]", "data/genrank_snapshot.json", "data/terms_official.json",
                    "내 조건 저장·비교", "알림 일정(.ics) 내려받기", "저장 조건 대비",
-                   "페이지별 SEO 생성 코드", "head()", "og_image_rel_path()", "469–501행", "484행", "493행",
-                   "고유 title 17개", "페이지별 og:image 16장",
-                   "10초 AI 추천 진단 게임", "직감 적중 2/2", "AI에 속을 뻔했어요 (0/2)", "순수 GenRank API v2 실측 표",
-                   "이번 주 AI 추천 불안정 TOP 3", "data-api-only", "KB국민 트래블러스 체크", "신한카드 Air One",
-                   "KB국민 굿데이카드", "1,830B", "docs/screenshots/diagnosis-desktop.png"):
+                   "페이지별 SEO 생성 코드", "head()", "og_image_rel_path()", "468–500행", "483행", "492행", "1307행", "2999행", "3422행", "2535행", "3825행",
+                   "고유 title 17개", "페이지별 og:image 16장"):
         if needle not in readme:
             failures.append(f"README.md: '{needle}' 누락")
+    for banned in ("diagnosis-desktop.png", "data-api-only", "dxReveal", "id=\"diagnosis\""):
+        if banned in readme:
+            failures.append(f"README.md: v10 에서 제거한 v9 문구가 남아 있음 '{banned}'")
     # README 상단(첫 100줄) 구성: 한 줄 소개 → 빠른 실행 → API 경로 표 → 예외 요약 → 변동·실측 표
     head100 = "\n".join(readme.splitlines()[:100])
     for needle in ("빠른 실행", "python3 scripts/fetch_genrank.py", "build.py", "test_calculator.py && python3 tests/site_check.py",

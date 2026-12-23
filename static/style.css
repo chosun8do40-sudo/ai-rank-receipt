@@ -493,6 +493,7 @@ details.assumptions li { margin-bottom: 4px; }
 .week-line a { color: var(--forest); }
 
 /* ── 홈: 단일 결론 영수증이 첫 화면 (영수증 헤드라인 h1 · 리드 · 예외 데모 링크) ─ */
+.receipt > .paper-head { margin-bottom: 10px; }
 .receipt-h1 { margin: 2px 0 8px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.045em; line-height: 1.14; }
 .receipt > .kicker { margin-bottom: 8px; }
 .lede--receipt { font-size: 15px; max-width: none; margin: 0 0 8px; }
@@ -624,65 +625,6 @@ details.assumptions li { margin-bottom: 4px; }
   .kv dd { padding-top: 2px; }
   .curve-table th, .curve-table td { padding: 4px 3px; font-size: 11.5px; }
   .curve-table td.num { font-size: 11px; }
-}
-
-/* ── v9: AI 오추천 10초 진단소 — 3문항 진단 게임 ───────────── */
-.receipt > .paper-head { margin-bottom: 10px; }
-.diagnosis { margin: 0 0 8px; padding: 8px 12px 8px; border: 1px solid var(--ink); background: var(--paper); }
-.dx-head { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
-.dx-head strong { letter-spacing: -0.02em; }
-.dx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
-.dx-step--1 { grid-column: 1 / -1; }
-.dx-q { margin: 0 0 4px; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--ink); }
-.dx-q .step-no { margin-right: 5px; }
-.dx-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-.dx-opt {
-  font: inherit; font-size: 13px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em;
-  min-height: 44px; padding: 6px 10px; border: 1px solid var(--ink); border-radius: 0;
-  background: var(--white); color: var(--ink); cursor: pointer; text-align: left; white-space: nowrap;
-}
-.dx-opt:hover { background: var(--ink); color: var(--paper); }
-.dx-opt[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: var(--paper); }
-.dx-opt.dx-opt--miss[aria-pressed="true"] { background: var(--burgundy); border-color: var(--burgundy); }
-.dx-opt.dx-opt--hit, .dx-opt.dx-opt--miss { box-shadow: inset 0 -3px 0 var(--ink); }
-.dx-step--1 .scenario-chips { margin: 0; gap: 6px; }
-.dx-step--1 .chip--situation { padding: 6px 10px; }
-.dx-result { margin: 6px 0 0; padding-top: 6px; border-top: 1px dashed var(--ink); font-size: 13px; line-height: 1.5; }
-.dx-badge { display: inline-block; font-family: var(--mono); font-size: 12.5px; padding: 2px 8px; border: 1px solid var(--ink); background: var(--white); }
-.dx-result[data-dx-hits="2"] .dx-badge { background: var(--forest); border-color: var(--forest); color: var(--paper); }
-.dx-result[data-dx-hits="1"] .dx-badge { color: var(--forest); border-color: var(--forest); }
-.dx-result[data-dx-hits="0"] .dx-badge { background: var(--burgundy); border-color: var(--burgundy); color: var(--paper); }
-.dx-desc { margin-left: 4px; color: var(--ink-2); }
-.dx-reveal { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
-.api-only-reveal { margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--ink); background: var(--paper); font-size: 12.5px; }
-.receipt-now-line { margin: 6px 0 6px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
-
-/* ── v9: 순수 GenRank API v2 실측 영수증 · 이번 주 불안정 TOP 3 ── */
-.api-only { margin: 16px 0 0; padding: 12px 14px; border: 1px dashed var(--ink); background: var(--white); }
-.api-only .paper-head { padding-bottom: 6px; margin-bottom: 8px; }
-.api-only-note { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--ink); background: var(--paper); font-size: 13px; line-height: 1.55; color: var(--ink-2); }
-.api-only h3 { margin: 8px 0 4px; font-size: 15px; }
-.unstable-list { list-style: none; margin: 0 0 6px; padding: 0; }
-.unstable-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 6px 0; border-bottom: 1px dotted var(--rule); font-size: 13.5px; line-height: 1.5; }
-.unstable-list .u-rank { font-family: var(--mono); font-size: 11.5px; color: var(--forest); }
-.unstable-list a { color: var(--ink); font-weight: 700; }
-.unstable-list a.gr-inline { color: var(--forest); font-weight: 400; text-decoration: underline; }
-.unstable-list .u-score { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.unstable-next { margin: 0 0 8px; }
-.unstable-next a { color: var(--forest); }
-.receipt .ledger--api dd { white-space: normal; text-align: right; }
-.ledger--api dt { max-width: 46%; }
-.ledger--api dd { max-width: 54%; font-size: 13px; line-height: 1.5; }
-.ledger--api code { font-size: 11.5px; }
-.api-only-foot { margin: 6px 0 0; }
-
-@media (max-width: 720px) {
-  .dx-grid { grid-template-columns: 1fr; }
-  .dx-opt { flex: 1 1 100%; }
-  .api-only { padding: 10px 12px; }
-  .ledger--api .row { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .ledger--api dt, .ledger--api dd { max-width: none; }
-  .receipt .ledger--api dd { text-align: left; }
 }
 
 @media print {
