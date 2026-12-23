@@ -274,8 +274,43 @@ def main() -> int:
             "visibleGroup": v["bestCardSlug"] + "," + v["bestBankSlug"],
             "ckCount": f"· 0 / {ck_len[v['bestCardSlug']] + ck_len_bank[v['bestBankSlug']]} 확인",
         })
-    rc |= run_dom("home", dist / "index.html", home_expect)
+    # ── v9: 10초 진단 게임 (g1·g2 선택 → 직감 적중 배지 · dxReveal) ──
+    api_rep = ssg.api_only_report(site)
 
+    def dx_expect(sid: str, g1: str, g2: str) -> dict:
+        sc = next(x for x in ssg.MINI_SCENARIOS if x["id"] == sid)
+        v = ssg.wallet_view(site, sc)
+        card_hit = v["bestCardSlug"] == v["aiCardSlug"]
+        bank_hit = v["bestBankSlug"] == v["aiBankSlug"]
+        correct1 = "same" if (card_hit and bank_hit) else "diff"
+        correct2 = api_rep["q3_answer"]
+        answered = bool(g1 or g2)
+        hits = (1 if g1 == correct1 else 0) + (1 if g2 == correct2 else 0)
+        if not answered:
+            badge = "직감 대기 중"
+            desc = "2·3번을 찍으면 2점 만점 적중 배지 — 실측·영수증은 기본 시나리오로 먼저 열려 있습니다."
+        elif hits == 2:
+            badge = "직감 적중 2/2"
+            desc = "AI 오추천을 정확히 눈치채셨습니다 — AI 1위 조합은 실제 1위가 아닙니다."
+        elif hits == 1:
+            badge = "직감 적중 1/2"
+            desc = "절반은 맞혔습니다 — 나머지 한 문항이 함정입니다."
+        else:
+            badge = "직감 적중 0/2"
+            desc = "AI에 속을 뻔했어요 (0/2) — AI 1위를 그대로 믿으면 안 됩니다."
+        return {"dxBadge": badge, "dxDesc": desc, "dxReveal": ssg.dx_reveal_text(v, api_rep)}
+
+    for desc, action, sid, g1, g2 in [
+        ("dx 초기(대기)", None, "commute", "", ""),
+        ("dx g1=diff", {"type": "click", "selector": '[data-dx-g1="diff"]'}, "commute", "diff", ""),
+        ("dx g2=naver → 2/2", {"type": "click", "selector": '[data-dx-g2="naver"]'}, "commute", "diff", "naver"),
+        ("dx g1=same → 1/2", {"type": "click", "selector": '[data-dx-g1="same"]'}, "commute", "same", "naver"),
+        ("dx g2=official → 0/2", {"type": "click", "selector": '[data-dx-g2="official"]'}, "commute", "same", "official"),
+        ("dx chip firstcard → 정답 문장 갱신", {"type": "click", "selector": '[data-scenario="firstcard"]'}, "firstcard", "same", "official"),
+    ]:
+        home_expect.append({"desc": desc, "action": action, "outs": dx_expect(sid, g1, g2)})
+
+    rc |= run_dom("home", dist / "index.html", home_expect)
     if rc == 0:
         print("DOM 테스트 통과")
     return rc

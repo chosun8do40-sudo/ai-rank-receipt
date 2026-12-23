@@ -418,6 +418,100 @@ def main() -> int:
             page.evaluate("localStorage.clear()")
             page.goto(base + "/", wait_until="networkidle")
 
+            # ── v9 — AI 오추천 10초 진단소: 3문항 진단 게임 → 직감 적중 배지 → 순수 GenRank API v2 실측 영수증 ──
+            api_rep = ssg.api_only_report(site)
+            check(page.locator("#diagnosis").count() == 1, "home v9: #diagnosis 없음")
+            check(page.locator('#diagnosis [data-dx-q="1"] [data-scenario]').count() == 4, "home v9: 1번 내 소비 유형 칩 4개 아님")
+            check(page.locator('#diagnosis [data-dx-g1]').count() == 2 and page.locator('#diagnosis [data-dx-g2]').count() == 2,
+                  "home v9: 2·3번 직감 선택 버튼 2개씩 아님")
+            check(page.locator('[data-out="dxBadge"]').inner_text() == "직감 대기 중",
+                  f"home v9: 초기 dxBadge={page.locator('[data-out=\"dxBadge\"]').inner_text()!r}")
+            check(page.locator('[data-dx-result]').get_attribute("data-dx-hits") == "", "home v9: 초기 data-dx-hits 가 비어 있지 않음")
+            v_commute_dx = ssg.wallet_view(site, ssg.MINI_SCENARIOS[0])
+            check(page.locator('[data-out="dxReveal"]').inner_text() == ssg.dx_reveal_text(v_commute_dx, api_rep),
+                  f"home v9: 초기 dxReveal={page.locator('[data-out=\"dxReveal\"]').inner_text()!r}")
+            dx_box = page.locator("#diagnosis").bounding_box()
+            check(bool(dx_box) and dx_box["y"] < 400, f"home v9: #diagnosis 첫 화면 위치 아님 {dx_box}")
+            bar_top_dx = page.locator('#loss-receipt .receipt [data-action-bar="home"]').evaluate(
+                "e => Math.round(e.getBoundingClientRect().top + window.scrollY)")
+            check(bar_top_dx < 900, f"home v9: 진단 게임 추가 후 지금 할 일 3단계 바가 첫 화면 밖 (top={bar_top_dx}px)")
+            # 정답 찍기: 다를 것 같다 + 네이버 블로그·카페 → 직감 적중 2/2
+            page.click('[data-dx-g1="diff"]')
+            page.click('[data-dx-g2="naver"]')
+            page.wait_for_timeout(150)
+            check(page.locator('[data-out="dxBadge"]').inner_text() == "직감 적중 2/2",
+                  f"home v9: 2/2 배지={page.locator('[data-out=\"dxBadge\"]').inner_text()!r}")
+            check(page.locator('[data-dx-result]').get_attribute("data-dx-hits") == "2", "home v9: data-dx-hits != 2")
+            check("AI 오추천을 정확히" in page.locator('[data-out="dxDesc"]').inner_text(), "home v9: 2/2 설명 없음")
+            check(page.locator('[data-dx-g1="diff"]').get_attribute("aria-pressed") == "true"
+                  and page.locator('[data-dx-g1="same"]').get_attribute("aria-pressed") == "false", "home v9: g1 aria-pressed 불일치")
+            check("g1=diff" in page.url and "g2=naver" in page.url, f"home v9: 진단 URL 쿼리 저장 안 됨 {page.url}")
+            check("dx-opt--hit" in (page.locator('[data-dx-g1="diff"]').get_attribute("class") or ""), "home v9: 정답 버튼 강조 없음")
+            # 오답 찍기: 같을 것 같다 → 직감 적중 1/2 (g2=naver 유지)
+            page.click('[data-dx-g1="same"]')
+            page.wait_for_timeout(150)
+            check(page.locator('[data-out="dxBadge"]').inner_text() == "직감 적중 1/2",
+                  f"home v9: 1/2 배지={page.locator('[data-out=\"dxBadge\"]').inner_text()!r}")
+            check(page.locator('[data-dx-result]').get_attribute("data-dx-hits") == "1", "home v9: data-dx-hits != 1")
+            check("dx-opt--miss" in (page.locator('[data-dx-g1="same"]').get_attribute("class") or ""), "home v9: 오답 버튼 표시 없음")
+            # 둘 다 오답 → AI에 속을 뻔했어요 (0/2)
+            page.click('[data-dx-g2="official"]')
+            page.wait_for_timeout(150)
+            dx0 = page.locator('[data-out="dxBadge"]').inner_text()
+            dx0_desc = page.locator('[data-out="dxDesc"]').inner_text()
+            check(dx0 == "직감 적중 0/2" and "AI에 속을 뻔했어요 (0/2)" in dx0_desc, f"home v9: 0/2 배지={dx0!r} / {dx0_desc!r}")
+            check(page.locator('[data-dx-result]').get_attribute("data-dx-hits") == "0", "home v9: data-dx-hits != 0")
+            # URL 쿼리 복원: ?scenario=travel&g1=diff&g2=naver → 2/2 배지 + 선택 상태 복원
+            page.goto(base + "/?scenario=travel&g1=diff&g2=naver", wait_until="networkidle")
+            check(page.locator('[data-out="dxBadge"]').inner_text() == "직감 적중 2/2",
+                  f"home v9: URL 복원 후 배지={page.locator('[data-out=\"dxBadge\"]').inner_text()!r}")
+            check(page.locator('[data-dx-g1="diff"]').get_attribute("aria-pressed") == "true"
+                  and page.locator('[data-dx-g2="naver"]').get_attribute("aria-pressed") == "true",
+                  "home v9: URL 복원 후 버튼 선택 상태 복원 안 됨")
+            check("scenario=travel" in page.url and "g1=diff" in page.url and "g2=naver" in page.url, f"home v9: 복원 URL={page.url}")
+            v_travel_dx = ssg.wallet_view(site, next(x for x in ssg.MINI_SCENARIOS if x["id"] == "travel"))
+            check(page.locator('[data-out="dxReveal"]').inner_text() == ssg.dx_reveal_text(v_travel_dx, api_rep),
+                  "home v9: travel dxReveal 불일치")
+            # 시나리오 변경 → 실측 정답 문장 즉시 갱신
+            page.click('[data-scenario="commute"]')
+            page.wait_for_timeout(150)
+            check(page.locator('[data-out="dxReveal"]').inner_text() == ssg.dx_reveal_text(v_commute_dx, api_rep),
+                  "home v9: 칩 변경 후 dxReveal 미갱신")
+            # 내 진단 결과 링크 복사 → g1/g2 포함 주소
+            page.click('[data-act="copy-link"]')
+            page.wait_for_timeout(250)
+            clip_dx = page.evaluate("navigator.clipboard.readText()")
+            check(clip_dx == base + "/?scenario=commute&curCard=shinhan-mr-life&curBank=kakao-bank&g1=diff&g2=naver",
+                  f"home v9: 진단 링크 clipboard={clip_dx!r}")
+            check("g1=diff" in page.locator('[data-out="copyMsg"]').inner_text(), "home v9: copyMsg 에 g1 없음")
+            # 순수 GenRank API v2 실측 영수증 (data-api-only) · 이번 주 불안정 TOP 3
+            api_box = page.locator('#loss-receipt [data-api-only]')
+            check(api_box.count() == 1, "home v9: [data-api-only] 영수증 없음")
+            check(page.locator('#loss-receipt .receipt [data-api-only]').count() == 1, "home v9: data-api-only 가 .receipt 안에 없음")
+            rel_pos = page.evaluate("""() => {
+                const rec = document.querySelector('#loss-receipt .receipt');
+                const api = document.querySelector('[data-api-only]');
+                const audit = document.querySelector('[data-ai-audit]');
+                return {recAfterApi: !!(api.compareDocumentPosition(rec) & Node.DOCUMENT_POSITION_PRECEDING),
+                        apiBeforeAudit: !!(api.compareDocumentPosition(audit) & Node.DOCUMENT_POSITION_FOLLOWING)};
+            }""")
+            check(rel_pos["recAfterApi"] and rel_pos["apiBeforeAudit"], f"home v9: data-api-only 위치 오류 {rel_pos}")
+            api_txt = api_box.inner_text()
+            for needle in ("순수 GenRank API v2 실측 영수증", "공식 약관 미사용", "data/genrank_snapshot.json",
+                           "이번 주 AI 추천 불안정 TOP 3", "KB국민 트래블러스 체크", "▲11계단", "신한카드 Air One", "▲7계단",
+                           "KB국민 굿데이카드", "▼7계단", "신용카드 179개 · 은행 89개", "신용카드 13/20개", "은행 12/20개",
+                           "21.41점", "5.28점", "2.0배", "2.1배", "blog.naver.com", "활성 질문 15개 중", "최대 격차 5계단",
+                           "실측 정답 2 · 다를 것 같다"):
+                check(needle in api_txt, f"home v9: API-only 영수증 문구 누락 {needle!r}")
+            check(api_box.locator('[data-unstable]').count() == 3, "home v9: 불안정 TOP 3 항목 3개 아님")
+            check(api_box.locator('[data-unstable="1"] a[href*="genrank.com/ko-kr/e/"]').count() >= 1,
+                  "home v9: 불안정 TOP 1 GenRank.com 인라인 링크 없음")
+            check(api_box.locator('a[href*="genrank.com"]').count() >= 8,
+                  f"home v9: API-only GenRank 링크 {api_box.locator('a[href*=\"genrank.com\"]').count()}개 (8+ 기대)")
+            page.locator("#diagnosis").screenshot(path=str(SHOT_DIR / "diagnosis-desktop.png"))
+            page.evaluate("localStorage.clear()")
+            page.goto(base + "/", wait_until="networkidle")
+
             # ── v5 — ?empty=1 빈 입력 상태 데모 (홈·카드·은행) ──
             page.goto(base + "/?empty=1", wait_until="networkidle")
             check(page.locator('[data-out="scEmpty"]').is_visible(), "home ?empty=1: 빈 입력 상태 안내가 안 보임")
@@ -693,6 +787,19 @@ def main() -> int:
             overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             if overflow > 1:
                 failures.append(f"mobile home(after chip): 가로 넘침 {overflow}px")
+            # v9: 모바일에서도 10초 진단 게임 동작 + 넘침 0
+            mpage.goto(base + "/", wait_until="networkidle")
+            mpage.click('[data-dx-g1="diff"]')
+            mpage.click('[data-dx-g2="naver"]')
+            mpage.wait_for_timeout(150)
+            check(mpage.locator('[data-out="dxBadge"]').inner_text() == "직감 적중 2/2",
+                  f"mobile home v9: 배지={mpage.locator('[data-out=\"dxBadge\"]').inner_text()!r}")
+            check("g1=diff" in mpage.url and "g2=naver" in mpage.url, f"mobile home v9: URL {mpage.url}")
+            overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+            if overflow > 1:
+                failures.append(f"mobile home v9(after diagnosis): 가로 넘침 {overflow}px")
+            mpage.evaluate("localStorage.clear()")
+            mpage.goto(base + "/", wait_until="networkidle")
             # v8: 모바일에서도 저장·비교 박스와 .ics 버튼이 넘침 없이 동작
             mpage.evaluate("localStorage.clear()")
             mpage.reload(wait_until="networkidle")

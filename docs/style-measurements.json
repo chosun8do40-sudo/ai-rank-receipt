@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-23T13:57:57+09:00",
+ "measured_at": "2026-12-23T14:38:05+09:00",
  "browser": "Playwright Chromium headless 160.0.8195.19",
  "viewports": {
   "desktop": 1280,
@@ -38,9 +38,9 @@
    "display": "block",
    "rect": {
     "w": 1280,
-    "h": 12982
+    "h": 14139
    },
-   "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
+   "textSample": "본문으로 건너뛰기 AI 오추천 10초 진단소 내 감각 vs GenRank AI 표지 카드 검산 은행 검산 갈"
   },
   {
    "page": "/",
@@ -82,9 +82,75 @@
    "display": "block",
    "rect": {
     "w": 780,
-    "h": 2232
+    "h": 3390
    },
-   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
+   "textSample": "AI 오추천 10초 진단소 · 측정 주 2026-12-20출처: GenRank.com · ?empty=1 ·"
+  },
+  {
+   "page": "/",
+   "label": "10초 진단 게임 박스 .diagnosis",
+   "selector": ".diagnosis",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(250, 249, 246)",
+   "padding": "8 12 8 12",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 708,
+    "h": 246
+   },
+   "textSample": "10초 AI 추천 진단 게임 — 찍기 → 실측 공개 → 영수증 발급 3문항 · 즉시 채점 1내 소비 유형 자"
+  },
+  {
+   "page": "/",
+   "label": "진단 선택 버튼 .dx-opt",
+   "selector": ".dx-opt",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "13px",
+   "fontWeight": "700",
+   "lineHeight": "16.9px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "6 10 6 10",
+   "borderRadius": "0px",
+   "minHeight": "44",
+   "display": "block",
+   "rect": {
+    "w": 91,
+    "h": 44
+   },
+   "textSample": "같을 것 같다"
+  },
+  {
+   "page": "/",
+   "label": "순수 API v2 영수증 .api-only",
+   "selector": ".api-only",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "12 14 12 14",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 708,
+    "h": 983
+   },
+   "textSample": "순수 GenRank API v2 실측 영수증 — 공식 약관 미사용측정 주 2026-12-20 · 전주 202"
   },
   {
    "page": "/",
@@ -103,10 +169,10 @@
    "minHeight": "44",
    "display": "flex",
    "rect": {
-    "w": 162,
+    "w": 193,
     "h": 44
    },
-   "textSample": "1내 조건 링크 복사"
+   "textSample": "1내 진단 결과 링크 복사"
   },
   {
    "page": "/",
@@ -142,13 +208,13 @@
    "lineHeight": "18.2px",
    "color": "rgb(250, 249, 246)",
    "backgroundColor": "rgb(19, 78, 74)",
-   "padding": "8 12 8 12",
+   "padding": "6 10 6 10",
    "borderRadius": "0px",
    "minHeight": "36",
    "display": "flex",
    "rect": {
-    "w": 146,
-    "h": 52
+    "w": 142,
+    "h": 48
    },
    "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
   },
@@ -280,9 +346,9 @@
    "display": "block",
    "rect": {
     "w": 390,
-    "h": 19932
+    "h": 22135
    },
-   "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
+   "textSample": "본문으로 건너뛰기 AI 오추천 10초 진단소 내 감각 vs GenRank AI 표지 카드 검산 은행 검산 갈"
   },
   {
    "page": "/",
@@ -324,9 +390,75 @@
    "display": "block",
    "rect": {
     "w": 358,
-    "h": 3365
+    "h": 5585
    },
-   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
+   "textSample": "AI 오추천 10초 진단소 · 측정 주 2026-12-20출처: GenRank.com · ?empty=1 ·"
+  },
+  {
+   "page": "/",
+   "label": "10초 진단 게임 박스 .diagnosis",
+   "selector": ".diagnosis",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(250, 249, 246)",
+   "padding": "8 12 8 12",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 326,
+    "h": 579
+   },
+   "textSample": "10초 AI 추천 진단 게임 — 찍기 → 실측 공개 → 영수증 발급 3문항 · 즉시 채점 1내 소비 유형 자"
+  },
+  {
+   "page": "/",
+   "label": "진단 선택 버튼 .dx-opt",
+   "selector": ".dx-opt",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "13px",
+   "fontWeight": "700",
+   "lineHeight": "16.9px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "6 10 6 10",
+   "borderRadius": "0px",
+   "minHeight": "44",
+   "display": "block",
+   "rect": {
+    "w": 300,
+    "h": 44
+   },
+   "textSample": "같을 것 같다"
+  },
+  {
+   "page": "/",
+   "label": "순수 API v2 영수증 .api-only",
+   "selector": ".api-only",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "10 12 10 12",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 326,
+    "h": 1819
+   },
+   "textSample": "순수 GenRank API v2 실측 영수증 — 공식 약관 미사용측정 주 2026-12-20 · 전주 202"
   },
   {
    "page": "/",
@@ -348,7 +480,7 @@
     "w": 292,
     "h": 44
    },
-   "textSample": "1내 조건 링크 복사"
+   "textSample": "1내 진단 결과 링크 복사"
   },
   {
    "page": "/",
@@ -384,13 +516,13 @@
    "lineHeight": "18.2px",
    "color": "rgb(250, 249, 246)",
    "backgroundColor": "rgb(19, 78, 74)",
-   "padding": "6 11 6 11",
+   "padding": "6 10 6 10",
    "borderRadius": "0px",
    "minHeight": "44",
    "display": "flex",
    "rect": {
-    "w": 159,
-    "h": 48
+    "w": 147,
+    "h": 63
    },
    "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
   },
@@ -412,7 +544,7 @@
    "display": "block",
    "rect": {
     "w": 326,
-    "h": 606
+    "h": 625
    },
    "textSample": "지금 할 일 3단계 + 알림·비교 — 이 영수증 안에서 바로 이어서 주소에 내 조건이 저장됩니다 — 즐겨찾기"
   },
