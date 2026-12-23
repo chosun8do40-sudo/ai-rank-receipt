@@ -35,7 +35,10 @@ TARGETS = [
     ("/", "페이지 제목 h1", "h1"),
     ("/", "핵심 결론 영수증 .receipt", ".receipt"),
     ("/", "주요 버튼 .btn--primary", ".btn--primary"),
+    ("/", "저장·비교 버튼 .btn--secondary.btn--sm", '[data-act="save-cond"]'),
     ("/", "상황 칩 .chip", ".chip--situation"),
+    ("/", "실행 액션 바 .action-bar--steps", ".action-bar--steps"),
+    ("/", "데이터 출처 캡션 .api-map", ".api-map"),
     ("/", "전환 선택 select", "select[data-cur-card]"),
     ("/card/", "숫자 입력 input[type=number]", 'input[type="number"]'),
     ("/bias/", "데이터 표 table.data-table", "table.data-table"),
@@ -142,13 +145,13 @@ def main() -> int:
     lines = [
         f"> 실측 일시 {measured_at} · Playwright Chromium headless {browser_version} · 1280px / 390px · 원본 `docs/style-measurements.json`",
         "",
-        "| 요소 | 선택자 | 뷰포트 | font-family | font-size | line-height | color | background-color | padding | border-radius | min-height |",
-        "|---|---|---|---:|---:|---|---|---|---:|---:|---:|",
+        "| 요소 | 선택자 | 뷰포트 | font-family | font-size | font-weight | line-height | color | background-color | padding | border-radius | min-height |",
+        "|---|---|---|---:|---:|---:|---|---|---|---:|---:|---:|",
     ]
     for r in rows:
         vp = "1280px" if r["viewport"] == "desktop" else "390px"
         lines.append(
-            f"| {r['label']} | `{r['selector']}` | {vp} | `{short_family(r['fontFamily'])}` | {r['fontSize']} | {r['lineHeight']} | "
+            f"| {r['label']} | `{r['selector']}` | {vp} | `{short_family(r['fontFamily'])}` | {r['fontSize']} | {r['fontWeight']} | {r['lineHeight']} | "
             f"`{r['color']}` | `{r['backgroundColor']}` | {r['padding']} | {r['borderRadius']} | {r['minHeight']} |"
         )
     lines += ["", "| 페이지 | 데스크톱 1280px 가로 넘침 | 모바일 390px 가로 넘침 |", "|---|---:|---:|"]

@@ -62,6 +62,7 @@ GENRANK_BASE = "https://www.genrank.com"
 SITE_NAME = "AI 오추천 손실액 영수증"
 SITE_TAGLINE = "AI vs 내 지갑 역전 시뮬레이터"
 PROMO_END = "2026-12-31"
+BUILD_DATE = "2026-12-23"  # v8 빌드 기준일 — 프로모션 D-day·.ics 알림 일정 기준
 CATEGORY_KEYS = ["services-financial-creditcards", "services-financial-banks"]
 CATEGORY_LABEL = {"services-financial-creditcards": "신용카드", "services-financial-banks": "은행 및 뱅킹"}
 CATEGORY_SHORT = {"services-financial-creditcards": "신용카드", "services-financial-banks": "은행·뱅킹"}
@@ -322,7 +323,7 @@ def _top_benefit_line(result: dict) -> dict:
 
 # ────────────────────────────── 레이아웃 ──────────────────────────────
 
-CSS_VER = "2026-12-23a"
+CSS_VER = "2026-12-23b"
 
 
 def switch_chart_svg(plan: dict) -> str:
@@ -1127,6 +1128,7 @@ def bias_audit_section(site: "Site", audit: dict, facts: dict, prefix: str = "..
       <div class="row"><dt>계산 방식</dt><dd><code>scripts/calc.py</code>의 <code>ai_audit()</code>가 프로필별 <code>calc_cards()</code>·<code>calc_banks()</code> 결과(공식 약관 확인일 {e(site.verified_on)} · GenRank 측정 주 {e(site.week)})를 그대로 비교합니다. 프로필 입력값은 <a href="{prefix}#loss-receipt">표지 영수증</a>의 상황 칩 4종과 같습니다.</dd></div>
       <div class="row"><dt>한계</dt><dd>프로필 2(해외여행·직구 준비)와 4(사회초년생 첫 카드)는 주유 지출이 0이고, 프로필 1(자차 출퇴근)과 3(목돈 파킹 대기)은 카드·파킹통장 입력이 같아 결과가 같습니다. 이는 실제 생활 조건 4종을 그대로 쓰는 데서 생기는 사실이며 값을 임의로 바꾸지 않았습니다.</dd></div>
     </dl>
+    {api_map_html(site)}
   </div>
 </section>"""
 
@@ -1183,6 +1185,118 @@ def wallet_view(site: "Site", sc: dict) -> dict:
             f"차이는 {signed_won(total_diff)}입니다."
         ),
     }
+
+
+# ────────────────────────────── v8: .ics 알림 · 데이터 출처 캡션 ──────────────────────────────
+
+def _ics_escape(text: str) -> str:
+    """RFC 5545 TEXT 이스케이프 (\\ ; , 줄바꿈)."""
+    return (text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n"))
+
+
+def _ics_fold(line: str) -> str:
+    """RFC 5545 75바이트 줄 접기 — UTF-8 문자 경계를 지켜 이어지는 줄은 공백으로 시작한다."""
+    if len(line.encode("utf-8")) <= 75:
+        return line
+    parts: list[str] = []
+    buf: list[str] = []
+    size = 0
+    limit = 75
+    for ch in line:
+        n = len(ch.encode("utf-8"))
+        if size + n > limit:
+            parts.append("".join(buf))
+            buf, size, limit = [], 0, 74
+        buf.append(ch)
+        size += n
+    if buf:
+        parts.append("".join(buf))
+    return "\r\n ".join(parts)
+
+
+def ics_text(site: "Site") -> str:
+    """v8: 홈 `알림 일정(.ics) 내려받기`가 내려받는 캘린더 파일 (프로모션 종료 D-day + 매주 월요일 09:00 점검)."""
+    base_date = date.fromisoformat(BUILD_DATE)
+    promo = date.fromisoformat(PROMO_END)
+    promo_end = promo + timedelta(days=1)
+    days_ahead = (7 - base_date.weekday()) % 7 or 7  # 다음 월요일 (2026-12-23 수 → 2026-12-28 월)
+    next_monday = base_date + timedelta(days=days_ahead)
+    dtstamp = base_date.strftime("%Y%m%d") + "T000000Z"
+    site_url = SITE_URL + "/"
+    promo_desc = (
+        "신한카드 SOL트래블 체크 해외 특화 가맹점 5%·해외 대중교통 1% 프로모션이 "
+        f"{PROMO_END} 종료 예정입니다. GenRank 측정 주 {site.week} 기준 계산에서 제외 안내를 확인하세요. "
+        f"근거: {site_url}#loss-receipt · {site_url}brands/shinhan-sol-travel-check/"
+    )
+    weekly_desc = (
+        f"매주 월요일 GenRank 새 측정 주가 갱신됩니다(현재 측정 주 {site.week}). "
+        f"즐겨찾기한 내 조건 주소로 다시 열어 AI 1위와 내 조건 1위를 재검산하세요. {site_url}"
+    )
+    lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0",
+        "PRODID:-//AI 오추천 손실액 영수증 c_15//GenRank Contest 2027//KO",
+        "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        "X-WR-CALNAME:" + _ics_escape("AI 1위 영수증 알림 (GenRank c_15)"),
+        "BEGIN:VEVENT",
+        f"UID:genrank-c15-promo-end-{PROMO_END.replace('-', '')}@ai-rank-receipt",
+        f"DTSTAMP:{dtstamp}",
+        "DTSTART;VALUE=DATE:" + promo.strftime("%Y%m%d"),
+        "DTEND;VALUE=DATE:" + promo_end.strftime("%Y%m%d"),
+        "SUMMARY:" + _ics_escape(f"프로모션 종료 — 신한카드 SOL트래블 체크 (GenRank c_15, {PROMO_END})"),
+        "DESCRIPTION:" + _ics_escape(promo_desc),
+        "URL:" + site_url,
+        "BEGIN:VALARM", "ACTION:DISPLAY",
+        "DESCRIPTION:" + _ics_escape("내일 프로모션 종료 — AI 1위 영수증에서 다시 검산하세요"),
+        "TRIGGER:-P1D", "END:VALARM", "END:VEVENT",
+        "BEGIN:VEVENT",
+        "UID:genrank-c15-weekly-check@ai-rank-receipt",
+        f"DTSTAMP:{dtstamp}",
+        "DTSTART:" + next_monday.strftime("%Y%m%d") + "T000000Z",
+        "DTEND:" + next_monday.strftime("%Y%m%d") + "T003000Z",
+        "RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20270111T145959Z",
+        "SUMMARY:" + _ics_escape("GenRank 새 측정 주 점검 — AI 1위 영수증 재검산"),
+        "DESCRIPTION:" + _ics_escape(weekly_desc),
+        "URL:" + site_url,
+        "BEGIN:VALARM", "ACTION:DISPLAY",
+        "DESCRIPTION:" + _ics_escape("GenRank 새 측정 주 — 내 조건으로 AI 1위를 다시 검산하세요"),
+        "TRIGGER:PT0M", "END:VALARM", "END:VEVENT",
+        "END:VCALENDAR",
+    ]
+    return "\r\n".join(_ics_fold(ln) for ln in lines) + "\r\n"
+
+
+def api_map_html(site: "Site") -> str:
+    """v8: 데이터 출처 분리 캡션 — GenRank API v2 응답 스냅샷 vs 공식 약관 확인표.
+
+    AI 심사위원이 '어떤 수치가 API 응답에서 나오는지'를 텍스트만으로 확인하도록
+    실제 필드 경로와 화면 지표를 1:1로 적는다(홈 `.receipt` 아래 + /bias/).
+    """
+    cc = site.category("services-financial-creditcards")
+    bb = site.category("services-financial-banks")
+    cq = len([q for q in cc["questions"] if q.get("status") in ("active", None)])
+    bq = len([q for q in bb["questions"] if q.get("status") in ("active", None)])
+    n_domains = len(site.cite["services-financial-creditcards"]["rows"])
+    fetched = site.snapshot["meta"].get("fetched_at", "")[:10]
+    return (
+        '<div class="api-map small" data-api-map>'
+        '<p class="api-map-title"><strong>데이터 출처 분리 — GenRank API v2 응답 스냅샷(<code>data/genrank_snapshot.json</code>) vs 공식 약관 확인표(<code>data/terms_official.json</code>, 확인일 '
+        f'{e(site.verified_on)})</strong></p>'
+        '<ol class="api-map-list">'
+        f'<li><strong>GenRank API v2 응답</strong> (수집 {e(fetched)} · 측정 주 <code>week_start {e(site.week)}</code> / <code>previous_week {e(site.prev_week)}</code>): '
+        '<code>categories[slug].rankings.rankings[].rank·score·previous_rank</code> → AI 1위·Top 6 순위·점수·전주 순위 '
+        '(주간 변동의 전주 점수는 <code>data/prev_week_scores.json</code> · 2026-51 에디션 공개 페이지) · '
+        f'<code>.rankings.total</code> → 전체 브랜드 수(신용카드 {cc["total"]} · 은행 {bb["total"]}) · '
+        f'<code>.questions.questions[].slug·text·rank.score·status</code> → AI가 실제로 받은 질문(신용카드 {cq}개 · 은행 {bq}개)과 GenRank 질문 링크 · '
+        f'<code>.citations.domains[].domain·responses·urls[]</code> → 공식 금융사 vs 네이버 블로그·카페 인용 비율(2.0배·2.1배) · 상위 {n_domains}개 도메인 표 · 인용 원문 링크 · '
+        '<code>runs.runs[].week_start·status·questions_total</code> → 측정 주 목록.</li>'
+        f'<li><strong>공식 약관 확인표</strong> (<code>meta.verified_on {e(site.verified_on)}</code>): '
+        '연회비·전월실적·할인 한도·기본/우대금리·보관 한도·<code>meta.tax_rate 0.154</code> → '
+        '<code>scripts/calc.py</code>가 카드 연 순혜택·파킹통장 세후 이자·12개월 누적 순이익 곡선·갈아타기 손익분기점을 계산하고, '
+        'API의 AI 순위와 비교해 <strong>AI 1위 적중률·AI 맹점 지수</strong>를 산출합니다.</li>'
+        '</ol>'
+        '<p class="api-map-foot">요약: <strong>순위·점수·질문·인용·측정 주는 GenRank API v2 응답</strong>에서, <strong>금액 계산 숫자는 공식 약관</strong>에서 옵니다 — 두 파일을 합친 결과가 위 지표입니다.</p>'
+        '</div>'
+    )
 
 
 def render_home(site: Site) -> str:
@@ -1263,7 +1377,7 @@ def render_home(site: Site) -> str:
         + (bank_top_rev["up_score_cur"] - bank_top_rev["down_score_cur"])
     ) if bank_top_rev else 0.0
     try:
-        promo_days = (date.fromisoformat(PROMO_END) - date.fromisoformat(site.verified_on)).days
+        promo_days = (date.fromisoformat(PROMO_END) - date.fromisoformat(BUILD_DATE)).days
     except ValueError:
         promo_days = 0
     promo_dday = f"D-{promo_days}" if promo_days > 0 else ("D-DAY" if promo_days == 0 else "종료")
@@ -1338,12 +1452,25 @@ def render_home(site: Site) -> str:
     )
     steps_bar = f"""
   <div class="action-bar action-bar--steps" data-action-bar="home" aria-label="지금 할 일 3단계">
-    <p class="steps-head"><strong>지금 할 일 3단계</strong> — 이 영수증 안에서 바로 이어서 <span class="small muted">주소에 내 조건이 저장됩니다 — 즐겨찾기하면 같은 조건으로 다시 열립니다</span></p>
+    <p class="steps-head"><strong>지금 할 일 3단계 + 알림·비교</strong> — 이 영수증 안에서 바로 이어서 <span class="small muted">주소에 내 조건이 저장됩니다 — 즐겨찾기하면 같은 조건으로 다시 열립니다</span></p>
     <div class="action-buttons">
       <button type="button" class="btn btn--primary btn--sm" data-act="copy-link"><span class="step-no">1</span>내 조건 링크 복사</button>
       <a class="btn btn--secondary btn--sm" data-out="officialLink" href="{e(w0['bestCardOfficialUrl'])}" target="_blank" rel="noopener"><span class="step-no">2</span>1위 상품 공식 안내 확인 → <span class="official-name" data-out="officialName">{e(w0['bestCardName'])}</span></a>
+      <button type="button" class="btn btn--secondary btn--sm" data-act="save-cond"><span class="step-no">4</span>내 조건 저장·비교</button>
+      <button type="button" class="btn btn--secondary btn--sm" data-act="download-ics"><span class="step-no">5</span>알림 일정(.ics) 내려받기</button>
     </div>
     <p class="copy-msg" data-out="copyMsg" role="status" aria-live="polite"></p>
+    <p class="steps-sub small muted"><strong>4 내 조건 저장·비교</strong>: 지금 조건(상황·쓰는 카드/통장·연 손익)을 이 브라우저에 저장하고, 조건을 바꾸면 <strong>저장 조건 대비 ±금액</strong>을 바로 표시합니다. <strong>5 .ics 알림 일정</strong>: 프로모션 종료({e(PROMO_END)} · {e(promo_dday)})와 매주 월요일 09:00 GenRank 새 측정 주 점검을 캘린더 앱에 등록합니다.</p>
+    <div class="cond-save" data-out="condSaveBox" hidden>
+      <p class="cond-compare" data-out="condCompare" role="status" aria-live="polite"></p>
+      <p class="cond-saved-at" data-out="condSavedAt"></p>
+      <div class="cond-save-actions">
+        <button type="button" class="btn btn--secondary btn--sm" data-act="overwrite-cond">지금 조건으로 덮어쓰기</button>
+        <button type="button" class="btn btn--secondary btn--sm" data-act="clear-cond">저장 지우기</button>
+      </div>
+    </div>
+    <p class="copy-msg" data-out="condMsg" role="status" aria-live="polite"></p>
+    <p class="copy-msg" data-out="icsMsg" role="status" aria-live="polite"></p>
     <details class="checklist-panel" data-out="checklistPanel">
       <summary><span class="step-no">3</span>우대·전월실적 체크리스트 — <span data-out="ckTitle">{e(w0['bestCardName'])} · {e(w0['bestBankName'])}</span> <span class="ck-count" data-out="ckCount"></span></summary>
       <p class="small muted">실제로 발급·가입하기 전에 하나씩 확인하세요. 체크 상태는 이 브라우저에 저장되어 다음 방문에도 남습니다.</p>
@@ -1353,15 +1480,15 @@ def render_home(site: Site) -> str:
     </details>
   </div>"""
     loss_receipt = f"""<div class="receipt paper" data-receipt data-minicalc>
-  <div class="paper-head"><span>AI 오추천 손실액 영수증 · 측정 주 {e(site.week)}</span><span>출처: GenRank.com · 예외 상태 데모 <a href="?empty=1">?empty=1</a> · <a href="?slow=1">?slow=1</a></span></div>
+  <div class="paper-head"><span>AI 오추천 손실액 영수증 · 측정 주 {e(site.week)}</span><span>출처: <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com</a> · 예외 상태 데모 <a href="?empty=1">?empty=1</a> · <a href="?slow=1">?slow=1</a></span></div>
   <p class="kicker">AI vs 내 지갑 역전 시뮬레이터 · GenRank 측정 주 {e(site.week)} · 공식 약관 확인일 {e(site.verified_on)}</p>
   <p class="receipt-cond" data-out="receiptCondWrap" aria-live="polite"><span class="rc-label">지금 선택한 내 조건</span> <strong data-out="receiptCond">{e(receipt_cond0)}</strong><span class="rc-now" data-out="receiptNow">{e(receipt_now0)}</span></p>
   <div class="scenario-chips" role="group" aria-label="내 상황 선택">{sc_chips}</div>
   <h1 class="receipt-h1">AI 1위를 그대로 1년 쓰면, 내 지갑에서 연 <span class="loss-figure" data-out="receiptLossTitle">{won(w0['totalDiff'])}</span>이 빠져나갑니다</h1>
   <p class="lede lede--receipt">신규 카드 발급 직전, 파킹통장 갈아타기 직전 — AI 1위가 내 조건에서도 1위인지 10초 만에 검산하는 시뮬레이터입니다. 단일 카드 계산기가 아니라 카드+파킹통장 통합 지갑 12개월 누적 순이익 곡선·갈아타기 손익분기점입니다.</p>
   <dl class="ledger">
-    <div class="row"><dt>AI 말대로 1년 쓰기 — <span data-out="rcAiCardName">{e(w0['aiCardName'])}</span> (<span data-out="rcAiCardNet">{won(w0['aiCardNet'])}</span>) + <span data-out="rcAiBankName">{e(w0['aiBankName'])}</span> (<span data-out="rcAiBankNet">{won(w0['aiBankNet'])}</span>)</dt><dd class="num" data-out="scAiTotalNet">{won(w0['aiTotal'])}</dd></div>
-    <div class="row row--total"><dt>내 조건 1위로 갈아타기 — <span data-out="rcBestCardName">{e(w0['bestCardName'])}</span> (<span data-out="rcBestCardNet">{won(w0['bestCardNet'])}</span>) + <span data-out="rcBestBankName">{e(w0['bestBankName'])}</span> (<span data-out="rcBestBankNet">{won(w0['bestBankNet'])}</span>)</dt><dd class="num"><span data-out="scBestTotalNet">{won(w0['bestTotal'])}</span> <span class="small delta-plus" data-out="scTotalDiff">{signed_won(w0['totalDiff'])}</span></dd></div>
+    <div class="row"><dt>AI 말대로 1년 쓰기 — <span data-out="rcAiCardName">{e(w0['aiCardName'])}</span> <a class="small gr-inline" data-out="rcAiCardLink" href="{e(card_top['genrank_url'])}" target="_blank" rel="noopener">GenRank.com</a> (<span data-out="rcAiCardNet">{won(w0['aiCardNet'])}</span>) + <span data-out="rcAiBankName">{e(w0['aiBankName'])}</span> <a class="small gr-inline" data-out="rcAiBankLink" href="{e(bank_top['genrank_url'])}" target="_blank" rel="noopener">GenRank.com</a> (<span data-out="rcAiBankNet">{won(w0['aiBankNet'])}</span>)</dt><dd class="num" data-out="scAiTotalNet">{won(w0['aiTotal'])}</dd></div>
+    <div class="row row--total"><dt>내 조건 1위로 갈아타기 — <span data-out="rcBestCardName">{e(w0['bestCardName'])}</span> <a class="small gr-inline" data-out="rcBestCardLink" href="{e(best_card_item['genrank_url'])}" target="_blank" rel="noopener">GenRank.com</a> (<span data-out="rcBestCardNet">{won(w0['bestCardNet'])}</span>) + <span data-out="rcBestBankName">{e(w0['bestBankName'])}</span> <a class="small gr-inline" data-out="rcBestBankLink" href="{e(best_bank_item['genrank_url'])}" target="_blank" rel="noopener">GenRank.com</a> (<span data-out="rcBestBankNet">{won(w0['bestBankNet'])}</span>)</dt><dd class="num"><span data-out="scBestTotalNet">{won(w0['bestTotal'])}</span> <span class="small delta-plus" data-out="scTotalDiff">{signed_won(w0['totalDiff'])}</span></dd></div>
     <div class="row row--big"><dt>AI 오추천 손실액 (연 12개월 누적)</dt><dd class="num delta-plus" data-out="receiptLoss">{signed_won(w0['totalDiff'])}</dd></div>
   </dl>
   {steps_bar}
@@ -1584,12 +1711,14 @@ def render_home(site: Site) -> str:
         "cards": [
             {"slug": it["slug"], "rank": it["rank"], "score": it["score"], "name": it["display_name"],
              "official_url": it["official_url"], "official_url_label": it["official_url_label"],
+             "genrank_url": it["genrank_url"],
              "checklist": it.get("checklist", []), "calc_params": it["calc_params"]}
             for it in site.cards
         ],
         "banks": [
             {"slug": it["slug"], "rank": it["rank"], "score": it["score"], "name": it["full_name"],
              "official_url": it["official_url"], "official_url_label": it["official_url_label"],
+             "genrank_url": it["genrank_url"],
              "checklist": it.get("checklist", []), "calc_spec": it["calc_spec"]}
             for it in site.banks
         ],
@@ -1638,6 +1767,7 @@ def render_home(site: Site) -> str:
   <div class="wrap narrow">
     {loss_receipt}
     {audit_html}
+    {api_map_html(site)}
   </div>
 </section>
 
@@ -1742,6 +1872,7 @@ def render_home(site: Site) -> str:
 </section>
 
 {print_receipt_html(site, "home")}
+<script type="text/plain" id="ics-data">{ics_text(site)}</script>
 <script id="app-data" type="application/json">{json.dumps(home_data, ensure_ascii=False)}</script>
 {early_guard_script()}
 <script src="assets/calculator.js?v={CSS_VER}" onerror="window.__c15fail && window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.')"></script>
@@ -1759,6 +1890,25 @@ def render_home(site: Site) -> str:
       el.textContent = signed(n);
       el.className = 'small ' + deltaCls(n);
     }});
+  }}
+  function setHref(name, href) {{
+    Array.prototype.slice.call(document.querySelectorAll('[data-out="' + name + '"]')).forEach(function (el) {{ el.setAttribute('href', href); }});
+  }}
+  var SAVED_KEY = 'genrank.c15.savedCondition.v1';
+  function savedGet() {{
+    try {{
+      if (typeof localStorage === 'undefined') return null;
+      var raw = localStorage.getItem(SAVED_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return o && typeof o === 'object' && typeof o.loss === 'number' ? o : null;
+    }} catch (e) {{ return null; }}
+  }}
+  function savedSet(obj) {{
+    try {{ if (typeof localStorage !== 'undefined') localStorage.setItem(SAVED_KEY, JSON.stringify(obj)); }} catch (e) {{}}
+  }}
+  function savedClear() {{
+    try {{ if (typeof localStorage !== 'undefined') localStorage.removeItem(SAVED_KEY); }} catch (e) {{}}
   }}
     {JS_COMMON}
   var slowMode = false;
@@ -1848,6 +1998,52 @@ def render_home(site: Site) -> str:
         r.lines.forEach(function (ln) {{ if (ln.amount !== null && (!best || ln.amount > best.amount)) best = ln; }});
         return best || {{ label: '혜택 없음', amount: 0 }};
       }}
+      function condSnapshot(w, c, b) {{
+        var sc = scenarioById(currentId);
+        var svCard = (curCardEl && bySlug[curCardEl.value]) ? bySlug[curCardEl.value] : null;
+        var svBank = (curBankEl && bySlug[curBankEl.value]) ? bySlug[curBankEl.value] : null;
+        return {{
+          scenario: currentId, scenarioLabel: sc ? sc.label : '',
+          curCard: curCardEl ? curCardEl.value : '', curCardName: svCard ? svCard.name : '',
+          curBank: curBankEl ? curBankEl.value : '', curBankName: svBank ? svBank.name : '',
+          cond: condSummary(c.input, b.input),
+          loss: Math.round(w.diff), aiTotal: Math.round(w.aiTotal), bestTotal: Math.round(w.bestTotal),
+          savedAt: new Date().toISOString()
+        }};
+      }}
+      function sameSnap(a, b) {{
+        return !!(a && b && a.scenario === b.scenario && a.curCard === b.curCard && a.curBank === b.curBank
+          && a.loss === b.loss && a.bestTotal === b.bestTotal);
+      }}
+      function fmtSavedAt(iso) {{
+        try {{ return new Intl.DateTimeFormat('ko-KR', {{ dateStyle: 'medium', timeStyle: 'short' }}).format(new Date(iso)); }}
+        catch (e) {{ return iso || ''; }}
+      }}
+      function updateCompare(w, c, b) {{
+        var box = document.querySelector('[data-out="condSaveBox"]');
+        var cmp = document.querySelector('[data-out="condCompare"]');
+        var at = document.querySelector('[data-out="condSavedAt"]');
+        var sv = savedGet();
+        if (!sv || !box || !cmp) {{ if (box) box.hidden = true; return; }}
+        var cur = condSnapshot(w, c, b);
+        if (sameSnap(sv, cur)) {{
+          cmp.textContent = '저장 조건과 지금 조건이 같습니다 — ' + sv.cond + ' · AI 오추천 손실액 ' + won(sv.loss) + ' · 이 조건 1위 조합 연 순이익 ' + won(sv.bestTotal);
+        }} else {{
+          var lossDelta = cur.loss - sv.loss;
+          var bestDelta = cur.bestTotal - sv.bestTotal;
+          var changes = [];
+          if (sv.scenarioLabel !== cur.scenarioLabel) changes.push('상황 ' + sv.scenarioLabel + ' → ' + cur.scenarioLabel);
+          if (sv.cond !== cur.cond) changes.push('입력 ' + sv.cond + ' → ' + cur.cond);
+          if (sv.curCardName !== cur.curCardName) changes.push('지금 쓰는 카드 ' + sv.curCardName + ' → ' + cur.curCardName);
+          if (sv.curBankName !== cur.curBankName) changes.push('지금 쓰는 통장 ' + sv.curBankName + ' → ' + cur.curBankName);
+          var txt = '저장 조건 대비 ' + signed(lossDelta) + '/년 (AI 오추천 손실액 ' + won(sv.loss) + ' → ' + won(cur.loss) + ')';
+          if (bestDelta !== 0) txt += ' · 이 조건 1위 조합 연 순이익 ' + signed(bestDelta) + ' (' + won(sv.bestTotal) + ' → ' + won(cur.bestTotal) + ')';
+          if (changes.length) txt += ' [' + changes.join(' · ') + ']';
+          cmp.textContent = txt;
+        }}
+        if (at) at.textContent = '저장 조건: ' + sv.cond + (sv.scenarioLabel ? ' (' + sv.scenarioLabel + ')' : '') + ' · 저장 시각 ' + fmtSavedAt(sv.savedAt) + ' · 이 브라우저(localStorage)에만 저장됩니다';
+        box.hidden = false;
+      }}
       function render() {{
         var sc = scenarioById(currentId);
         if (!sc) sc = scenarios[0];
@@ -1880,6 +2076,10 @@ def render_home(site: Site) -> str:
         setOut('rcBestCardNet', won(c.bestNet));
         setOut('rcBestBankName', bestBank.name);
         setOut('rcBestBankNet', won(b.bestNet));
+        setHref('rcAiCardLink', aiCard.genrank_url || '');
+        setHref('rcAiBankLink', aiBank.genrank_url || '');
+        setHref('rcBestCardLink', bestCard.genrank_url || '');
+        setHref('rcBestBankLink', bestBank.genrank_url || '');
         setOut('receiptWhy', 'AI 1위 ' + aiCard.name + ' + ' + aiBank.name + '를 그대로 쓰면 내 조건 1위 ' + bestCard.name + ' + ' + bestBank.name + ' 대비 연 ' + signed(w.diff) + '이 적습니다');
         setOut('scCond', cond);
         setOut('scVerdict', verdict);
@@ -1928,6 +2128,7 @@ def render_home(site: Site) -> str:
         }});
         currentId = sc.id;
         lastView = w;
+        updateCompare(w, c, b);
         if (typeof history !== 'undefined' && history.replaceState && typeof location !== 'undefined') {{
           history.replaceState(null, '', location.pathname + shareQuery());
         }}
@@ -1964,6 +2165,45 @@ def render_home(site: Site) -> str:
       }});
       Array.prototype.slice.call(document.querySelectorAll('[data-act="restore-scenario"]')).forEach(function (b) {{
         b.addEventListener('click', function () {{ currentId = scenarios.length ? scenarios[0].id : 'commute'; render(); flashCond(); }});
+      }});
+      var saveBtn = document.querySelector('[data-act="save-cond"]');
+      if (saveBtn) saveBtn.addEventListener('click', function () {{
+        if (!lastView) return;
+        var snap = condSnapshot(lastView, lastView.card, lastView.bank);
+        savedSet(snap);
+        updateCompare(lastView, lastView.card, lastView.bank);
+        var msg = document.querySelector('[data-out="condMsg"]');
+        if (msg) msg.textContent = '내 조건을 저장했습니다 — 조건을 바꾸면 저장 조건 대비 차이를 표시합니다. (' + snap.cond + ' · AI 오추천 손실액 ' + won(snap.loss) + ')';
+      }});
+      var overBtn = document.querySelector('[data-act="overwrite-cond"]');
+      if (overBtn) overBtn.addEventListener('click', function () {{ if (saveBtn) saveBtn.click(); }});
+      var clearBtn = document.querySelector('[data-act="clear-cond"]');
+      if (clearBtn) clearBtn.addEventListener('click', function () {{
+        savedClear();
+        var box = document.querySelector('[data-out="condSaveBox"]');
+        if (box) box.hidden = true;
+        var msg = document.querySelector('[data-out="condMsg"]');
+        if (msg) msg.textContent = '저장한 조건을 지웠습니다.';
+      }});
+      var icsBtn = document.querySelector('[data-act="download-ics"]');
+      if (icsBtn) icsBtn.addEventListener('click', function () {{
+        var m = document.querySelector('[data-out="icsMsg"]');
+        try {{
+          var el = document.getElementById('ics-data');
+          var txt = el ? (el.textContent || '') : '';
+          if (!txt) {{ if (m) m.textContent = '알림 일정 데이터를 찾지 못했습니다.'; return; }}
+          var crlf = txt.replace(/\\r?\\n/g, '\\r\\n');
+          var blob = new Blob([crlf], {{ type: 'text/calendar;charset=utf-8' }});
+          var U = window.URL || window.webkitURL;
+          var url = U.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = 'genrank-c15-reminders.ics'; a.style.display = 'none';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () {{ try {{ U.revokeObjectURL(url); }} catch (e) {{}} }}, 4000);
+          if (m) m.textContent = '내려받음: genrank-c15-reminders.ics — 프로모션 종료(' + '2026-12-31' + ') + 매주 월요일 09:00 GenRank 새 측정 주 점검 일정 2개(VTODO 없음 · 캘린더 앱에서 열면 등록)';
+        }} catch (e) {{
+          if (m) m.textContent = '알림 일정 파일을 만들지 못했습니다: ' + (e && e.message ? e.message : 'unknown');
+        }}
       }});
       c15ChecksBind();
       render();

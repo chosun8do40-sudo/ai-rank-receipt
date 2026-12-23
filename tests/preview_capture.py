@@ -205,7 +205,7 @@ def main() -> int:
             page.goto(base + "/", wait_until="networkidle")
             # v4 — 이번 주 변동 배너 · AI 오추천 손실액 영수증 · 12개월 곡선 SVG · 갈아타기 손익분기점 계산기
             check("20.7점 스윙" in page.locator(".week-banner").inner_text(), "home week-banner: 20.7점 스윙 문구 없음")
-            check("D-9" in page.locator(".week-banner").inner_text(), "home week-banner: D-9 없음")
+            check("D-8" in page.locator(".week-banner").inner_text(), "home week-banner: D-8 없음")
             check("+185,846원" in page.locator("[data-out=\"receiptLoss\"]").inner_text(), "home receiptLoss != +185,846원")
             check(page.locator("#loss-receipt svg.curve-svg polyline").count() == 2, "home receipt: 인라인 SVG 폴리라인 2개 아님")
             check("흑자 전환 1개월" in (page.locator("#loss-receipt svg.curve-svg").text_content() or ""), "home receipt svg: 흑자 전환 표시 없음")
@@ -246,7 +246,7 @@ def main() -> int:
                   f"home v5: 입력값 요약 형식이 예시와 다름: {cond0!r}")
             check("내 조건 기준 주간 변화" in rc_txt0 and "2026-51 → 2026-52 주간 변동" in rc_txt0 and "20.7점 스윙" in rc_txt0,
                   "home v5: 내 조건 기준 주간 변화 한 줄 없음")
-            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-9(2026-12-31 종료)" in rc_txt0,
+            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-8(2026-12-31 종료)" in rc_txt0,
                   "home v5: 다시 올 이유 한 줄 압축 문구 없음")
             check("단일 카드 계산기가 아니라" in rc_txt0, "home v5: 단일 카드 계산기 아님 강조 없음")
             v0 = ssg.wallet_view(site, ssg.MINI_SCENARIOS[0])
@@ -316,6 +316,107 @@ def main() -> int:
             faq_txt = page.locator("#faq").inner_text()
             check("AI 1위 적중률" in faq_txt and "토스뱅크 통장" in faq_txt and "케이뱅크 플러스박스" in faq_txt,
                   "home v6: FAQ 내용 누락")
+
+            # ── v8 — .receipt ledger 인라인 GenRank.com 링크 · 내 조건 저장·비교 · .ics 알림 내려받기 · 데이터 출처 분리 캡션 ──
+            page.evaluate("localStorage.clear()")
+            page.goto(base + "/", wait_until="networkidle")
+            card_top1 = next(c for c in site.cards if c["rank"] == 1)
+            bank_top1 = next(b for b in site.banks if b["rank"] == 1)
+            check(page.locator('[data-out="rcAiCardLink"]').get_attribute("href") == card_top1["genrank_url"],
+                  f"home v8: .receipt AI 카드 GenRank 링크 불일치 {page.locator('[data-out=\"rcAiCardLink\"]').get_attribute('href')!r}")
+            check(page.locator('[data-out="rcAiBankLink"]').get_attribute("href") == bank_top1["genrank_url"],
+                  "home v8: .receipt AI 은행 GenRank 링크 불일치")
+            check(page.locator('[data-out="rcBestCardLink"]').get_attribute("href") == best_card0["genrank_url"],
+                  "home v8: .receipt 이 조건 1위 카드 GenRank 링크 불일치")
+            check(page.locator('[data-out="rcBestBankLink"]').get_attribute("href") == best_bank0["genrank_url"],
+                  "home v8: .receipt 이 조건 1위 은행 GenRank 링크 불일치")
+            check(page.locator('#loss-receipt .receipt .ledger a[data-out="rcAiCardLink"]').count() == 1,
+                  "home v8: .receipt ledger 안 인라인 GenRank 링크가 아님")
+            page.click('[data-scenario="travel"]')
+            page.wait_for_timeout(150)
+            best_card_t2 = next(c for c in site.cards if c["slug"] == v_t["bestCardSlug"])
+            best_bank_t2 = next(b for b in site.banks if b["slug"] == v_t["bestBankSlug"])
+            check(page.locator('[data-out="rcBestCardLink"]').get_attribute("href") == best_card_t2["genrank_url"]
+                  and page.locator('[data-out="rcBestBankLink"]').get_attribute("href") == best_bank_t2["genrank_url"],
+                  "home v8: 칩 변경 후 .receipt 인라인 GenRank 링크 미갱신")
+            check(page.locator('#loss-receipt .receipt').inner_text().count("GenRank.com") >= 4,
+                  "home v8: .receipt 안 GenRank.com 인라인 링크 4개 미만")
+            page.click('[data-scenario="commute"]')
+            page.wait_for_timeout(150)
+            # 내 조건 저장·비교 (localStorage 스냅샷 → 변경 시 인라인 diff → 새로고침 유지 → 덮어쓰기/지우기)
+            check(not page.locator('[data-out="condSaveBox"]').is_visible(), "home v8: 저장 전 condSaveBox 가 보임")
+            page.click('[data-act="save-cond"]')
+            page.wait_for_timeout(150)
+            check(page.locator('[data-out="condSaveBox"]').is_visible(), "home v8: 저장 후 condSaveBox 안 보임")
+            cmp_same = page.locator('[data-out="condCompare"]').inner_text()
+            check("저장 조건과 지금 조건이 같습니다" in cmp_same and "185,846원" in cmp_same,
+                  f"home v8: 저장 직후 compare={cmp_same!r}")
+            saved_raw = page.evaluate("localStorage.getItem('genrank.c15.savedCondition.v1')")
+            saved = json.loads(saved_raw) if saved_raw else {}
+            check(saved.get("loss") == 185846 and saved.get("scenario") == "commute" and saved.get("bestTotal") == 560126,
+                  f"home v8: localStorage 스냅샷 {saved!r}")
+            page.click('[data-scenario="travel"]')
+            page.wait_for_timeout(150)
+            cmp_diff = page.locator('[data-out="condCompare"]').inner_text()
+            v_travel2 = ssg.wallet_view(site, next(x for x in ssg.MINI_SCENARIOS if x["id"] == "travel"))
+            expect_delta = ssg.signed_won(v_travel2["totalDiff"] - v0["totalDiff"])
+            check(cmp_diff.startswith("저장 조건 대비 " + expect_delta + "/년"), f"home v8: diff 문구={cmp_diff!r}")
+            check("AI 오추천 손실액 185,846원 → " in cmp_diff and "상황 자차 출퇴근 직장인 → 해외여행·직구 준비" in cmp_diff,
+                  f"home v8: diff 상세={cmp_diff!r}")
+            check("저장 시각" in page.locator('[data-out="condSavedAt"]').inner_text(), "home v8: 저장 시각 표시 없음")
+            page.locator('#loss-receipt .receipt .action-bar').screenshot(path=str(SHOT_DIR / "cond-save-desktop.png"))
+            page.reload(wait_until="networkidle")
+            page.wait_for_timeout(150)
+            check(page.locator('[data-out="condSaveBox"]').is_visible(),
+                  "home v8: 새로고침 후 저장 조건 비교가 유지되지 않음 (localStorage)")
+            cmp_reload = page.locator('[data-out="condCompare"]').inner_text()
+            check(cmp_reload.startswith("저장 조건 대비 " + expect_delta + "/년"), f"home v8: 새로고침 diff={cmp_reload!r}")
+            page.click('[data-act="overwrite-cond"]')
+            page.wait_for_timeout(150)
+            cmp_over = page.locator('[data-out="condCompare"]').inner_text()
+            check("저장 조건과 지금 조건이 같습니다" in cmp_over and ssg.won(v_travel2["totalDiff"]) in cmp_over,
+                  f"home v8: 덮어쓰기 후 compare={cmp_over!r}")
+            saved2 = json.loads(page.evaluate("localStorage.getItem('genrank.c15.savedCondition.v1')"))
+            check(saved2.get("scenario") == "travel" and saved2.get("loss") == round(v_travel2["totalDiff"]),
+                  f"home v8: 덮어쓰기 스냅샷 {saved2!r}")
+            page.click('[data-act="clear-cond"]')
+            page.wait_for_timeout(100)
+            check(not page.locator('[data-out="condSaveBox"]').is_visible(), "home v8: 지우기 후 condSaveBox 가 남음")
+            check(page.evaluate("localStorage.getItem('genrank.c15.savedCondition.v1')") is None,
+                  "home v8: 지우기 후 localStorage 남음")
+            check("지웠습니다" in page.locator('[data-out="condMsg"]').inner_text(), "home v8: 지우기 안내 없음")
+            # .ics 알림 일정 내려받기 (실제 파일 내용 검증)
+            with page.expect_download() as dl_info:
+                page.click('[data-act="download-ics"]')
+            dl_ics = dl_info.value
+            check(dl_ics.suggested_filename == "genrank-c15-reminders.ics", f"home v8: ics 파일명 {dl_ics.suggested_filename!r}")
+            ics_path = dl_ics.path()
+            ics_raw = Path(ics_path).read_bytes() if ics_path else b""
+            ics_txt = ics_raw.decode("utf-8")
+            check(ics_txt.startswith("BEGIN:VCALENDAR\r\n") and ics_txt.rstrip().endswith("END:VCALENDAR"),
+                  f"home v8: ics VCALENDAR 구조 오류 {ics_txt[:60]!r}")
+            for needle in ("VERSION:2.0", "PRODID:", "DTSTAMP:20261223T000000Z",
+                           "DTSTART;VALUE=DATE:20261231", "DTEND;VALUE=DATE:20270101",
+                           "SUMMARY:프로모션 종료", "DTSTART:20261228T000000Z", "DTEND:20261228T003000Z",
+                           "RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20270111T145959Z",
+                           "SUMMARY:GenRank 새 측정 주 점검", "BEGIN:VALARM", "TRIGGER:-P1D", "TRIGGER:PT0M",
+                           "https://chosun8do40-sudo.github.io/ai-rank-receipt/"):
+                check(needle in ics_txt, f"home v8: ics 내용 누락 {needle!r}")
+            check("\r\n" in ics_txt and "\r\n " in ics_txt, "home v8: ics CRLF/줄 접기 없음")
+            ics_msg = page.locator('[data-out="icsMsg"]').inner_text()
+            check("genrank-c15-reminders.ics" in ics_msg and "2026-12-31" in ics_msg, f"home v8: icsMsg={ics_msg!r}")
+            check(len(ics_raw) > 900, f"home v8: ics 파일이 너무 작음 ({len(ics_raw)}B)")
+            # 데이터 출처 분리 캡션 (홈 + /bias/)
+            api_map_txt = page.locator('#loss-receipt [data-api-map]').inner_text()
+            for needle in ("데이터 출처 분리", "data/genrank_snapshot.json", "data/terms_official.json",
+                           "rankings.rankings[].rank", "citations.domains[].domain", "week_start 2026-12-20",
+                           "previous_week 2026-12-13", "scripts/calc.py", "verified_on 2026-12-22",
+                           "순위·점수·질문·인용·측정 주는 GenRank API v2 응답"):
+                check(needle in api_map_txt, f"home v8: api-map 문구 누락 {needle!r}")
+            page.goto(base + "/bias/", wait_until="networkidle")
+            check(page.locator('#ai-audit [data-api-map]').count() == 1, "bias v8: 데이터 출처 분리 캡션 없음")
+            page.evaluate("localStorage.clear()")
+            page.goto(base + "/", wait_until="networkidle")
 
             # ── v5 — ?empty=1 빈 입력 상태 데모 (홈·카드·은행) ──
             page.goto(base + "/?empty=1", wait_until="networkidle")
@@ -592,6 +693,20 @@ def main() -> int:
             overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             if overflow > 1:
                 failures.append(f"mobile home(after chip): 가로 넘침 {overflow}px")
+            # v8: 모바일에서도 저장·비교 박스와 .ics 버튼이 넘침 없이 동작
+            mpage.evaluate("localStorage.clear()")
+            mpage.reload(wait_until="networkidle")
+            mpage.click('[data-act="save-cond"]')
+            mpage.wait_for_timeout(150)
+            mpage.click('[data-scenario="firstcard"]')
+            mpage.wait_for_timeout(150)
+            check(mpage.locator('[data-out="condSaveBox"]').is_visible()
+                  and "저장 조건 대비 " in mpage.locator('[data-out="condCompare"]').inner_text(),
+                  "mobile home v8: 저장 조건 비교가 보이지 않음")
+            check(mpage.locator('[data-act="download-ics"]').is_visible(), "mobile home v8: .ics 버튼 안 보임")
+            overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+            if overflow > 1:
+                failures.append(f"mobile home(after cond save): 가로 넘침 {overflow}px")
             mpage.evaluate("localStorage.clear()")
             mctx.close()
             browser.close()

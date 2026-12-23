@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-22T14:43:38+09:00",
+ "measured_at": "2026-12-23T13:57:57+09:00",
  "browser": "Playwright Chromium headless 160.0.8195.19",
  "viewports": {
   "desktop": 1280,
@@ -38,7 +38,7 @@
    "display": "block",
    "rect": {
     "w": 1280,
-    "h": 11820
+    "h": 12982
    },
    "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
   },
@@ -82,7 +82,7 @@
    "display": "block",
    "rect": {
     "w": 780,
-    "h": 2074
+    "h": 2232
    },
    "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
   },
@@ -110,6 +110,28 @@
   },
   {
    "page": "/",
+   "label": "저장·비교 버튼 .btn--secondary.btn--sm",
+   "selector": "[data-act=\"save-cond\"]",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "14px",
+   "fontWeight": "700",
+   "lineHeight": "17.5px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "10 14 10 14",
+   "borderRadius": "0px",
+   "minHeight": "44",
+   "display": "flex",
+   "rect": {
+    "w": 162,
+    "h": 44
+   },
+   "textSample": "4내 조건 저장·비교"
+  },
+  {
+   "page": "/",
    "label": "상황 칩 .chip",
    "selector": ".chip--situation",
    "viewport": "desktop",
@@ -129,6 +151,50 @@
     "h": 52
    },
    "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
+  },
+  {
+   "page": "/",
+   "label": "실행 액션 바 .action-bar--steps",
+   "selector": ".action-bar--steps",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(250, 249, 246)",
+   "padding": "14 16 14 16",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 708,
+    "h": 376
+   },
+   "textSample": "지금 할 일 3단계 + 알림·비교 — 이 영수증 안에서 바로 이어서 주소에 내 조건이 저장됩니다 — 즐겨찾기"
+  },
+  {
+   "page": "/",
+   "label": "데이터 출처 캡션 .api-map",
+   "selector": ".api-map",
+   "viewport": "desktop",
+   "width": 1280,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "12.5px",
+   "fontWeight": "400",
+   "lineHeight": "19.375px",
+   "color": "rgb(68, 64, 60)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "10 12 10 12",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 780,
+    "h": 285
+   },
+   "textSample": "데이터 출처 분리 — GenRank API v2 응답 스냅샷(data/genrank_snapshot.json"
   },
   {
    "page": "/",
@@ -214,7 +280,7 @@
    "display": "block",
    "rect": {
     "w": 390,
-    "h": 18155
+    "h": 19932
    },
    "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
   },
@@ -258,7 +324,7 @@
    "display": "block",
    "rect": {
     "w": 358,
-    "h": 3136
+    "h": 3365
    },
    "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
   },
@@ -286,6 +352,28 @@
   },
   {
    "page": "/",
+   "label": "저장·비교 버튼 .btn--secondary.btn--sm",
+   "selector": "[data-act=\"save-cond\"]",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "14px",
+   "fontWeight": "700",
+   "lineHeight": "17.5px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "10 14 10 14",
+   "borderRadius": "0px",
+   "minHeight": "44",
+   "display": "flex",
+   "rect": {
+    "w": 292,
+    "h": 44
+   },
+   "textSample": "4내 조건 저장·비교"
+  },
+  {
+   "page": "/",
    "label": "상황 칩 .chip",
    "selector": ".chip--situation",
    "viewport": "mobile",
@@ -305,6 +393,50 @@
     "h": 48
    },
    "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
+  },
+  {
+   "page": "/",
+   "label": "실행 액션 바 .action-bar--steps",
+   "selector": ".action-bar--steps",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "lineHeight": "25.92px",
+   "color": "rgb(28, 25, 23)",
+   "backgroundColor": "rgb(250, 249, 246)",
+   "padding": "14 16 14 16",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 326,
+    "h": 606
+   },
+   "textSample": "지금 할 일 3단계 + 알림·비교 — 이 영수증 안에서 바로 이어서 주소에 내 조건이 저장됩니다 — 즐겨찾기"
+  },
+  {
+   "page": "/",
+   "label": "데이터 출처 캡션 .api-map",
+   "selector": ".api-map",
+   "viewport": "mobile",
+   "width": 390,
+   "fontFamily": "\"Noto Sans KR\", \"Noto Sans CJK KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Nanum Gothic\", system-ui, -apple-system, sans-serif",
+   "fontSize": "12px",
+   "fontWeight": "400",
+   "lineHeight": "18.6px",
+   "color": "rgb(68, 64, 60)",
+   "backgroundColor": "rgb(255, 255, 255)",
+   "padding": "8 10 8 10",
+   "borderRadius": "0px",
+   "minHeight": "0",
+   "display": "block",
+   "rect": {
+    "w": 358,
+    "h": 553
+   },
+   "textSample": "데이터 출처 분리 — GenRank API v2 응답 스냅샷(data/genrank_snapshot.json"
   },
   {
    "page": "/",
