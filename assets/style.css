@@ -431,6 +431,26 @@ details.assumptions li { margin-bottom: 4px; }
   .audit-slim .audit-line { font-size: 13px; }
 }
 
+/* ── v8: 내 조건 저장·비교 · .ics 알림 일정 · API/약관 출처 분리 캡션 ── */
+.steps-sub { margin: 6px 0 0; line-height: 1.5; }
+.steps-sub strong { color: var(--ink); }
+.cond-save { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--ink); background: var(--white); }
+.cond-compare { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+.cond-save-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.cond-saved-at { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.gr-inline { margin-left: 2px; color: var(--forest); text-decoration: underline; white-space: nowrap; }
+.api-map { margin: 12px 0 0; padding: 10px 12px; border: 1px dashed var(--ink); background: var(--white); font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.api-map-title { margin: 0 0 4px; color: var(--ink); }
+.api-map-list { margin: 0 0 4px; padding-left: 18px; }
+.api-map-list li { margin: 0 0 3px; }
+.api-map-foot { margin: 0; }
+.api-map code { font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .api-map { font-size: 12px; padding: 8px 10px; }
+  .cond-compare { font-size: 12.5px; }
+  .cond-save-actions .btn { flex: 1 1 calc(50% - 3px); }
+}
+
 /* ── AI 1위 적중 성적표 / AI 맹점 지수 (v6) ─────────────── */
 .audit-matrix { margin-top: 18px; }
 .audit-summary { margin: 0 0 8px; font-size: 14px; line-height: 1.55; color: var(--ink); }
