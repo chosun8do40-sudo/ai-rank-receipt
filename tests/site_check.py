@@ -353,7 +353,7 @@ def main() -> int:
                    'id="citation-trace"', 'id="questions"', 'data-ck-group="shinhan-deep-oil"',
                    'data-print-receipt', 'data-out="loadErr"', 'data-act="copy-link"', 'data-act="print"',
                    'data-out="loadErrMsg"', 'window.__c15fail',
-                   'class="week-banner"', '이번 주 변동', '20.7점 스윙', 'D-8',
+                   'class="week-banner"', '이번 주 변동', '20.7점 스윙', 'D-7',
                    'AI 오추천 손실액 영수증', 'data-receipt', 'AI 오추천 손실액', 'data-out="receiptLoss"',
                    '12개월 누적 순이익 곡선', '<svg', 'polyline', 'curve-table', '흑자 전환',
                    '1개월째부터 흑자 전환', '+185,846원', '560,126원', '374,280원',
@@ -361,7 +361,7 @@ def main() -> int:
                    'data-sw-chart', 'data-sw-table', 'id="switch"', 'AI vs 내 지갑 역전 시뮬레이터'):
         if needle not in home_html:
             failures.append(f"index.html: 필수 요소 누락 '{needle}'")
-    for needle in ('카드·파킹통장을 새로 고르기 직전', 'AI 1위 조합을 그대로 썼을 때 1년에 얼마 손해인지 1초 만에 영수증으로 확인하세요', '통합 지갑 검산',
+    for needle in ('신규 카드·파킹통장을 발급받기 직전 밤', 'AI 1위 조합과 내 조건 1위의 12개월 통합 손익·갈아타기 시점을 영수증 한 장으로 확인하세요', '통합 지갑 검산',
                    'class="verdict"', 'class="reason"', 'class="cite-contrast"', 'class="cite-guide"',
                    '이 페이지에서 확인할 것', 'cite-urls', 'cite-src'):
         if needle not in home_html:
@@ -373,23 +373,39 @@ def main() -> int:
                    'class="step-no">1<', 'class="step-no">2<', 'class="step-no">3<',
                    '내 조건 링크 복사', '1위 상품 공식 안내 확인 →', '우대·전월실적 체크리스트', '영수증 인쇄',
                    '내 조건 기준 주간 변화', '주간 변동: 은행 1위 역전', '20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨',
-                   '매주 월요일 새 측정 주 갱신', '프로모션 D-8(2026-12-31 종료)',
+                   '매주 월요일 새 측정 주 갱신', '프로모션 D-7(2026-12-31 종료)',
                    '단일 카드 계산기가 아니라', '통합 지갑 12개월 누적 순이익 곡선',
                    'class="brand-proof"', '12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측',
                    '?empty=1', '?slow=1', '빈 입력 상태 데모(?empty=1)', 'data-ck="bank:'):
         if needle not in home_html:
             failures.append(f"index.html: v5 필수 요소 누락 '{needle}'")
-    # v7/v10 — 홈 `.receipt` 바로 아래 초슬림 2줄 요약 박스 (v6 4행 표는 /bias/#ai-audit 로 분리)
+    # v7/v10/v11 — 홈 `.receipt` 바로 아래 초슬림 2줄 요약 박스 (v6 4행 표는 /bias/#ai-audit 로 분리)
     for needle in ('id="ai-audit"', 'data-ai-audit', 'class="paper audit-slim"', 'AI 1위 적중 성적표',
                    'AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%) · AI 맹점 지수 1.17계단',
-                   '과대평가 1위 토스뱅크 통장(+2.50)', '저평가 숨은 1위 케이뱅크 플러스박스(−3.75)',
-                   '4개 프로필 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)',
+                   '토스뱅크 통장</a> +2.50 과대평가', '케이뱅크 플러스박스</a> −3.75 숨은 1위',
+                   '평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)',
                    'href="bias/#ai-audit">상세 표 보기</a>',
                    'id="faq"', '자주 묻는 질문 — AI 1위 적중 성적표', 'class="faq-list"',
                    'docs/route-map.md</code> — 32 URL HTTP 200 실측표'):
         if needle not in home_html:
             failures.append(f"index.html: v10 필수 요소 누락 '{needle}'")
-    # v10 — 적중 요약 박스에 출처 GenRank.com 인라인 링크 · v9 진단/순수 API 블록 미포함
+    # v11 — 영수증 헤더 옆 주간 트리거 스트립 · 차별점 한 줄 · 데이터 옆 인라인 GenRank 링크
+    for needle in ('data-receipt-strip', '측정 주 2026-12-20', '다음 갱신', '12/28(월) 09:00 KST',
+                   '프로모션 D-7', '2026-12-31 종료', 'data-act="download-ics-top"', '알림 .ics 받기',
+                   'data-diff-line', '단일 카드 계산기와 다른 점', 'AI 1위 적중 성적표 16.7% (2/12)',
+                   'ai_audit()</code> 실측', 'class="brand-gr"', 'class="brand-main"',
+                   'class="score" href="https://www.genrank.com/ko-kr/e/',
+                   'class="gr-name"', 'class="trace-src small"'):
+        if needle not in home_html:
+            failures.append(f"index.html: v11 필수 요소 누락 '{needle}'")
+    for slug in ("toss-bank", "k-bank"):
+        it = next(x for x in site.cards + site.banks if x["slug"] == slug)
+        if ssg.e(it["genrank_url"]) not in home_html:
+            failures.append(f"index.html: v11 적중 요약 상품 링크 누락 {slug}")
+    if home_html.count('class="brand-gr"') != 12:
+        failures.append(f"index.html: 브랜드 12개 GenRank.com 개별 링크 {home_html.count('class=\"brand-gr\"')}개 (12 기대)")
+    if home_html.count('class="score" href="https://www.genrank.com/ko-kr/e/') != 12:
+        failures.append("index.html: Top 6 점수 옆 GenRank.com 링크 12개가 아님")
     aud_el = LH.fromstring(home_html).xpath('.//div[@data-ai-audit]')
     if not aud_el:
         failures.append("index.html: data-ai-audit 블록 없음")
@@ -518,16 +534,22 @@ def main() -> int:
                    'data-out="officialLink"', 'data-ck="card:', 'data-action-bar="card"', 'data-gap',
                    'data-print-receipt', 'data-out="loadErr"', 'Calculator.parseCardQuery',
                    'Calculator.buildCardQuery', 'history.replaceState', 'data-out="restoreMsg"',
-                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1'):
+                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1',
+                   'class="rank" href="https://www.genrank.com/ko-kr/e/', 'title="GenRank.com에서 '):
         if needle not in card_html:
             failures.append(f"card/index.html: 필수 요소 누락 '{needle}'")
     for needle in ('data-out="empty"', 'data-out="protect"', 'data-act="copy-link"', 'data-act="print"',
                    'data-out="officialLink"', 'data-ck="bank:', 'data-action-bar="bank"', 'data-gap',
                    'data-print-receipt', 'data-out="loadErr"', 'Calculator.parseBankQuery',
                    'Calculator.buildBankQuery', 'history.replaceState', 'data-out="restoreMsg"',
-                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1'):
+                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1',
+                   'class="rank" href="https://www.genrank.com/ko-kr/e/', 'title="GenRank.com에서 '):
         if needle not in bank_html:
             failures.append(f"bank/index.html: 필수 요소 누락 '{needle}'")
+    if card_html.count('GenRank <a href="https://www.genrank.com/ko-kr/e/') < 6:
+        failures.append("card/index.html: 결과 6개 행 GenRank 점수 인라인 링크 누락")
+    if bank_html.count('GenRank <a href="https://www.genrank.com/ko-kr/e/') < 6:
+        failures.append("bank/index.html: 결과 6개 행 GenRank 점수 인라인 링크 누락")
     for needle in ('?slow=1 지연 테스트 데모', 'window.__c15ready = true'):
         if needle not in card_html or needle not in bank_html or needle not in home_html:
             failures.append(f"전 페이지 지연·복구 요소 누락 '{needle}'")
@@ -585,13 +607,17 @@ def main() -> int:
                    "예외·오류·빈 상태 처리 검증 결과", "예금자보호", "스크립트 지연", "타임아웃", "기존 스냅샷",
                    "2.0배", "2.1배", "카카오뱅크", "토스뱅크",
                    "AI 오추천 손실액 영수증", "Quickstart", "빠른 실행", "getComputedStyle",
-                   "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-8", "인라인 SVG",
+                   "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-7", "인라인 SVG",
                    "지금 할 일 3단계", "receiptCond", "?empty=1", "?slow=1", "빈 입력 상태 데모(?empty=1)",
                    "단일 카드 계산기가 아니라", "12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측",
-                   "top **820px**", "v5",
+                   "top **820px**", "top **859px**", "v5",
                    "v6", "v7", "v8", "v10", "AI 1위 적중 성적표", "AI 맹점 지수", "카드 2/4", "파킹통장 0/4", "통합 지갑 0/4",
                    "12칸 중 2칸 = 16.7%", "4개 프로필 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)",
-                   "여는 순간", "1초 만에 영수증으로 확인하세요", "GenRank.com 인라인 링크", "26행", "13요소",
+                   "여는 순간", "신규 카드·파킹통장을 발급받기 직전 밤", "영수증 한 장으로 확인하세요", "GenRank.com 인라인 링크", "26행", "13요소",
+                   "data-receipt-strip", "다음 갱신 12/28(월) 09:00 KST", "프로모션 D-7", "data-act=\"download-ics-top\"",
+                   "data-diff-line", "단일 카드 계산기와 다른 점", "AI 1위 적중 성적표 16.7% (2/12)",
+                   "GenRank.com 딥링크 매핑", "data-genrank-links", "brand-gr", "gr-name",
+                   "1636–1642행", "3303–3307행", "3712–3716행", "713–731행", "2071–2072행", "3372–3373행", "3780–3781행",
                    "100,439원", "401,757원", "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
                    "FAQPage", "Dataset", "docs/route-map.md",
                    "모바일(390px) · 데스크톱(1280px) 디자인 실측표", "팔레트 HEX", "WCAG 명암비",
@@ -601,7 +627,7 @@ def main() -> int:
                    "categories[slug].rankings.rankings[].rank·score·previous_rank",
                    "citations.domains[].domain·responses·urls[]", "data/genrank_snapshot.json", "data/terms_official.json",
                    "내 조건 저장·비교", "알림 일정(.ics) 내려받기", "저장 조건 대비",
-                   "페이지별 SEO 생성 코드", "head()", "og_image_rel_path()", "468–500행", "483행", "492행", "1307행", "2999행", "3422행", "2535행", "3825행",
+                   "페이지별 SEO 생성 코드", "head()", "og_image_rel_path()", "489–526행", "504행", "505행", "507행", "513행", "476행", "1428행", "3172행", "3595행", "2688행", "3998행",
                    "고유 title 17개", "페이지별 og:image 16장"):
         if needle not in readme:
             failures.append(f"README.md: '{needle}' 누락")
@@ -642,9 +668,31 @@ def main() -> int:
                        "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
                        "AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4", "평균 연 100,439원",
                        'data-export="csv-audit"', "AI 맹점 갭 표 CSV (12상품)",
+                       'id="genrank-links"', 'data-genrank-links', 'GenRank.com 딥링크 매핑',
+                       'GET /api/v2/categories/services-financial-creditcards/rankings',
+                       'GET /api/v2/categories/services-financial-creditcards/questions',
+                       'GET /api/v2/categories/services-financial-creditcards/citations',
+                       'GET /api/v2/categories/services-financial-banks/citations', 'GET /api/v2/runs',
+                       'class="data-table links-table"', '2026-52 신용카드 에디션', '브랜드 12개 개별 공개 페이지',
+                       'class="stat-src small"', 'class="gr-name"',
                        'data-api-map', "데이터 출처 분리", "data/genrank_snapshot.json", "data/terms_official.json"):
             if needle not in bias_html:
                 failures.append(f"bias/index.html: 필수 요소·문구 누락 '{needle}'")
+        lk_el = LH.fromstring(bias_html).xpath('.//div[@data-genrank-links]')
+        if lk_el:
+            lk_rows = lk_el[0].xpath('.//table/tbody/tr')
+            if len(lk_rows) != 7:
+                failures.append(f"bias: 딥링크 매핑 표 행 {len(lk_rows)}개 (7 기대)")
+            lk_links = lk_el[0].xpath('.//a/@href')
+            if sum(1 for h in lk_links if '/ko-kr/e/' in h) != 12:
+                failures.append("bias: 딥링크 매핑 표 브랜드 12개 링크 아님")
+            for needle_part in ('/ko-kr/c/services-financial-creditcards', '/ko-kr/c/services-financial-banks',
+                                '/ko-kr/w/2026-52/c/services-financial-creditcards', '/ko-kr/w/2026-52/c/services-financial-banks',
+                                '/ko-kr/w/2026-51/c/', '/ko-kr/q/'):
+                if not any(needle_part in h for h in lk_links):
+                    failures.append(f"bias: 딥링크 매핑 표에 {needle_part} 링크 없음")
+        else:
+            failures.append("bias: data-genrank-links 블록 없음")
         q_links = set(re.findall(r'https://www\.genrank\.com/ko-kr/q/[^"]+', bias_html))
         if len(q_links) < 19:
             failures.append(f"bias/index.html: 질문 개별 링크 {len(q_links)}개 (19 기대)")
@@ -747,7 +795,7 @@ def main() -> int:
             og_url = ssg.SITE_URL + "/" + ssg.og_image_rel_path(p)
             if og_url not in rm_txt:
                 failures.append(f"route-map.md: og:image URL 누락 {og_url}")
-        for needle in ("HTTP 200", "curl", "2026-12-23"):
+        for needle in ("HTTP 200", "curl", "2026-12-24"):
             if needle not in rm_txt:
                 failures.append(f"route-map.md: '{needle}' 누락")
 

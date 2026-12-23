@@ -62,7 +62,7 @@ GENRANK_BASE = "https://www.genrank.com"
 SITE_NAME = "AI 오추천 손실액 영수증"
 SITE_TAGLINE = "AI vs 내 지갑 역전 시뮬레이터"
 PROMO_END = "2026-12-31"
-BUILD_DATE = "2026-12-23"  # v8 빌드 기준일 — 프로모션 D-day·.ics 알림 일정 기준
+BUILD_DATE = "2026-12-24"  # v11 빌드 기준일 — 프로모션 D-day·.ics 알림 일정 기준
 CATEGORY_KEYS = ["services-financial-creditcards", "services-financial-banks"]
 CATEGORY_LABEL = {"services-financial-creditcards": "신용카드", "services-financial-banks": "은행 및 뱅킹"}
 CATEGORY_SHORT = {"services-financial-creditcards": "신용카드", "services-financial-banks": "은행·뱅킹"}
@@ -206,6 +206,27 @@ def ext_link(url: str, text: str, cls: str | None = None) -> str:
     return f'<a href="{e(url)}"{cls_attr} target="_blank" rel="noopener">{e(text)}</a>'
 
 
+def genrank_slug_url(site: "Site", slug: str) -> str:
+    """로컬 상품 slug → 해당 상품의 GenRank.com 공개 브랜드 페이지 URL."""
+    for it in site.cards + site.banks:
+        if it["slug"] == slug:
+            return it["genrank_url"]
+    return genrank_category_url("services-financial-creditcards")
+
+
+def gr_name_link(url: str, text: str) -> str:
+    """v11: 데이터 옆에 붙는 항목별 GenRank.com 인라인 링크 — 이름 자체가 링크다."""
+    return f'<a class="gr-name" href="{e(url)}" target="_blank" rel="noopener" title="GenRank.com에서 보기">{e(text)}</a>'
+
+
+def genrank_domain_link(row: dict) -> str:
+    """인용 도메인 행 → AI가 실제로 인용한 첫 페이지 URL (없으면 도메인 이름만)."""
+    urls = row.get("urls") or []
+    if urls:
+        return f'<a class="gr-name" href="{e(urls[0]["url"])}" target="_blank" rel="noopener">{e(row["domain"])}</a>'
+    return e(row["domain"])
+
+
 # ────────────────────────────── 데이터 ──────────────────────────────
 
 class Site:
@@ -323,7 +344,7 @@ def _top_benefit_line(result: dict) -> dict:
 
 # ────────────────────────────── 레이아웃 ──────────────────────────────
 
-CSS_VER = "2026-12-23b"
+CSS_VER = "2026-12-24a"
 
 
 def switch_chart_svg(plan: dict) -> str:
@@ -832,7 +853,9 @@ def cite_key() -> str:
 
 
 def cite_ledger_rows(cm: dict, name: str) -> str:
-    off_names = " · ".join(f'{r["domain"]}({r["responses"]})' for r in cm["official_domains"]) or "없음"
+    off_names = " · ".join(f'{genrank_domain_link(r)}({r["responses"]})' for r in cm["official_domains"]) or "없음"
+    naver_rows = [r for r in cm["rows"] if r["bucket"] == "naver"][:2]
+    naver_names = " · ".join(f'{genrank_domain_link(r)}({r["responses"]})' for r in naver_rows) or "없음"
     return f"""
 <dl class="ledger">
   <div class="row"><dt>AI 응답 수 (질문 {cm['asked'] // max(cm['models'], 1)}개 × 모델 {cm['models']}개)</dt><dd class="num">{cm['asked']}개</dd></div>
@@ -841,7 +864,8 @@ def cite_ledger_rows(cm: dict, name: str) -> str:
   <div class="row row--total"><dt>공식 금융사 사이트 인용</dt><dd class="num">{cm['official']}건 · {pct(cm['official'], cm['total'])}</dd></div>
   <div class="row"><dt>네이버 블로그·카페 인용</dt><dd class="num">{cm['naver']}건 · {pct(cm['naver'], cm['total'])}</dd></div>
   <div class="row"><dt>그 외 비교 서비스·커뮤니티·언론·포털 등</dt><dd class="num">{cm['other']}건 · {pct(cm['other'], cm['total'])}</dd></div>
-  <div class="row row--sub"><dt>공식 금융사 도메인</dt><dd class="num">{e(off_names)}</dd></div>
+  <div class="row row--sub"><dt>공식 금융사 도메인 (인용 원문 링크)</dt><dd class="num">{off_names}</dd></div>
+  <div class="row row--sub"><dt>네이버 블로그·카페 도메인 (인용 원문 링크)</dt><dd class="num">{naver_names}</dd></div>
 </dl>"""
 
 
@@ -1018,11 +1042,12 @@ def audit_facts(site: "Site", audit: dict, c_cite: dict, b_cite: dict) -> dict:
 
 
 def audit_slim_html(site: "Site", audit: dict, facts: dict, prefix: str = "") -> str:
-    """v7/v10: 홈 `.receipt` 바로 아래 초슬림 2줄 요약 박스 — 첫 화면 밀도는 v5처럼 가볍게.
+    """v7/v10/v11: 홈 `.receipt` 바로 아래 초슬림 2줄 요약 박스 — 첫 화면 밀도는 v5처럼 가볍게.
 
     v10: `scripts/calc.py` `ai_audit()` 실측값을 그대로 적는다 — AI 1위 적중률(12칸 중 2칸)·
     AI 맹점 지수·과대평가/숨은 1위 TOP 1·4개 프로필 평균 연 손실(합계·최대).
-    출처 GenRank.com 링크와 /bias/#ai-audit 상세 표 링크를 인라인으로 단다.
+    v11: 머리말에 신용카드·은행 카테고리 링크를 각각 달고, 2줄의 과대평가·숨은 1위 상품 이름을
+    각 상품의 GenRank.com 브랜드 페이지로 인라인 링크한다(데이터 옆 항목별 링크).
     상세 4프로필 매트릭스·12개 상품 갭 표는 /bias/#ai-audit 로 분리한다.
     """
     n = audit["n"]
@@ -1033,16 +1058,19 @@ def audit_slim_html(site: "Site", audit: dict, facts: dict, prefix: str = "") ->
         f"AI 1위 적중률: 카드 {hits['card']}/{n} · 파킹통장 {hits['bank']}/{n} · 통합 지갑 {hits['wallet']}/{n} "
         f"({hr['cellsTotal']}칸 중 {hr['cellsHit']}칸 = {hr['overall']}%) · AI 맹점 지수 {audit['blindSpot']['overall']:.2f}계단"
     )
+    over_u = genrank_slug_url(site, over["slug"])
+    under_u = genrank_slug_url(site, under["slug"])
     line2 = (
-        f"과대평가 1위 {over['name']}({signed_gap(over['gap'])}) · "
-        f"저평가 숨은 1위 {under['name']}({signed_gap(under['gap'])}) · "
-        f"4개 프로필 평균 연 손실 {won(loss['avg'])} (합계 {won(loss['total'])} · 최대 {won(loss['max'])})"
+        f"{gr_name_link(over_u, over['name'])} {signed_gap(over['gap'])} 과대평가 · "
+        f"{gr_name_link(under_u, under['name'])} {signed_gap(under['gap'])} 숨은 1위 · "
+        f"평균 연 손실 {won(loss['avg'])} (합계 {won(loss['total'])} · 최대 {won(loss['max'])})"
     )
     src_url = genrank_category_url("services-financial-creditcards")
+    bank_url = genrank_category_url("services-financial-banks")
     return f"""<div class="paper audit-slim" id="ai-audit" data-ai-audit>
-  <div class="paper-head"><span>AI 1위 적중 성적표 — 4개 프로필 × 공식 약관 실측</span><span>측정 주 {e(site.week)} · 출처: <a href="{e(src_url)}" target="_blank" rel="noopener">GenRank.com</a></span></div>
+  <div class="paper-head"><span>AI 1위 적중 성적표 — 4개 프로필 × 공식 약관 실측</span><span>측정 주 {e(site.week)} · 출처: <a href="{e(src_url)}" target="_blank" rel="noopener">GenRank.com</a> <a href="{e(src_url)}" target="_blank" rel="noopener">신용카드</a> · <a href="{e(bank_url)}" target="_blank" rel="noopener">은행</a></span></div>
   <p class="audit-line audit-line--hit"><strong>{e(line1)}</strong></p>
-  <p class="audit-line">{e(line2)} → <a href="{prefix}bias/#ai-audit">상세 표 보기</a></p>
+  <p class="audit-line">{line2} → <a href="{prefix}bias/#ai-audit">상세 표 보기</a></p>
 </div>"""
 
 
@@ -1051,12 +1079,16 @@ def bias_audit_section(site: "Site", audit: dict, facts: dict, prefix: str = "..
     n = audit["n"]
     prof_rows = []
     for p in audit["profiles"]:
+        ai_c_u = genrank_slug_url(site, p["aiCardSlug"])
+        best_c_u = genrank_slug_url(site, p["bestCardSlug"])
+        ai_b_u = genrank_slug_url(site, p["aiBankSlug"])
+        best_b_u = genrank_slug_url(site, p["bestBankSlug"])
         prof_rows.append(
             "<tr>"
             f'<th scope="row">{e(p["label"])}<span class="cell-sub">{e(p["detail"])}</span></th>'
-            f'<td>{e(p["aiCardName"])} ({won(p["aiCardNet"])}) → <strong>{e(p["bestCardName"])}</strong> ({won(p["bestCardNet"])})'
+            f'<td>{gr_name_link(ai_c_u, p["aiCardName"])} ({won(p["aiCardNet"])}) → <strong>{gr_name_link(best_c_u, p["bestCardName"])}</strong> ({won(p["bestCardNet"])})'
             f'<span class="cell-sub">AI 1위 대비 {signed_won(p["cardDiff"])} · {"일치" if p["cardHit"] else "불일치"}</span></td>'
-            f'<td>{e(p["aiBankName"])} ({won(p["aiBankNet"])}) → <strong>{e(p["bestBankName"])}</strong> ({won(p["bestBankNet"])})'
+            f'<td>{gr_name_link(ai_b_u, p["aiBankName"])} ({won(p["aiBankNet"])}) → <strong>{gr_name_link(best_b_u, p["bestBankName"])}</strong> ({won(p["bestBankNet"])})'
             f'<span class="cell-sub">AI 1위 대비 {signed_won(p["bankDiff"])} · {"일치" if p["bankHit"] else "불일치"}</span></td>'
             f'<td class="num">{won(p["aiTotal"])}</td>'
             f'<td class="num">{won(p["bestTotal"])}</td>'
@@ -1081,12 +1113,14 @@ def bias_audit_section(site: "Site", audit: dict, facts: dict, prefix: str = "..
         else:
             verdict = "일치"
         cells = "".join(f'<td class="num">{r}위</td>' for r in p["condRanks"])
+        prod_url = genrank_slug_url(site, p["slug"])
         prod_rows.append(
             "<tr>"
             f'<td>{verdict}</td>'
             f'<td><a href="{prefix}brands/{e(p["slug"])}/">{e(p["name"])}</a>'
+            f' <a class="small gr-inline" href="{e(prod_url)}" target="_blank" rel="noopener" title="GenRank.com에서 {e(p["name"])} 보기">GenRank.com</a>'
             f'<span class="cell-sub">{"신용카드" if p["kind"] == "card" else "은행·파킹통장"} · 4개 프로필 중 {p["bestCount"]}개에서 실제 1위</span></td>'
-            f'<td class="num">{p["aiRank"]}위</td>{cells}'
+            f'<td class="num"><a href="{e(prod_url)}" target="_blank" rel="noopener" title="GenRank.com {e(p["name"])}">{p["aiRank"]}위</a></td>{cells}'
             f'<td class="num">{p["avgRank"]:.2f}위</td>'
             f'<td class="num"><strong>{signed_gap(p["gap"])}계단</strong></td>'
             f'<td class="num">{p["absGap"]:.2f}</td>'
@@ -1100,11 +1134,13 @@ def bias_audit_section(site: "Site", audit: dict, facts: dict, prefix: str = "..
         f"AI 맹점 지수 = 12개 상품 각각 |AI 순위 − 4개 프로필 평균 실제 순위|의 평균(계단). 0이면 완전 일치, 5가 최대. "
         f"실측 {audit['blindSpot']['overall']:.2f}계단(카드 {audit['blindSpot']['card']:.2f} · 은행 {audit['blindSpot']['bank']:.2f})."
     )
+    c_cat = genrank_category_url("services-financial-creditcards")
+    b_cat = genrank_category_url("services-financial-banks")
     return f"""<section class="section" id="ai-audit">
   <div class="wrap">
     <div class="section-head">
       <h2>AI 1위 적중 성적표 — 4개 생활 프로필 실측 &amp; 12개 상품 AI 맹점 갭</h2>
-      <span class="src">공식 약관 확인일 {e(site.verified_on)} · 측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com + 공식 약관</span>
+      <span class="src">공식 약관 확인일 {e(site.verified_on)} · 측정 주 <strong>{e(site.week)}</strong> · 출처: <a href="{e(c_cat)}" target="_blank" rel="noopener">GenRank.com 신용카드</a> · <a href="{e(b_cat)}" target="_blank" rel="noopener">은행</a></span>
     </div>
     <p class="audit-summary"><strong>{e(facts['hitLine'])}</strong> · {e(facts['blindLine'])}</p>
     <p class="audit-combined"><strong>한 줄 결론:</strong> {e(facts['combined'])}</p>
@@ -1133,7 +1169,7 @@ def bias_audit_section(site: "Site", audit: dict, facts: dict, prefix: str = "..
       <div class="row"><dt>계산 방식</dt><dd><code>scripts/calc.py</code>의 <code>ai_audit()</code>가 프로필별 <code>calc_cards()</code>·<code>calc_banks()</code> 결과(공식 약관 확인일 {e(site.verified_on)} · GenRank 측정 주 {e(site.week)})를 그대로 비교합니다. 프로필 입력값은 <a href="{prefix}#loss-receipt">표지 영수증</a>의 상황 칩 4종과 같습니다.</dd></div>
       <div class="row"><dt>한계</dt><dd>프로필 2(해외여행·직구 준비)와 4(사회초년생 첫 카드)는 주유 지출이 0이고, 프로필 1(자차 출퇴근)과 3(목돈 파킹 대기)은 카드·파킹통장 입력이 같아 결과가 같습니다. 이는 실제 생활 조건 4종을 그대로 쓰는 데서 생기는 사실이며 값을 임의로 바꾸지 않았습니다.</dd></div>
     </dl>
-    {api_map_html(site)}
+    {api_map_html(site, prefix)}
   </div>
 </section>"""
 
@@ -1270,11 +1306,12 @@ def ics_text(site: "Site") -> str:
     return "\r\n".join(_ics_fold(ln) for ln in lines) + "\r\n"
 
 
-def api_map_html(site: "Site") -> str:
-    """v8: 데이터 출처 분리 캡션 — GenRank API v2 응답 스냅샷 vs 공식 약관 확인표.
+def api_map_html(site: "Site", prefix: str = "") -> str:
+    """v8/v11: 데이터 출처 분리 캡션 — GenRank API v2 응답 스냅샷 vs 공식 약관 확인표.
 
     어떤 수치가 API 응답에서 나오는지 텍스트만으로 확인할 수 있도록
-    실제 필드 경로와 화면 지표를 1:1로 적는다(홈 `.receipt` 아래 + /bias/).
+    실제 필드 경로와 화면 지표를 1:1로 적고, v11에서 각 카테고리·에디션 공개 페이지로
+    바로 누를 수 있는 GenRank.com 링크와 딥링크 매핑 표 링크를 붙였다.
     """
     cc = site.category("services-financial-creditcards")
     bb = site.category("services-financial-banks")
@@ -1282,6 +1319,10 @@ def api_map_html(site: "Site") -> str:
     bq = len([q for q in bb["questions"] if q.get("status") in ("active", None)])
     n_domains = len(site.cite["services-financial-creditcards"]["rows"])
     fetched = site.snapshot["meta"].get("fetched_at", "")[:10]
+    c_cat = genrank_category_url("services-financial-creditcards")
+    b_cat = genrank_category_url("services-financial-banks")
+    c_ed = genrank_edition_url("services-financial-creditcards", site.week)
+    b_ed = genrank_edition_url("services-financial-banks", site.week)
     return (
         '<div class="api-map small" data-api-map>'
         '<p class="api-map-title"><strong>데이터 출처 분리 — GenRank API v2 응답 스냅샷(<code>data/genrank_snapshot.json</code>) vs 공식 약관 확인표(<code>data/terms_official.json</code>, 확인일 '
@@ -1293,15 +1334,95 @@ def api_map_html(site: "Site") -> str:
         f'<code>.rankings.total</code> → 전체 브랜드 수(신용카드 {cc["total"]} · 은행 {bb["total"]}) · '
         f'<code>.questions.questions[].slug·text·rank.score·status</code> → AI가 실제로 받은 질문(신용카드 {cq}개 · 은행 {bq}개)과 GenRank 질문 링크 · '
         f'<code>.citations.domains[].domain·responses·urls[]</code> → 공식 금융사 vs 네이버 블로그·카페 인용 비율(2.0배·2.1배) · 상위 {n_domains}개 도메인 표 · 인용 원문 링크 · '
-        '<code>runs.runs[].week_start·status·questions_total</code> → 측정 주 목록.</li>'
+        '<code>runs.runs[].week_start·status·questions_total</code> → 측정 주 목록. '
+        f'<strong>GenRank.com 공개 페이지:</strong> {ext_link(c_cat, "신용카드 순위")} · {ext_link(b_cat, "은행 순위")}'
+        + (f' · {ext_link(c_ed, f"{site.edition} 신용카드 에디션")}' if c_ed else '')
+        + (f' · {ext_link(b_ed, f"{site.edition} 은행 에디션")}' if b_ed else '') + '.</li>'
         f'<li><strong>공식 약관 확인표</strong> (<code>meta.verified_on {e(site.verified_on)}</code>): '
         '연회비·전월실적·할인 한도·기본/우대금리·보관 한도·<code>meta.tax_rate 0.154</code> → '
         '<code>scripts/calc.py</code>가 카드 연 순혜택·파킹통장 세후 이자·12개월 누적 순이익 곡선·갈아타기 손익분기점을 계산하고, '
         'API의 AI 순위와 비교해 <strong>AI 1위 적중률·AI 맹점 지수</strong>를 산출합니다.</li>'
         '</ol>'
-        '<p class="api-map-foot">요약: <strong>순위·점수·질문·인용·측정 주는 GenRank API v2 응답</strong>에서, <strong>금액 계산 숫자는 공식 약관</strong>에서 옵니다 — 두 파일을 합친 결과가 위 지표입니다.</p>'
+        '<p class="api-map-foot">요약: <strong>순위·점수·질문·인용·측정 주는 GenRank API v2 응답</strong>에서, <strong>금액 계산 숫자는 공식 약관</strong>에서 옵니다 — 두 파일을 합친 결과가 위 지표입니다. '
+        f'대응 공개 페이지 전체 표: <a href="{prefix}bias/#genrank-links">GenRank.com 딥링크 매핑</a>.</p>'
         '</div>'
     )
+
+
+def genrank_links_table_html(site: "Site", prefix: str = "") -> str:
+    """v11: GenRank API v2 엔드포인트 ↔ GenRank.com 공개 페이지 딥링크 매핑 표.
+
+    데이터 블록마다 어느 API 경로에서 왔고 공개 페이지로 어디까지 바로 갈 수 있는지
+    한 표로 보여 준다(/bias/ 상단). 모든 URL 은 실제 GenRank.com 공개 주소다.
+    """
+    ck, bk = "services-financial-creditcards", "services-financial-banks"
+    cc = site.category(ck)
+    bb = site.category(bk)
+    c_cat, b_cat = genrank_category_url(ck), genrank_category_url(bk)
+    c_ed, b_ed = genrank_edition_url(ck, site.week) or c_cat, genrank_edition_url(bk, site.week) or b_cat
+    c_prev, b_prev = genrank_edition_url(ck, site.prev_week) or c_cat, genrank_edition_url(bk, site.prev_week) or b_cat
+    c_qs = sorted([q for q in cc["questions"] if q.get("status") in ("active", None)],
+                  key=lambda q: -((q.get("rank") or {}).get("score") or 0))
+    b_qs = sorted([q for q in bb["questions"] if q.get("status") in ("active", None)],
+                  key=lambda q: -((q.get("rank") or {}).get("score") or 0))
+    brand_links = []
+    for it in site.cards + site.banks:
+        brand_links.append(
+            f'<a href="{e(it["genrank_url"])}" target="_blank" rel="noopener">{e(it["display_name"])} {it["rank"]}위({it["score"]:.1f})</a>'
+        )
+    def q_cell(qs: list[dict]) -> str:
+        if not qs:
+            return "—"
+        q = qs[0]
+        more = f' <span class="small muted">외 {len(qs) - 1}개</span>' if len(qs) > 1 else ""
+        return f'<a href="{e(genrank_question_url(q["slug"]))}" target="_blank" rel="noopener">{e(q["text"])}</a>{more}'
+    rows = [
+        ("신용카드 순위 Top 6 · 12개 상품", 
+         "GET /api/v2/categories/services-financial-creditcards/rankings?language=ko&amp;limit=20",
+         f'{ext_link(c_cat, "신용카드 순위")} · {ext_link(c_ed, f"{site.edition} 신용카드 에디션")}',
+         f"홈 `.receipt`·Top 6 · /card/ · /brands/ 6개"),
+        ("신용카드 질문 {n}개".replace("{n}", str(len(c_qs))),
+         "GET /api/v2/categories/services-financial-creditcards/questions?language=ko&amp;limit=20",
+         f'{q_cell(c_qs)} <span class="small muted">질문별 /ko-kr/q/{{slug}}</span>',
+         "홈 #questions · /bias/#question-analysis"),
+        ("신용카드 인용 도메인 20개",
+         "GET /api/v2/categories/services-financial-creditcards/citations?language=ko&amp;limit=20&amp;urls=3",
+         f'{ext_link(c_ed, f"{site.edition} 신용카드 에디션")} · {ext_link(c_cat, "신용카드 순위")}',
+         "홈 #citation-trace · #citations · /bias/#domains"),
+        ("은행·뱅킹 순위 Top 6 · 6개 상품",
+         "GET /api/v2/categories/services-financial-banks/rankings?language=ko&amp;limit=20",
+         f'{ext_link(b_cat, "은행 및 뱅킹 순위")} · {ext_link(b_ed, f"{site.edition} 은행 에디션")}',
+         "홈 Top 6 · /bank/ · /brands/ 6개"),
+        (f"은행·뱅킹 질문 {len(b_qs)}개",
+         "GET /api/v2/categories/services-financial-banks/questions?language=ko&amp;limit=20",
+         f'{q_cell(b_qs)} <span class="small muted">질문별 /ko-kr/q/{{slug}}</span>',
+         "홈 #questions · /bias/#question-analysis"),
+        ("은행·뱅킹 인용 도메인 20개",
+         "GET /api/v2/categories/services-financial-banks/citations?language=ko&amp;limit=20&amp;urls=3",
+         f'{ext_link(b_ed, f"{site.edition} 은행 에디션")} · {ext_link(b_cat, "은행 및 뱅킹 순위")}',
+         "홈 #citations · /bias/#domains"),
+        ("측정 주 목록 · 전주 대비 변화",
+         "GET /api/v2/runs?language=ko",
+         f'{ext_link(c_prev, f"{site.prev_edition} 신용카드 에디션(전주)")} · {ext_link(b_prev, f"{site.prev_edition} 은행 에디션(전주)")}',
+         "홈 최상단 이번 주 변동 · /bias/#weekly-change"),
+    ]
+    trs = "".join(
+        f'<tr><td><strong>{e(block)}</strong></td><td class="url-cell"><code>{path}</code></td>'
+        f'<td>{links}</td><td class="num">{e(site.week)}<span class="cell-sub">{e(site.edition)} 에디션</span></td>'
+        f'<td class="small">{where}</td></tr>'
+        for block, path, links, where in rows
+    )
+    return f"""<div class="paper" data-genrank-links>
+  <div class="paper-head"><span>GenRank.com 딥링크 매핑 — API v2 엔드포인트 ↔ 공개 페이지</span><span>측정 주 {e(site.week)} · {e(site.edition)} 에디션 · 출처: GenRank.com</span></div>
+  <div class="table-scroll">
+    <table class="data-table links-table">
+      <thead><tr><th>데이터 블록</th><th>GenRank API v2 엔드포인트 (Base https://www.genrank.com/api/v2)</th><th>대응 공개 페이지 (GenRank.com 직접 링크)</th><th>측정 주</th><th>화면 위치</th></tr></thead>
+      <tbody>{trs}</tbody>
+    </table>
+  </div>
+  <p class="small muted"><strong>브랜드 12개 개별 공개 페이지</strong> (각 상품 순위·점수 옆 링크와 같은 주소): {len(brand_links)}개 — <span class="gr-link-list">{' · '.join(brand_links)}</span></p>
+  <p class="small muted">질문 {len(c_qs) + len(b_qs)}개는 각각 <code>https://www.genrank.com/ko-kr/q/{{slug}}</code> 공개 페이지가 있고, 홈 #questions·/bias/#question-analysis 표에서 질문마다 링크합니다. 인용 도메인 40행은 /bias/#domains 표에서 행마다 {e(site.week)} 에디션 출처 링크를 답니다.</p>
+</div>"""
 
 
 def render_home(site: Site) -> str:
@@ -1386,6 +1507,14 @@ def render_home(site: Site) -> str:
     except ValueError:
         promo_days = 0
     promo_dday = f"D-{promo_days}" if promo_days > 0 else ("D-DAY" if promo_days == 0 else "종료")
+    try:
+        _bd = date.fromisoformat(BUILD_DATE)
+        _next_mon = _bd + timedelta(days=((7 - _bd.weekday()) % 7 or 7))
+        next_update_txt = f"{_next_mon.isoformat()} (월) 09:00 KST"
+        next_update_short = f"{_next_mon.strftime('%m/%d')}(월) 09:00 KST"
+    except ValueError:
+        next_update_txt = "매주 월요일 09:00 KST"
+        next_update_short = "매주 월요일 09:00 KST"
     week_items = []
     if bank_top_rev:
         week_items.append(
@@ -1405,7 +1534,7 @@ def render_home(site: Site) -> str:
     )
     week_banner = f"""<section class="week-banner" aria-label="이번 주 변동 — {e(site.prev_edition)} → {e(site.edition)}">
   <div class="wrap narrow">
-    <p class="week-line"><strong>이번 주 변동</strong> {e(site.prev_edition)} → {e(site.edition)} · {' · '.join(week_items)} · <a href="bias/#weekly-change">근거 →</a></p>
+    <p class="week-line"><strong>이번 주 변동</strong> {e(site.prev_edition)} → {e(site.edition)} · {' · '.join(week_items)} · {ext_link(genrank_edition_url('services-financial-creditcards', site.week), f'GenRank {site.edition} 신용카드 에디션')} · {ext_link(genrank_edition_url('services-financial-banks', site.week), '은행 에디션')} · <a href="bias/#weekly-change">근거 →</a></p>
   </div>
 </section>"""
 
@@ -1465,7 +1594,7 @@ def render_home(site: Site) -> str:
       <button type="button" class="btn btn--secondary btn--sm" data-act="download-ics"><span class="step-no">5</span>알림 일정(.ics) 내려받기</button>
     </div>
     <p class="copy-msg" data-out="copyMsg" role="status" aria-live="polite"></p>
-    <p class="steps-sub small muted"><strong>4 내 조건 저장·비교</strong>: 지금 조건(상황·쓰는 카드/통장·연 손익)을 이 브라우저에 저장하고, 조건을 바꾸면 <strong>저장 조건 대비 ±금액</strong>을 바로 표시합니다. <strong>5 .ics 알림 일정</strong>: 프로모션 종료({e(PROMO_END)} · {e(promo_dday)})와 매주 월요일 09:00 GenRank 새 측정 주 점검을 캘린더 앱에 등록합니다.</p>
+    <p class="steps-sub small muted"><strong>4 저장·비교</strong>: 지금 조건을 이 브라우저에 저장하고, 바꾸면 <strong>저장 조건 대비 ±금액</strong>을 표시. <strong>5 .ics 알림</strong>: 프로모션 종료({e(PROMO_END)} · {e(promo_dday)})와 매주 월요일 09:00 새 측정 주 점검을 캘린더에 등록.</p>
     <div class="cond-save" data-out="condSaveBox" hidden>
       <p class="cond-compare" data-out="condCompare" role="status" aria-live="polite"></p>
       <p class="cond-saved-at" data-out="condSavedAt"></p>
@@ -1484,13 +1613,20 @@ def render_home(site: Site) -> str:
       <p class="steps-print"><button type="button" class="btn btn--secondary btn--sm" data-act="print">영수증 인쇄</button> <span class="small muted">AI 1위와 내 1위를 나란히 놓은 비교 영수증만 인쇄합니다</span></p>
     </details>
   </div>"""
+    receipt_strip = f"""<div class="receipt-strip" data-receipt-strip aria-label="측정 주·다음 갱신·알림">
+  <span class="strip-item"><strong>측정 주 {e(site.week)}</strong> ({e(site.edition)})</span>
+  <span class="strip-item"><strong>다음 갱신</strong> {e(next_update_short)}</span>
+  <span class="strip-item"><strong>프로모션 {e(promo_dday)}</strong> · {e(PROMO_END)} 종료</span>
+  <button type="button" class="strip-ics" data-act="download-ics-top">알림 .ics 받기</button>
+</div>"""
     loss_receipt = f"""<div class="receipt paper" data-receipt data-minicalc>
   <div class="paper-head"><span>AI 오추천 손실액 영수증 · 측정 주 {e(site.week)}</span><span>출처: <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com</a> · 예외 상태 데모 <a href="?empty=1">?empty=1</a> · <a href="?slow=1">?slow=1</a></span></div>
+  {receipt_strip}
   <p class="kicker">AI vs 내 지갑 역전 시뮬레이터 · GenRank 측정 주 {e(site.week)} · 공식 약관 확인일 {e(site.verified_on)}</p>
   <p class="receipt-cond" data-out="receiptCondWrap" aria-live="polite"><span class="rc-label">지금 선택한 내 조건</span> <strong data-out="receiptCond">{e(receipt_cond0)}</strong><span class="rc-now" data-out="receiptNow">{e(receipt_now0)}</span></p>
   <div class="scenario-chips" role="group" aria-label="내 상황 선택">{sc_chips}</div>
   <h1 class="receipt-h1">AI 1위를 그대로 1년 쓰면, 내 지갑에서 연 <span class="loss-figure" data-out="receiptLossTitle">{won(w0['totalDiff'])}</span>이 빠져나갑니다</h1>
-  <p class="lede lede--receipt">카드·파킹통장을 새로 고르기 직전, AI 1위 조합을 그대로 썼을 때 1년에 얼마 손해인지 1초 만에 영수증으로 확인하세요. 단일 카드 계산기가 아니라 카드+파킹통장 통합 지갑 12개월 누적 순이익 곡선·갈아타기 손익분기점 시뮬레이터입니다.</p>
+  <p class="lede lede--receipt">신규 카드·파킹통장을 발급받기 직전 밤, AI 1위 조합과 내 조건 1위의 12개월 통합 손익·갈아타기 시점을 영수증 한 장으로 확인하세요.</p>
   <dl class="ledger">
     <div class="row"><dt>AI 말대로 1년 쓰기 — <span data-out="rcAiCardName">{e(w0['aiCardName'])}</span> <a class="small gr-inline" data-out="rcAiCardLink" href="{e(card_top['genrank_url'])}" target="_blank" rel="noopener">GenRank.com</a> (<span data-out="rcAiCardNet">{won(w0['aiCardNet'])}</span>) + <span data-out="rcAiBankName">{e(w0['aiBankName'])}</span> <a class="small gr-inline" data-out="rcAiBankLink" href="{e(bank_top['genrank_url'])}" target="_blank" rel="noopener">GenRank.com</a> (<span data-out="rcAiBankNet">{won(w0['aiBankNet'])}</span>)</dt><dd class="num" data-out="scAiTotalNet">{won(w0['aiTotal'])}</dd></div>
     <div class="row row--total"><dt>내 조건 1위로 갈아타기 — <span data-out="rcBestCardName">{e(w0['bestCardName'])}</span> <a class="small gr-inline" data-out="rcBestCardLink" href="{e(best_card_item['genrank_url'])}" target="_blank" rel="noopener">GenRank.com</a> (<span data-out="rcBestCardNet">{won(w0['bestCardNet'])}</span>) + <span data-out="rcBestBankName">{e(w0['bestBankName'])}</span> <a class="small gr-inline" data-out="rcBestBankLink" href="{e(best_bank_item['genrank_url'])}" target="_blank" rel="noopener">GenRank.com</a> (<span data-out="rcBestBankNet">{won(w0['bestBankNet'])}</span>)</dt><dd class="num"><span data-out="scBestTotalNet">{won(w0['bestTotal'])}</span> <span class="small delta-plus" data-out="scTotalDiff">{signed_won(w0['totalDiff'])}</span></dd></div>
@@ -1519,7 +1655,7 @@ def render_home(site: Site) -> str:
   </details>
   <p class="reason"><strong>왜?</strong> AI가 1위를 고를 때 네이버 블로그·카페를 공식 금융사보다 <strong>{naver_ratio_cards:.1f}배·{naver_ratio_banks:.1f}배</strong> 더 인용한 결과 <span data-out="receiptWhy">{e(why0)}</span>. <a href="bias/#citation-bias">인용 배율 근거 →</a></p>
   <figure class="curve" data-curve>
-    <figcaption>AI 말대로 1년 쓰기 vs 내 조건 1위로 쓰기 — 12개월 누적 순이익 곡선 (순수 인라인 SVG) · 갈아타기 손익분기점</figcaption>
+    <figcaption>단일 카드 계산기가 아니라 카드+파킹통장 통합 지갑 12개월 누적 순이익 곡선 &amp; 갈아타기 손익분기점 — AI 말대로 1년 쓰기 vs 내 조건 1위로 쓰기 (순수 인라인 SVG)</figcaption>
     <div data-sw-chart>{switch_chart_svg(sw0)}</div>
     <div class="curve-legend"><span><i class="lg-cur"></i>지금 그대로 <strong data-out="swCurLegend">{won(sw0['cur12'])}</strong></span><span><i class="lg-best"></i>이 조건 1위로 갈아타기 <strong data-out="swBestLegend">{won(sw0['best12'])}</strong></span></div>
   </figure>
@@ -1539,17 +1675,23 @@ def render_home(site: Site) -> str:
 </div>"""
 
     # AI 인용 편향 역추적 헤드라인
+    c_top_dom_link = genrank_domain_link(c_cite["top_domain"]) if c_cite.get("top_domain") else e("- ")
+    b_top_dom_link = genrank_domain_link(b_cite["top_domain"]) if b_cite.get("top_domain") else e("- ")
+    c_ed_url = genrank_edition_url("services-financial-creditcards", site.week)
+    b_ed_url = genrank_edition_url("services-financial-banks", site.week)
     trace_block = f"""
 <div class="trace-grid">
   <div class="trace-cell">
     <p class="trace-label">신용카드 · AI 응답 {c_cite['asked']}개 중 {c_cite['cited']}개가 출처 인용</p>
     <p class="trace-figure"><strong>{naver_ratio_cards:.1f}배</strong><span>네이버 블로그·카페 {pct(c_cite['naver'], c_cite['total'])} vs 공식 금융사 {pct(c_cite['official'], c_cite['total'])}</span></p>
-    <p class="small muted">상위 {len(c_cite['rows'])}개 도메인 인용 {c_cite['total']}건 = 공식 금융사 {c_cite['official']}건 vs 블로그·카페 {c_cite['naver']}건. 최다 인용은 {e(c_cite['top_domain']['domain'])} {c_cite['top_domain']['responses']}건.</p>
+    <p class="small muted">상위 {len(c_cite['rows'])}개 도메인 인용 {c_cite['total']}건 = 공식 금융사 {c_cite['official']}건 vs 블로그·카페 {c_cite['naver']}건. 최다 인용은 {c_top_dom_link} {c_cite['top_domain']['responses']}건.</p>
+    <p class="trace-src small">GenRank cites API 원본: {ext_link(genrank_category_url('services-financial-creditcards'), '신용카드 순위')}{(' · ' + ext_link(c_ed_url, f'{site.edition} 신용카드 에디션')) if c_ed_url else ''} · {ext_link(genrank_category_url('services-financial-creditcards'), 'citations API 경로는 매핑 표')}</p>
   </div>
   <div class="trace-cell">
     <p class="trace-label">은행 및 뱅킹 · AI 응답 {b_cite['asked']}개 중 {b_cite['cited']}개가 출처 인용</p>
     <p class="trace-figure"><strong>{naver_ratio_banks:.1f}배</strong><span>네이버 블로그·카페 {pct(b_cite['naver'], b_cite['total'])} vs 공식 금융사 {pct(b_cite['official'], b_cite['total'])}</span></p>
-    <p class="small muted">상위 {len(b_cite['rows'])}개 도메인 인용 {b_cite['total']}건 = 공식 금융사 {b_cite['official']}건 vs 블로그·카페 {b_cite['naver']}건. 최다 인용은 {e(b_cite['top_domain']['domain'])} {b_cite['top_domain']['responses']}건.</p>
+    <p class="small muted">상위 {len(b_cite['rows'])}개 도메인 인용 {b_cite['total']}건 = 공식 금융사 {b_cite['official']}건 vs 블로그·카페 {b_cite['naver']}건. 최다 인용은 {b_top_dom_link} {b_cite['top_domain']['responses']}건.</p>
+    <p class="trace-src small">GenRank cites API 원본: {ext_link(genrank_category_url('services-financial-banks'), '은행 및 뱅킹 순위')}{(' · ' + ext_link(b_ed_url, f'{site.edition} 은행 에디션')) if b_ed_url else ''} · {ext_link('bias/#genrank-links', '딥링크 매핑 표')}</p>
   </div>
 </div>
 <p class="cite-guide"><strong>역추적 결론:</strong> AI가 1위를 고를 때 공식 금융사 안내문보다 네이버 블로그·카페 비교글을 {naver_ratio_cards:.1f}~{naver_ratio_banks:.1f}배 더 많이 읽었습니다. 그래서 AI 1위를 그대로 믿지 말고, 공식 약관 숫자로 내 소비·예치금 조건을 다시 계산해야 합니다. <a href="#citations">인용 도메인 전체 보기 →</a> · <a href="bias/">주간 변동·출처 근거 데이터 — 도메인 40개 전수·질문 19개 분석·주간 변화·CSV/JSON 내보내기 →</a></p>"""
@@ -1612,8 +1754,8 @@ def render_home(site: Site) -> str:
   <h3>통합 지갑 검산 — 카드 + 파킹통장 합산 연 순이익</h3>
   <p class="small muted">한 사람이 카드 1장과 파킹통장 1곳을 함께 쓴다고 놓은 합산 비교입니다(카드 연 순혜택 + 파킹통장 세후 이자, 결합 할인 없음).</p>
   <dl class="ledger">
-    <div class="row"><dt>AI 1위 조합 — {e(card_top['display_name'])} + {e(bank_top['display_name'])} {e(bank_top['product_name'])}</dt><dd class="num">{won(wallet_ai_total)}</dd></div>
-    <div class="row row--total"><dt>이 조건 1위 조합 — {e(best_card_item['display_name'])} + {e(best_bank_item['display_name'])} {e(best_bank_item['product_name'])}</dt><dd class="num">{won(wallet_best_total)} <span class="small {delta_cls(wallet_diff)}">(AI 1위 조합 대비 {signed_won(wallet_diff)})</span></dd></div>
+    <div class="row"><dt>AI 1위 조합 — {gr_name_link(card_top['genrank_url'], card_top['display_name'])} + {gr_name_link(bank_top['genrank_url'], bank_top['display_name'] + ' ' + bank_top['product_name'])}</dt><dd class="num">{won(wallet_ai_total)}</dd></div>
+    <div class="row row--total"><dt>이 조건 1위 조합 — {gr_name_link(best_card_item['genrank_url'], best_card_item['display_name'])} + {gr_name_link(best_bank_item['genrank_url'], best_bank_item['display_name'] + ' ' + best_bank_item['product_name'])}</dt><dd class="num">{won(wallet_best_total)} <span class="small {delta_cls(wallet_diff)}">(AI 1위 조합 대비 {signed_won(wallet_diff)})</span></dd></div>
   </dl>
   <p class="result-links"><a href="card/">내 소비로 카드 검산하기</a><a href="bank/">내 예치금으로 은행 검산하기</a></p>
 </div>"""
@@ -1684,7 +1826,7 @@ def render_home(site: Site) -> str:
                 '<li class="top-row">'
                 f'<span class="rank">{it["rank"]:02d}</span>'
                 f'<span class="name"><a href="brands/{e(it["slug"])}/">{e(it["display_name"])}</a></span>'
-                f'<span class="score">{it["score"]:.1f}</span>'
+                f'<a class="score" href="{e(it["genrank_url"])}" target="_blank" rel="noopener" title="GenRank.com에서 {e(it["display_name"])} 순위·점수 보기">{it["score"]:.1f}</a>'
                 f'<span class="sub">{e(sub)} · <a href="{e(it["genrank_url"])}" target="_blank" rel="noopener">GenRank.com에서 보기</a>{promo}</span>'
                 f'<span class="delta {cls}">{e(change)}</span>'
                 f'<span class="gap-line small {gcls}">{e(gtxt)} (기본 시나리오)</span>'
@@ -1699,12 +1841,13 @@ def render_home(site: Site) -> str:
         for it in items:
             sub = it["kind_label"] if kind == "card" else it["product_name"]
             out.append(
-                '<li><a href="brands/'
+                '<li class="brand-item"><a class="brand-main" href="brands/'
                 + e(it["slug"]) + '/">'
                 + f'<span class="b-rank">{it["rank"]:02d}</span>'
                 + f'<span class="b-name">{e(it["display_name"])}<span class="b-kind">{e(sub)}</span></span>'
                 + f'<span class="b-score">{it["score"]:.1f}</span>'
-                + "</a></li>"
+                + '</a>'
+                + f'<a class="brand-gr" href="{e(it["genrank_url"])}" target="_blank" rel="noopener" title="GenRank.com에서 {e(it["display_name"])} 순위·점수 보기">GenRank.com</a></li>'
             )
         out.append("</ul>")
         return "".join(out)
@@ -1765,6 +1908,13 @@ def render_home(site: Site) -> str:
                          "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in audit_f["faq"]]},
     ]
 
+    be_month0 = sw0.get("breakEven")
+    diff_line = f"""<div class="diff-line" data-diff-line aria-label="단일 카드 계산기와 다른 점">
+  <strong>단일 카드 계산기와 다른 점</strong>
+  <span>① 카드+파킹통장 <a href="#switch">통합 지갑 12개월 누적 순이익 곡선</a></span>
+  <span>② <a href="#switch">갈아타기 손익분기점</a>{f' — {be_month0}개월째 흑자 전환' if be_month0 else ''}</span>
+  <span>③ <a href="#ai-audit">AI 1위 적중 성적표 {audit['hitRate']['overall']}% ({audit['hitRate']['cellsHit']}/{audit['hitRate']['cellsTotal']})</a> · <code>ai_audit()</code> 실측</span>
+</div>"""
     body = f"""
 {load_error_banner()}
 {week_banner}
@@ -1772,6 +1922,7 @@ def render_home(site: Site) -> str:
   <div class="wrap narrow">
     {loss_receipt}
     {audit_html}
+    {diff_line}
     {api_map_html(site)}
   </div>
 </section>
@@ -1780,7 +1931,7 @@ def render_home(site: Site) -> str:
   <div class="wrap narrow">
     <div class="section-head">
       <h2>근거: AI 인용 편향 역추적 — AI는 어디를 읽고 1위를 골랐나</h2>
-      <span class="src">GenRank citations API · 측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com</span>
+      <span class="src">GenRank citations API · 측정 주 <strong>{e(site.week)}</strong> · 출처: <a href="{e(genrank_category_url('services-financial-creditcards'))}" target="_blank" rel="noopener">GenRank.com 신용카드</a> · <a href="{e(genrank_category_url('services-financial-banks'))}" target="_blank" rel="noopener">은행</a></span>
     </div>
     {trace_block}
   </div>
@@ -1790,7 +1941,7 @@ def render_home(site: Site) -> str:
   <div class="wrap narrow">
     <div class="section-head">
       <h2>AI 1위 vs 공식 조건</h2>
-      <span class="src">측정 주 <strong>{e(site.week)}</strong> · 출처: <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com</a></span>
+      <span class="src">측정 주 <strong>{e(site.week)}</strong> · 출처: <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com 신용카드</a> · <a href="{e(genrank_category_url(bb['key']))}" target="_blank" rel="noopener">은행</a></span>
     </div>
     {card_paper}
     {bank_paper}
@@ -1802,7 +1953,7 @@ def render_home(site: Site) -> str:
   <div class="wrap narrow">
     <div class="section-head">
       <h2>AI가 실제로 받은 질문 — 어떤 질문에 답한 순위인가</h2>
-      <span class="src">GenRank questions API · 측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com</span>
+      <span class="src">GenRank questions API · 측정 주 <strong>{e(site.week)}</strong> · 출처: <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com 신용카드</a> · <a href="{e(genrank_category_url(bb['key']))}" target="_blank" rel="noopener">은행</a> · 질문별 링크는 아래 목록</span>
     </div>
     {questions_blocks}
   </div>
@@ -1812,7 +1963,7 @@ def render_home(site: Site) -> str:
   <div class="wrap narrow">
     <div class="section-head">
       <h2>AI 출처 신뢰도 영수증</h2>
-      <span class="src">GenRank citations API · 측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com</span>
+      <span class="src">GenRank citations API · 측정 주 <strong>{e(site.week)}</strong> · 출처: {ext_link(genrank_category_url(cc['key']), 'GenRank.com 신용카드')} · {ext_link(genrank_category_url(bb['key']), '은행')}</span>
     </div>
     <p class="lede">GenRank는 AI 모델들이 질문에 답한 내용을 모아 카테고리 순위를 매기고, 그 답변이 인용한 출처를 함께 집계합니다(상위 20개 도메인, 측정 주 {e(site.week)}). AI가 어디를 읽고 1위를 고른 것인지 공식 금융사 사이트와 네이버 블로그·카페를 나눠 세었습니다.</p>
     <p class="cite-contrast">{e(cite_contrast)}</p>
@@ -1840,7 +1991,7 @@ def render_home(site: Site) -> str:
   <div class="wrap">
     <div class="section-head">
       <h2>브랜드 12 — 개별 약관 페이지</h2>
-      <span class="src">측정 주 <strong>{e(site.week)}</strong> · 출처: GenRank.com</span>
+      <span class="src">측정 주 <strong>{e(site.week)}</strong> · 출처: {ext_link(genrank_category_url(cc['key']), 'GenRank.com 신용카드')} · {ext_link(genrank_category_url(bb['key']), '은행')}</span>
     </div>
     <p class="brand-proof"><strong>12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측</strong> (2026-12-22 · <a href="{e(SITE_URL)}/sitemap.xml">sitemap.xml 16 URL</a> · <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/route-map.md" target="_blank" rel="noopener"><code>docs/route-map.md</code> — 32 URL HTTP 200 실측표</a> · <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a>)</p>
     <div class="actions-grid">
@@ -1854,9 +2005,10 @@ def render_home(site: Site) -> str:
   <div class="wrap narrow">
     <div class="section-head">
       <h2>자주 묻는 질문 — AI 1위 적중 성적표</h2>
-      <span class="src">측정 주 <strong>{e(site.week)}</strong> · 약관 확인일 {e(site.verified_on)} · 출처: GenRank.com · 계산: <code>scripts/calc.py</code> <code>ai_audit()</code></span>
+      <span class="src">측정 주 <strong>{e(site.week)}</strong> · 약관 확인일 {e(site.verified_on)} · 출처: {ext_link(genrank_category_url(cc['key']), 'GenRank.com 신용카드')} · {ext_link(genrank_category_url(bb['key']), '은행')} · 계산: <code>scripts/calc.py</code> <code>ai_audit()</code></span>
     </div>
     <div class="faq-list">{faq_html}</div>
+    <p class="faq-src small muted">근거: <a href="bias/#ai-audit">4개 프로필 상세 표·12개 상품 갭 표</a> · <a href="bias/#genrank-links">GenRank.com 딥링크 매핑</a> · <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com 신용카드 순위</a> · <a href="{e(genrank_category_url(bb['key']))}" target="_blank" rel="noopener">은행 순위</a></p>
   </div>
 </section>
 
@@ -2190,8 +2342,8 @@ def render_home(site: Site) -> str:
         var msg = document.querySelector('[data-out="condMsg"]');
         if (msg) msg.textContent = '저장한 조건을 지웠습니다.';
       }});
-      var icsBtn = document.querySelector('[data-act="download-ics"]');
-      if (icsBtn) icsBtn.addEventListener('click', function () {{
+      Array.prototype.slice.call(document.querySelectorAll('[data-act="download-ics"], [data-act="download-ics-top"]')).forEach(function (icsBtn) {{
+        icsBtn.addEventListener('click', function () {{
         var m = document.querySelector('[data-out="icsMsg"]');
         try {{
           var el = document.getElementById('ics-data');
@@ -2209,6 +2361,7 @@ def render_home(site: Site) -> str:
         }} catch (e) {{
           if (m) m.textContent = '알림 일정 파일을 만들지 못했습니다: ' + (e && e.message ? e.message : 'unknown');
         }}
+        }});
       }});
       c15ChecksBind();
       render();
@@ -2610,21 +2763,25 @@ def render_bias_page(site: Site) -> str:
     <p class="stat-label">신용카드 — AI가 인용한 출처</p>
     <p class="stat-figure"><strong>{cc['ratio']:.1f}배</strong></p>
     <p class="stat-sub">공식 금융사 {cc['official']}건({cc['official_pct']:.1f}%) vs 네이버 블로그·카페 {cc['naver']}건({cc['naver_pct']:.1f}%). 공식 도메인은 {', '.join(d['domain'] for d in cc['official_domains'])}.</p>
+    <p class="stat-src small">GenRank.com 원본: {ext_link(cc['genrank_category_url'], '신용카드 순위')} · {ext_link(cc['genrank_edition_url'], f'{site.edition} 신용카드 에디션')} · {ext_link(cc['genrank_prev_edition_url'], f'{site.prev_edition} 전주 에디션')}</p>
   </div>
   <div class="stat-cell">
     <p class="stat-label">은행·뱅킹 — AI가 인용한 출처</p>
     <p class="stat-figure"><strong>{bb['ratio']:.1f}배</strong></p>
     <p class="stat-sub">공식 금융사 {bb['official']}건({bb['official_pct']:.1f}%) vs 네이버 블로그·카페 {bb['naver']}건({bb['naver_pct']:.1f}%). 공식 도메인은 {', '.join(d['domain'] for d in bb['official_domains'])}.</p>
+    <p class="stat-src small">GenRank.com 원본: {ext_link(bb['genrank_category_url'], '은행 및 뱅킹 순위')} · {ext_link(bb['genrank_edition_url'], f'{site.edition} 은행 에디션')} · {ext_link(bb['genrank_prev_edition_url'], f'{site.prev_edition} 전주 에디션')}</p>
   </div>
   <div class="stat-cell">
     <p class="stat-label">활성 질문 {rep['summary']['active_questions']}개 유형</p>
     <p class="stat-figure"><strong>조건별 {cond['count']}개 · {cond['pct']:.1f}%</strong></p>
     <p class="stat-sub">일반 추천 {by_code['general']['count']} · 수수료·혜택 {by_code['fee_benefit']['count']} · 비교 {by_code['comparison']['count']}. 절반 넘는 질문이 조건별 추천인데 AI의 공식 인용은 블로그의 절반 수준입니다.</p>
+    <p class="stat-src small">질문별 GenRank.com 링크: <a href="#question-analysis">질문 전수 표</a> · {ext_link(cc['genrank_category_url'], '신용카드 순위')} · {ext_link(bb['genrank_category_url'], '은행 순위')}</p>
   </div>
   <div class="stat-cell">
     <p class="stat-label">전주({meta['previous_week']} → {meta['week_start']}) 1위 역전</p>
-    <p class="stat-figure"><strong>{e(bank_rev1['up']) if bank_rev1 else '변동 없음'} {bank_rev1['up_rank_prev']}→{bank_rev1['up_rank_cur']}위</strong></p>
+    <p class="stat-figure"><strong>{e(bank_rev1['up']) if bank_rev1 else '변동 없음'} {bank_rev1['up_rank_prev'] if bank_rev1 else ''}→{bank_rev1['up_rank_cur'] if bank_rev1 else ''}위</strong></p>
     <p class="stat-sub">{f"{e(bank_rev1['down'])} {bank_rev1['down_rank_prev']}→{bank_rev1['down_rank_cur']}위 · {bank_rev1['up_score_prev']:.1f}→{bank_rev1['up_score_cur']:.1f}({signed_score(bank_rev1['up_score_cur'] - bank_rev1['up_score_prev'])}) vs {bank_rev1['down_score_prev']:.1f}→{bank_rev1['down_score_cur']:.1f}({signed_score(bank_rev1['down_score_cur'] - bank_rev1['down_score_prev'])})" if bank_rev1 else "전주와 1위가 같습니다."}</p>
+    <p class="stat-src small">GenRank.com 원본: {ext_link(bb['genrank_edition_url'], f'{site.edition} 은행 에디션')} · {ext_link(bb['genrank_prev_edition_url'], f'{site.prev_edition} 전주 에디션')}</p>
   </div>"""
 
     # ── 공식 금융사 vs 네이버 블로그·카페 배율 비교표 ──
@@ -2749,14 +2906,20 @@ def render_bias_page(site: Site) -> str:
         )
 
     # ── 주간 변화 표 ──
+    slug_by_name = {r["name"]: r["slug"] for k in CATEGORY_KEYS
+                    for r in site.snapshot["categories"][k]["rankings"]["rankings"]}
+
     def weekly_table(key: str) -> str:
         w = wk[key]
+        ed_link = ext_link(w["cur_edition_url"], f"GenRank.com {w['cur_edition']}") if w.get("cur_edition_url") else ""
         trs = []
         for r in w["rows"]:
+            slug = slug_by_name.get(r["name"])
+            brand_url = genrank_brand_url(slug) if slug else (w.get("cur_edition_url") or "")
             rev = f'<span class="tag tag--warn">{e(r["reversal"])}</span>' if r["reversal"] else "—"
             trs.append(
                 f'<tr>'
-                f'<td><strong>{e(r["name"])}</strong></td>'
+                f'<td>{gr_name_link(brand_url, r["name"])}<span class="cell-sub">{ed_link} 에디션</span></td>'
                 f'<td class="num">{r["rank_prev"] if r["rank_prev"] is not None else "—"}</td>'
                 f'<td class="num">{r["rank_cur"]}</td>'
                 f'<td class="num">{rank_delta_html(r["rank_delta"])}</td>'
@@ -2850,8 +3013,18 @@ def render_bias_page(site: Site) -> str:
     <h1>근거 데이터 — AI는 어디를 읽고 1위를 골랐나</h1>
     <p class="lede">이 페이지는 표지의 <strong>「AI 오추천 손실액 영수증」</strong>을 뒷받침하는 <strong>보조 근거 자료</strong>입니다 — 핵심 결론(내 지갑에서 빠져나가는 연 손실액과 갈아타기 손익분기점)은 <a href="{prefix}#loss-receipt">표지의 영수증</a>에서 바로 볼 수 있습니다. 여기에는 GenRank AI가 어떤 출처를 인용해 금융 1위를 만들었는지(인용 편향 역추적), GenRank citations·questions·rankings API v2 응답(측정 주 {e(site.week)}) 전수와 전주({e(site.prev_week)}) 대비 변화를 숫자 그대로 정리했습니다.</p>
     <p class="lede">AI 1위가 왜 내 지갑에서 손해로 이어지는지 — 그 원인을 의심해 볼 수 있는 근거입니다. 예: AI가 공식 금융사 인용({cc['official_pct']:.1f}%/{bb['official_pct']:.1f}%)보다 네이버 블로그·카페 인용({cc['naver_pct']:.1f}%/{bb['naver_pct']:.1f}%)을 {cc['ratio']:.1f}배/{bb['ratio']:.1f}배 더 많이 읽었고, 전주 대비 은행 1위가 바뀌었습니다.</p>
-    <p class="meta-line">데이터: {ext_link(genrank_category_url('services-financial-creditcards'), 'GenRank.com 신용카드')} · {ext_link(genrank_category_url('services-financial-banks'), 'GenRank.com 은행 및 뱅킹')} · {ext_link(cc['genrank_edition_url'], f'GenRank.com {site.edition} 에디션')} · {ext_link(cc['genrank_prev_edition_url'], f'GenRank.com {site.prev_edition} 에디션')} (측정 주 {e(site.week)} / 전주 {e(site.prev_week)}) · 공식 약관 확인일 {e(site.verified_on)}</p>
+    <p class="meta-line">데이터: {ext_link(genrank_category_url('services-financial-creditcards'), 'GenRank.com 신용카드')} · {ext_link(genrank_category_url('services-financial-banks'), 'GenRank.com 은행 및 뱅킹')} · {ext_link(cc['genrank_edition_url'], f'GenRank.com {site.edition} 에디션')} · {ext_link(cc['genrank_prev_edition_url'], f'GenRank.com {site.prev_edition} 에디션')} (측정 주 {e(site.week)} / 전주 {e(site.prev_week)}) · 공식 약관 확인일 {e(site.verified_on)} · <a href="#genrank-links">GenRank.com 딥링크 매핑 표 ↓</a></p>
     {export_buttons}
+  </div>
+</section>
+
+<section class="section" id="genrank-links">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>GenRank.com 딥링크 매핑 — API v2 엔드포인트 ↔ 공개 페이지 (측정 주 {e(site.week)})</h2>
+      <span class="src">데이터 블록마다 해당 GenRank.com 공개 페이지로 바로 연결 · 출처: GenRank.com</span>
+    </div>
+    {genrank_links_table_html(site, prefix)}
   </div>
 </section>
 
@@ -3039,11 +3212,11 @@ def render_card_page(site: Site) -> str:
         result_blocks.append(f"""
 <article class="result{' is-best' if is_best else ''}" data-slug="{e(it['slug'])}">
   <header class="result-head">
-    <span class="rank">{it['rank']:02d}</span>
+    <a class="rank" href="{e(it['genrank_url'])}" target="_blank" rel="noopener" title="GenRank.com에서 {e(it['display_name'])} {it['rank']}위 보기">{it['rank']:02d}</a>
     <h3 class="result-name"><a href="{prefix}brands/{e(it['slug'])}/">{e(it['display_name'])}</a></h3>
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best{best_hidden}>이 조건 1위</span><span class="tag tag--muted">{e(it['kind_label'])}</span></span>
   </header>
-  <p class="result-meta">GenRank {it['score']:.1f}점 · <span class="{change_cls}">{e(change)}</span> · {e(it['annual_fee']['display'])} · {e(it['performance']['display'])}</p>
+  <p class="result-meta">GenRank <a href="{e(it['genrank_url'])}" target="_blank" rel="noopener" title="GenRank.com에서 {e(it['display_name'])} 순위·점수 보기">{it['score']:.1f}점</a> · <span class="{change_cls}">{e(change)}</span> · {e(it['annual_fee']['display'])} · {e(it['performance']['display'])}</p>
   <p class="gap-line small {gcls}" data-gap>{e(gtxt)}</p>
   <dl class="ledger">
     <div class="row"><dt>연 혜택 (월 혜택 × 12)</dt><dd class="num" data-field="annualBenefit">{won(r['annualBenefit'])}</dd></div>
@@ -3091,7 +3264,7 @@ def render_card_page(site: Site) -> str:
   <div class="wrap narrow">
     <p class="kicker">신용카드 오추천 손실액 · GENRANK 측정 주 {e(site.week)} · 출처: GenRank.com</p>
     <h1>카드 오추천 손실액 영수증</h1>
-    <p class="lede">월 소비 항목을 입력하면 GenRank 신용카드 Top 6(측정 주 {e(site.week)}) 각각의 예상 연 순혜택(연 혜택 − 연회비)과 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>{e(ai_item['display_name'])}</strong>({ai_item['score']:.1f}점)입니다. 조건은 주소(URL)에 자동으로 저장됩니다.</p>
+    <p class="lede">월 소비 항목을 입력하면 GenRank 신용카드 Top 6(측정 주 {e(site.week)}) 각각의 예상 연 순혜택(연 혜택 − 연회비)과 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>{gr_name_link(ai_item['genrank_url'], ai_item['display_name'])}</strong>({ai_item['score']:.1f}점)입니다. 조건은 주소(URL)에 자동으로 저장됩니다.</p>
     <p class="break-line"><strong>기본 시나리오 손익분기점:</strong> {e(card_be_txt)}</p>
   </div>
 </section>
@@ -3446,11 +3619,11 @@ def render_bank_page(site: Site) -> str:
         result_blocks.append(f"""
 <article class="result{' is-best' if is_best else ''}" data-slug="{e(it['slug'])}">
   <header class="result-head">
-    <span class="rank">{it['rank']:02d}</span>
+    <a class="rank" href="{e(it['genrank_url'])}" target="_blank" rel="noopener" title="GenRank.com에서 {e(it['display_name'])} {it['rank']}위 보기">{it['rank']:02d}</a>
     <h3 class="result-name"><a href="{prefix}brands/{e(it['slug'])}/">{e(it['product_name']) if it['product_name'].startswith(it['display_name']) else e(it['display_name']) + ' <span class="muted">' + e(it['product_name']) + '</span>'}</a></h3>
     <span class="tags"><span class="tag tag--ai1">AI 1위</span><span class="tag tag--best" data-best{best_hidden}>이 조건 1위</span><span class="tag tag--muted">{e(it['product_kind'])}</span></span>
   </header>
-  <p class="result-meta">GenRank {it['score']:.1f}점 · <span class="{change_cls}">{e(change)}</span> · <span data-field="applied">{e(applied_text(r, it))}</span></p>
+  <p class="result-meta">GenRank <a href="{e(it['genrank_url'])}" target="_blank" rel="noopener" title="GenRank.com에서 {e(it['display_name'])} 순위·점수 보기">{it['score']:.1f}점</a> · <span class="{change_cls}">{e(change)}</span> · <span data-field="applied">{e(applied_text(r, it))}</span></p>
   <p class="gap-line small {gcls}" data-gap>{e(gtxt)}</p>
   <dl class="ledger">
     <div class="row"><dt>적용금리 (실효, 세전)</dt><dd class="num" data-field="effRate">{r['effRate']:.3f}%</dd></div>
@@ -3499,7 +3672,7 @@ def render_bank_page(site: Site) -> str:
   <div class="wrap narrow">
     <p class="kicker">은행·파킹통장 오추천 손실액 · GENRANK 측정 주 {e(site.week)} · 출처: GenRank.com</p>
     <h1>예치금 오추천 손실액 영수증</h1>
-    <p class="lede">예치금·예치기간·우대조건 충족 여부를 입력하면 GenRank 은행·뱅킹 Top 6(측정 주 {e(site.week)})의 대표 파킹통장 세후 실수령 이자(이자소득세 15.4% 반영)와 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>{e(ai_item['display_name'])}</strong>({ai_item['score']:.1f}점)입니다. 조건은 주소(URL)에 자동으로 저장됩니다.</p>
+    <p class="lede">예치금·예치기간·우대조건 충족 여부를 입력하면 GenRank 은행·뱅킹 Top 6(측정 주 {e(site.week)})의 대표 파킹통장 세후 실수령 이자(이자소득세 15.4% 반영)와 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>{gr_name_link(ai_item['genrank_url'], ai_item['display_name'])}</strong>({ai_item['score']:.1f}점)입니다. 조건은 주소(URL)에 자동으로 저장됩니다.</p>
     <p class="break-line"><strong>기본 시나리오 손익분기점:</strong> {e(bank_be_txt)}</p>
   </div>
 </section>

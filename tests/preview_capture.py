@@ -205,7 +205,7 @@ def main() -> int:
             page.goto(base + "/", wait_until="networkidle")
             # v4 — 이번 주 변동 배너 · AI 오추천 손실액 영수증 · 12개월 곡선 SVG · 갈아타기 손익분기점 계산기
             check("20.7점 스윙" in page.locator(".week-banner").inner_text(), "home week-banner: 20.7점 스윙 문구 없음")
-            check("D-8" in page.locator(".week-banner").inner_text(), "home week-banner: D-8 없음")
+            check("D-7" in page.locator(".week-banner").inner_text(), "home week-banner: D-7 없음")
             check("+185,846원" in page.locator("[data-out=\"receiptLoss\"]").inner_text(), "home receiptLoss != +185,846원")
             check(page.locator("#loss-receipt svg.curve-svg polyline").count() == 2, "home receipt: 인라인 SVG 폴리라인 2개 아님")
             check("흑자 전환 1개월" in (page.locator("#loss-receipt svg.curve-svg").text_content() or ""), "home receipt svg: 흑자 전환 표시 없음")
@@ -246,7 +246,7 @@ def main() -> int:
                   f"home v5: 입력값 요약 형식이 예시와 다름: {cond0!r}")
             check("내 조건 기준 주간 변화" in rc_txt0 and "2026-51 → 2026-52 주간 변동" in rc_txt0 and "20.7점 스윙" in rc_txt0,
                   "home v5: 내 조건 기준 주간 변화 한 줄 없음")
-            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-8(2026-12-31 종료)" in rc_txt0,
+            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-7(2026-12-31 종료)" in rc_txt0,
                   "home v5: 다시 올 이유 한 줄 압축 문구 없음")
             check("단일 카드 계산기가 아니라" in rc_txt0, "home v5: 단일 카드 계산기 아님 강조 없음")
             v0 = ssg.wallet_view(site, ssg.MINI_SCENARIOS[0])
@@ -305,21 +305,46 @@ def main() -> int:
                   f"home v7: 적중 요약이 2줄이 아님 ({audit_sec.locator('p.audit-line').count()}줄)")
             aud_txt = audit_sec.inner_text()
             for needle in ("AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)",
-                           "AI 맹점 지수 1.17계단", "과대평가 1위 토스뱅크 통장(+2.50)",
-                           "저평가 숨은 1위 케이뱅크 플러스박스(−3.75)",
-                           "4개 프로필 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)", "상세 표 보기"):
+                           "AI 맹점 지수 1.17계단", "토스뱅크 통장 +2.50 과대평가",
+                           "케이뱅크 플러스박스 −3.75 숨은 1위",
+                           "평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)", "상세 표 보기"):
                 check(needle in aud_txt, f"home v10: 적중 요약 문구 누락 {needle!r}")
             check(audit_sec.locator('a[href="bias/#ai-audit"]').count() == 1,
                   "home v7: 상세 표 링크(bias/#ai-audit) 없음")
-            check(audit_sec.locator('a[href="https://www.genrank.com/ko-kr/c/services-financial-creditcards"]').count() == 1,
+            check(audit_sec.locator('a[href="https://www.genrank.com/ko-kr/c/services-financial-creditcards"]').count() >= 2,
                   "home v10: 적중 요약 박스의 GenRank.com 인라인 링크 없음")
+            check(audit_sec.locator('a[href="https://www.genrank.com/ko-kr/c/services-financial-banks"]').count() == 1,
+                  "home v11: 적중 요약 박스의 은행 카테고리 링크 없음")
+            toss_u = next(b for b in site.banks if b["slug"] == "toss-bank")["genrank_url"]
+            kbank_u = next(b for b in site.banks if b["slug"] == "k-bank")["genrank_url"]
+            check(audit_sec.locator(f'a.gr-name[href="{toss_u}"]').count() == 1
+                  and audit_sec.locator(f'a.gr-name[href="{kbank_u}"]').count() == 1,
+                  "home v11: 적중 요약 2줄의 상품별 GenRank.com 링크 없음")
             check(bool(aud_box) and aud_box["height"] < 150,
                   f"home v7: 적중 요약 박스가 초슬림이 아님 (height={aud_box['height'] if aud_box else None}px)")
             check(page.locator("#diagnosis").count() == 0 and page.locator("#api-only").count() == 0,
                   "home v10: 제거한 v9 진단/순수 API 블록이 남아 있음")
             rc_lede = page.locator(".lede--receipt").inner_text()
-            check("카드·파킹통장을 새로 고르기 직전" in rc_lede and "1초 만에 영수증으로 확인하세요" in rc_lede,
-                  f"home v10: 여는 순간 문장 누락 ({rc_lede[:80]!r})")
+            check("신규 카드·파킹통장을 발급받기 직전 밤" in rc_lede and "영수증 한 장으로 확인하세요" in rc_lede,
+                  f"home v11: 여는 순간 문장 누락 ({rc_lede[:80]!r})")
+            # v11 — 주간 트리거 스트립 · 차별점 한 줄 · 데이터 옆 인라인 GenRank 링크
+            check(page.locator('.receipt-strip').is_visible(), "home v11: 주간 트리거 스트립 안 보임")
+            strip_txt = page.locator('.receipt-strip').inner_text()
+            for needle in ("측정 주 2026-12-20", "다음 갱신", "12/28(월) 09:00 KST", "프로모션 D-7", "2026-12-31 종료"):
+                check(needle in strip_txt, f"home v11: 스트립 문구 누락 {needle!r}")
+            with page.expect_download() as dl_top:
+                page.click('[data-act="download-ics-top"]')
+            check(dl_top.value.suggested_filename == "genrank-c15-reminders.ics",
+                  f"home v11: 스트립 .ics 버튼 파일명 {dl_top.value.suggested_filename!r}")
+            diff_txt = page.locator('[data-diff-line]').inner_text()
+            for needle in ("단일 카드 계산기와 다른 점", "통합 지갑 12개월 누적 순이익 곡선", "갈아타기 손익분기점",
+                           "1개월째 흑자 전환", "AI 1위 적중 성적표 16.7% (2/12)", "ai_audit() 실측"):
+                check(needle in diff_txt, f"home v11: 차별점 한 줄 문구 누락 {needle!r}")
+            check(page.locator('.brand-list a.brand-gr').count() == 12, "home v11: 브랜드 12개 GenRank.com 개별 링크 아님")
+            check(page.locator('.top-row a.score[href^="https://www.genrank.com/ko-kr/e/"]').count() == 12,
+                  "home v11: Top 6 점수 GenRank.com 링크 12개 아님")
+            check(page.locator('#loss-receipt .receipt .ledger a.gr-inline, #loss-receipt .receipt .ledger a[data-out$="Link"]').count() >= 4,
+                  "home v11: 영수증 원장 인라인 GenRank 링크 4개 미만")
             check(page.title().startswith("AI 오추천 손실액 영수증 — AI 1위 그대로 쓰면 연 185,846원 손해"),
                   f"home v10: title 이 v8-fix 정체성과 다름 ({page.title()!r})")
             check(page.locator("#faq .faq-item").count() == 3, "home v6: FAQ 항목 3개 아님")
@@ -405,7 +430,7 @@ def main() -> int:
             ics_txt = ics_raw.decode("utf-8")
             check(ics_txt.startswith("BEGIN:VCALENDAR\r\n") and ics_txt.rstrip().endswith("END:VCALENDAR"),
                   f"home v8: ics VCALENDAR 구조 오류 {ics_txt[:60]!r}")
-            for needle in ("VERSION:2.0", "PRODID:", "DTSTAMP:20261223T000000Z",
+            for needle in ("VERSION:2.0", "PRODID:", "DTSTAMP:20261224T000000Z",
                            "DTSTART;VALUE=DATE:20261231", "DTEND;VALUE=DATE:20270101",
                            "SUMMARY:프로모션 종료", "DTSTART:20261228T000000Z", "DTEND:20261228T003000Z",
                            "RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20270111T145959Z",
@@ -481,6 +506,10 @@ def main() -> int:
                 failures.append("card: Mr.Life(기본)에 '이 조건 1위' 태그가 보임 (hidden 미작동)")
             if not page.locator('.result[data-slug="shinhan-deep-oil"] [data-best]').is_visible():
                 failures.append("card: Deep Oil에 '이 조건 1위' 태그가 안 보임")
+            check(page.locator('.result .result-meta a[href^="https://www.genrank.com/ko-kr/e/"]').count() == 6,
+                  "card v11: 결과 6개 행 GenRank 점수 인라인 링크 아님")
+            check(page.locator('.result a.rank[href^="https://www.genrank.com/ko-kr/e/"]').count() == 6,
+                  "card v11: 결과 6개 행 순위 GenRank 링크 아님")
             check(page.locator('.result[data-slug="shinhan-deep-oil"] [data-gap]').inner_text() == "AI 2위 → 내 조건 1위 · ▲1계단",
                   f"card gap deep-oil={page.locator('.result[data-slug="shinhan-deep-oil"] [data-gap]').inner_text()!r}")
             check(page.locator('.result[data-slug="shinhan-mr-life"] [data-gap]').inner_text() == "AI 1위 → 내 조건 2위 · ▼1계단",
@@ -554,6 +583,10 @@ def main() -> int:
                 failures.append("bank: 카카오뱅크(기본)에 '이 조건 1위' 태그가 보임")
             if not page.locator('.result[data-slug="k-bank"] [data-best]').is_visible():
                 failures.append("bank: 케이뱅크에 '이 조건 1위' 태그가 안 보임")
+            check(page.locator('.result .result-meta a[href^="https://www.genrank.com/ko-kr/e/"]').count() == 6,
+                  "bank v11: 결과 6개 행 GenRank 점수 인라인 링크 아님")
+            check(page.locator('.result a.rank[href^="https://www.genrank.com/ko-kr/e/"]').count() == 6,
+                  "bank v11: 결과 6개 행 순위 GenRank 링크 아님")
             check(page.locator('.result[data-slug="k-bank"] [data-gap]').inner_text() == "AI 6위 → 내 조건 1위 · ▲5계단",
                   f"bank gap k-bank={page.locator('.result[data-slug="k-bank"] [data-gap]').inner_text()!r}")
             page.screenshot(path=str(SHOT_DIR / "bank-desktop.png"), full_page=True)
@@ -609,6 +642,20 @@ def main() -> int:
             for needle in ("AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4", "AI 맹점 지수 1.17계단",
                            "과대평가 TOP 1", "숨은 1위 TOP 1", "토스뱅크 통장", "케이뱅크 플러스박스"):
                 check(needle in audit_bias_txt, f"bias v6: #ai-audit 문구 누락 {needle!r}")
+            check(page.locator('#genrank-links table.links-table tbody tr').count() == 7,
+                  "bias v11: 딥링크 매핑 표 7행 아님")
+            lk_txt = page.locator('#genrank-links').inner_text()
+            for needle in ("GenRank.com 딥링크 매핑", "GET /api/v2/categories/services-financial-creditcards/rankings",
+                           "GET /api/v2/runs", "대응 공개 페이지", "2026-52 신용카드 에디션", "브랜드 12개 개별 공개 페이지"):
+                check(needle in lk_txt, f"bias v11: 딥링크 매핑 문구 누락 {needle!r}")
+            check(page.locator('#genrank-links a[href^="https://www.genrank.com/ko-kr/e/"]').count() == 12,
+                  "bias v11: 매핑 표 브랜드 12개 링크 아님")
+            check(page.locator('#weekly-change a.gr-name[href^="https://www.genrank.com/ko-kr/e/"]').count() == 16,
+                  "bias v11: 주간 변화 표 행별 브랜드 링크 16개 아님")
+            check(page.locator('#ai-audit .audit-table--profiles a.gr-name[href^="https://www.genrank.com/ko-kr/e/"]').count() == 16,
+                  "bias v11: 프로필 표 행별 GenRank 링크 16개 아님")
+            check(page.locator('#ai-audit .audit-table--products a.gr-inline[href^="https://www.genrank.com/ko-kr/e/"]').count() == 12,
+                  "bias v11: 12개 상품 갭 표 행별 GenRank 링크 아님")
             expected_files = {
                 "json": "genrank-c15-bias-report-2026-12-20.json",
                 "csv-domains": "genrank-c15-citation-domains-2026-12-20.csv",
@@ -714,6 +761,7 @@ def main() -> int:
                   and "저장 조건 대비 " in mpage.locator('[data-out="condCompare"]').inner_text(),
                   "mobile home v8: 저장 조건 비교가 보이지 않음")
             check(mpage.locator('[data-act="download-ics"]').is_visible(), "mobile home v8: .ics 버튼 안 보임")
+            check(mpage.locator('.strip-ics').is_visible(), "mobile home v11: 스트립 .ics 버튼 안 보임")
             overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             if overflow > 1:
                 failures.append(f"mobile home(after cond save): 가로 넘침 {overflow}px")

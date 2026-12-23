@@ -1,4 +1,4 @@
-> 실측 일시 2026-12-23T14:56:45+09:00 · Playwright Chromium headless 160.0.8195.19 · 1280px / 390px · 원본 `docs/style-measurements.json`
+> 실측 일시 2026-12-24T01:16:38+09:00 · Playwright Chromium headless 160.0.8195.19 · 1280px / 390px · 원본 `docs/style-measurements.json`
 
 | 요소 | 선택자 | 뷰포트 | font-family | font-size | font-weight | line-height | color | background-color | padding | border-radius | min-height |
 |---|---|---|---:|---:|---:|---|---|---|---:|---:|---:|

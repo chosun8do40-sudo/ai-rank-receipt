@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-23T14:56:45+09:00",
+ "measured_at": "2026-12-24T01:16:38+09:00",
  "browser": "Playwright Chromium headless 160.0.8195.19",
  "viewports": {
   "desktop": 1280,
@@ -38,7 +38,7 @@
    "display": "block",
    "rect": {
     "w": 1280,
-    "h": 12976
+    "h": 13375
    },
    "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
   },
@@ -82,7 +82,7 @@
    "display": "block",
    "rect": {
     "w": 780,
-    "h": 2226
+    "h": 2243
    },
    "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
   },
@@ -214,7 +214,7 @@
    "display": "block",
    "rect": {
     "w": 708,
-    "h": 376
+    "h": 356
    },
    "textSample": "지금 할 일 3단계 + 알림·비교 — 이 영수증 안에서 바로 이어서 주소에 내 조건이 저장됩니다 — 즐겨찾기"
   },
@@ -236,7 +236,7 @@
    "display": "block",
    "rect": {
     "w": 780,
-    "h": 285
+    "h": 304
    },
    "textSample": "데이터 출처 분리 — GenRank API v2 응답 스냅샷(data/genrank_snapshot.json"
   },
@@ -302,9 +302,9 @@
    "display": "table",
    "rect": {
     "w": 970,
-    "h": 190
+    "h": 564
    },
-   "textSample": "카테고리AI 응답(인용)상위 20개 도메인 인용 합계공식 금융사 인용 (도메인별)네이버 블로그·카페 인용배율"
+   "textSample": "데이터 블록GenRank API v2 엔드포인트 (Base https://www.genrank.com/api"
   },
   {
    "page": "/",
@@ -324,7 +324,7 @@
    "display": "block",
    "rect": {
     "w": 390,
-    "h": 19990
+    "h": 20494
    },
    "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
   },
@@ -368,7 +368,7 @@
    "display": "block",
    "rect": {
     "w": 358,
-    "h": 3403
+    "h": 3429
    },
    "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
   },
@@ -500,7 +500,7 @@
    "display": "block",
    "rect": {
     "w": 326,
-    "h": 625
+    "h": 586
    },
    "textSample": "지금 할 일 3단계 + 알림·비교 — 이 영수증 안에서 바로 이어서 주소에 내 조건이 저장됩니다 — 즐겨찾기"
   },
@@ -522,7 +522,7 @@
    "display": "block",
    "rect": {
     "w": 358,
-    "h": 553
+    "h": 590
    },
    "textSample": "데이터 출처 분리 — GenRank API v2 응답 스냅샷(data/genrank_snapshot.json"
   },
@@ -588,9 +588,9 @@
    "display": "table",
    "rect": {
     "w": 820,
-    "h": 225
+    "h": 575
    },
-   "textSample": "카테고리AI 응답(인용)상위 20개 도메인 인용 합계공식 금융사 인용 (도메인별)네이버 블로그·카페 인용배율"
+   "textSample": "데이터 블록GenRank API v2 엔드포인트 (Base https://www.genrank.com/api"
   }
  ]
 }
