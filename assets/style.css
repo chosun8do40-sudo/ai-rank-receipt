@@ -198,12 +198,15 @@ p { margin: 0 0 12px; }
 .top-row .name a:hover { text-decoration: underline; }
 .top-row .sub { grid-column: 2; font-size: 13px; color: var(--muted); }
 .top-row .score { font-family: var(--mono); text-align: right; font-size: 15px; }
+.top-row a.score { color: inherit; text-decoration: underline; text-decoration-color: #a8a29e; text-underline-offset: 2px; }
+.top-row a.score:hover { color: var(--forest); }
 .top-row .delta { grid-column: 3; text-align: right; font-family: var(--mono); font-size: 12px; }
 
-.brand-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; }
-.brand-list li { border-bottom: 1px dotted var(--rule); }
-.brand-list a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; padding: 11px 0; text-decoration: none; align-items: baseline; }
-.brand-list a:hover .b-name { text-decoration: underline; }
+.brand-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0; }
+.brand-list li { border-bottom: 1px dotted var(--rule); display: flex; align-items: baseline; gap: 8px; }
+.brand-list a.brand-main { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; padding: 11px 0; text-decoration: none; align-items: baseline; }
+.brand-list a.brand-main:hover .b-name { text-decoration: underline; }
+.brand-list .brand-gr { flex: none; padding: 11px 0; font-family: var(--mono); font-size: 11px; color: var(--forest); text-decoration: underline; white-space: nowrap; }
 .brand-list .b-rank { font-family: var(--mono); font-size: 13px; color: var(--forest); }
 .brand-list .b-name { font-weight: 600; font-size: 15px; }
 .brand-list .b-kind { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
@@ -282,6 +285,8 @@ details.assumptions li { margin-bottom: 4px; }
 .result:first-of-type { margin-top: 0; }
 .result-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 4px; }
 .result-head .rank { font-family: var(--mono); font-size: 15px; color: var(--forest); }
+.result-head a.rank { text-decoration: underline; text-decoration-color: #a8a29e; text-underline-offset: 2px; }
+.result-meta a { color: var(--forest); }
 .result-name { font-size: clamp(18px, 2.2vw, 22px); font-weight: 800; letter-spacing: -0.03em; }
 .result-name a { text-decoration: none; }
 .result-name a:hover { text-decoration: underline; }
@@ -382,6 +387,17 @@ details.assumptions li { margin-bottom: 4px; }
 
 /* ── 갭 표시 · 질문 목록 · 인용 원문 링크 ─────────────────── */
 .gap-line { margin: 2px 0 8px; font-family: var(--mono); font-size: 12.5px; }
+.gr-name { color: inherit; text-decoration: underline; text-decoration-color: #a8a29e; text-underline-offset: 2px; }
+a.gr-name:hover { color: var(--forest); }
+.trace-src { margin: 6px 0 0; font-size: 12px; line-height: 1.5; }
+.trace-src a { color: var(--forest); }
+.stat-src { margin: 6px 0 0; line-height: 1.45; }
+.stat-src a { color: var(--forest); }
+.faq-src { margin: 10px 0 0; }
+.faq-src a { color: var(--forest); }
+.links-table code { font-family: var(--mono); font-size: 11px; overflow-wrap: anywhere; word-break: break-all; }
+.links-table td { font-size: 12.5px; }
+.links-table .gr-link-list a { color: var(--forest); }
 .top-row .gap-line { grid-column: 2 / 4; margin: 0; }
 .q-list { margin: 6px 0 10px; padding-left: 20px; }
 .q-list li { padding: 8px 0; border-bottom: 1px dotted var(--rule); font-size: 15px; }
@@ -493,11 +509,32 @@ details.assumptions li { margin-bottom: 4px; }
 .week-line a { color: var(--forest); }
 
 /* ── 홈: 단일 결론 영수증이 첫 화면 (영수증 헤드라인 h1 · 리드 · 예외 데모 링크) ─ */
-.receipt > .paper-head { margin-bottom: 10px; }
-.receipt-h1 { margin: 2px 0 8px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.045em; line-height: 1.14; }
-.receipt > .kicker { margin-bottom: 8px; }
+.receipt > .paper-head { margin-bottom: 6px; }
+.receipt-h1 { margin: 0 0 6px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.045em; line-height: 1.14; }
+.receipt > .kicker { margin-bottom: 4px; }
 .lede--receipt { font-size: 15px; max-width: none; margin: 0 0 8px; }
 .paper-head a { color: var(--forest); }
+/* ── v11: 영수증 헤더 옆 주간 트리거 스트립 (측정 주·다음 갱신·프로모션 D-day·.ics) ─ */
+.receipt-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+  margin: 0 0 8px; padding: 5px 10px; border: 1px solid var(--ink); background: var(--white);
+  font-size: 12.5px; line-height: 1.4; color: var(--ink-2);
+}
+.receipt-strip .strip-item strong { color: var(--ink); }
+.receipt-strip .strip-item + .strip-item::before { content: "· "; color: var(--muted); }
+.strip-ics {
+  font: inherit; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--forest);
+  background: var(--white); border: 1px solid var(--forest); padding: 4px 10px; min-height: 32px;
+  cursor: pointer; margin-left: auto;
+}
+.strip-ics:hover { background: var(--forest); color: var(--paper); }
+.diff-line {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  margin-top: 12px; padding: 8px 12px; border: 1px dashed var(--ink); background: var(--white);
+  font-size: 13px; line-height: 1.5; color: var(--ink-2);
+}
+.diff-line strong { color: var(--ink); }
+.diff-line a { color: var(--forest); }
 
 /* ── 영수증 상단 입력값 요약 줄 ──────────────────────────── */
 .receipt-cond {
@@ -530,7 +567,7 @@ details.assumptions li { margin-bottom: 4px; }
 
 /* ── AI 오추천 손실액 영수증 (단일 핵심 결론) ─────────────── */
 .loss-receipt-section { margin-top: clamp(10px, 1.6vw, 18px); }
-.loss-receipt-section .receipt > .scenario-chips { margin: 6px 0 10px; }
+.loss-receipt-section .receipt > .scenario-chips { margin: 4px 0 8px; }
 .receipt { border-width: 2px; }
 .receipt-title { margin: 2px 0 8px; font-size: clamp(20px, 3vw, 28px); line-height: 1.32; letter-spacing: -0.03em; }
 .loss-figure { font-family: var(--mono); color: var(--burgundy); font-weight: 800; white-space: nowrap; }
@@ -581,6 +618,8 @@ details.assumptions li { margin-bottom: 4px; }
 /* ── 반응형 (모바일 390px) ────────────────────────────────── */
 @media (max-width: 720px) {
   .brand-list { grid-template-columns: 1fr; }
+  .brand-list a.brand-gr { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; }
+  .strip-ics { min-height: 44px; }
   .actions-grid { grid-template-columns: 1fr; }
   .hero-actions .btn { flex: 1 1 100%; }
   .trace-grid { grid-template-columns: 1fr; }
