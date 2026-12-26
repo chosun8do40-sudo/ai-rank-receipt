@@ -844,7 +844,7 @@ def main() -> int:
             og_url = ssg.SITE_URL + "/" + ssg.og_image_rel_path(p)
             if og_url not in rm_txt:
                 failures.append(f"route-map.md: og:image URL 누락 {og_url}")
-        for needle in ("HTTP 200", "curl", "2026-12-24"):
+        for needle in ("HTTP 200", "curl", "2026-12-26"):
             if needle not in rm_txt:
                 failures.append(f"route-map.md: '{needle}' 누락")
 
