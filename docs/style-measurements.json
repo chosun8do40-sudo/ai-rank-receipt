@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-24T01:16:38+09:00",
+ "measured_at": "2026-12-26T09:53:29+09:00",
  "browser": "Playwright Chromium headless 160.0.8195.19",
  "viewports": {
   "desktop": 1280,
@@ -38,7 +38,7 @@
    "display": "block",
    "rect": {
     "w": 1280,
-    "h": 13375
+    "h": 17976
    },
    "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
   },
@@ -82,9 +82,9 @@
    "display": "block",
    "rect": {
     "w": 780,
-    "h": 2243
+    "h": 2220
    },
-   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
+   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 3종 안"
   },
   {
    "page": "/",
@@ -236,7 +236,7 @@
    "display": "block",
    "rect": {
     "w": 780,
-    "h": 304
+    "h": 410
    },
    "textSample": "데이터 출처 분리 — GenRank API v2 응답 스냅샷(data/genrank_snapshot.json"
   },
@@ -324,7 +324,7 @@
    "display": "block",
    "rect": {
     "w": 390,
-    "h": 20494
+    "h": 26017
    },
    "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
   },
@@ -368,9 +368,9 @@
    "display": "block",
    "rect": {
     "w": 358,
-    "h": 3429
+    "h": 3352
    },
-   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 데모 ?"
+   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 3종 안"
   },
   {
    "page": "/",
@@ -522,7 +522,7 @@
    "display": "block",
    "rect": {
     "w": 358,
-    "h": 590
+    "h": 809
    },
    "textSample": "데이터 출처 분리 — GenRank API v2 응답 스냅샷(data/genrank_snapshot.json"
   },

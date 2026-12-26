@@ -1,23 +1,13 @@
 # AI 오추천 손실액 영수증 — AI vs 내 지갑 역전 시뮬레이터
 
-GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 (**참가 번호 0368** · 작품 `c_15` · 「AI 1위 영수증」의 v11).
-**AI가 1위라고 추천한 카드·파킹통장을 그대로 1년 쓰면 내 지갑에서 얼마가 빠져나가는지** — 「AI 말대로 1년 쓰기 vs 내 조건 1위로 갈아타기」 **12개월 누적 순이익 곡선(순수 인라인 SVG)** 과 **갈아타기 손익분기점(몇 개월째부터 흑자 전환)** 으로 즉시 계산하는 정적 웹 서비스입니다. GenRank AI 1위를 카드·은행 공식 약관 숫자로 검산하고, AI가 1위를 고를 때 공식 금융사보다 **네이버 블로그·카페를 2.0배/2.1배 더 인용**한 사실(GenRank `citations` API)을 "내 지갑 연 손실액 **+185,846원**"이라는 한 줄 결론으로 묶었습니다.
+GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작 (**참가 번호 0368** · 작품 `c_15` · 「AI 1위 영수증」의 v12). **AI가 1위라고 추천한 카드·파킹통장을 그대로 1년 쓰면 내 지갑에서 얼마가 빠져나가는지** — 「AI 말대로 1년 쓰기 vs 내 조건 1위로 갈아타기」 **12개월 누적 순이익 곡선(순수 인라인 SVG)** 과 **갈아타기 손익분기점(몇 개월째부터 흑자 전환)** 으로 즉시 계산하는 정적 웹 서비스입니다. GenRank AI 1위를 카드·은행 공식 약관 숫자로 검산하고, AI가 1위를 고를 때 공식 금융사보다 **네이버 블로그·카페를 2.0배/2.1배 더 인용**한 사실(GenRank `citations` API)을 "내 지갑 연 손실액 **+185,846원**"이라는 한 줄 결론으로 묶었습니다.
 
-**v11: 데이터 옆 GenRank.com 인라인 딥링크 + 주간 트리거 스트립 + 여는 순간 문구.** ① 홈·`/bias/`·`/card/`·`/bank/`의 모든 데이터 행에 해당 GenRank.com 페이지로 바로 누를 수 있는 링크를 붙였습니다 — 영수증 원장 4행 GenRank.com 링크, 적중 요약 2줄의 토스뱅크 통장·케이뱅크 플러스박스 브랜드 링크(`class="gr-name"`), Top 6 점수 링크(`class="score"`), 브랜드 12개 목록 행별 `GenRank.com` 링크(`class="brand-gr"`), 카드·은행 결과 행의 순위·GenRank 점수 링크, `/bias/` 프로필·12개 상품·주간 변화 표 행별 링크, `/bias/#genrank-links`의 **GenRank.com 딥링크 매핑 표**(`data-genrank-links` — API v2 엔드포인트 ↔ 공개 페이지 7행 + 브랜드 12개 `/ko-kr/e/{slug}` + 질문 `/ko-kr/q/{slug}`). ② 신규 카드·파킹통장 발급 직전 밤을 여는 순간으로 박은 `.lede--receipt` 한 문장(`신규 카드·파킹통장을 발급받기 직전 밤, AI 1위 조합과 내 조건 1위의 12개월 통합 손익·갈아타기 시점을 영수증 한 장으로 확인하세요`)과 영수증 헤더 바로 위 주간 트리거 스트립(`data-receipt-strip`: 측정 주 2026-12-20 · 다음 갱신 12/28(월) 09:00 KST · 프로모션 D-7 · 2026-12-31 종료 · `알림 .ics 받기` 버튼 `data-act="download-ics-top"`). ③ 영수증 아래 차별점 한 줄(`data-diff-line`): 단일 카드 계산기와 다른 점 — 카드+파킹통장 통합 지갑 12개월 누적 순이익 곡선 · 갈아타기 손익분기점(1개월째 흑자 전환) · AI 1위 적중 성적표 16.7% (2/12) `ai_audit()` 실측. 적중 요약 2줄은 `토스뱅크 통장 +2.50 과대평가 · 케이뱅크 플러스박스 −3.75 숨은 1위 · 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)`. 빌드 기준일 2026-12-24(프로모션 **D-7**), 1280×900 첫 화면 실측: 영수증 top **174px** → 스트립 bottom 290px → h1 bottom **575px** → 원장 bottom **845px** → 지금 할 일 3단계 바 top **859px** (< 900px).
-
-**v10: 단일 결론 영수증 구조 + AI 1위 적중 성적표 실측 확장.** 홈은 별도 진입 화면 없이 **단일 결론 영수증(`.receipt`)으로 바로 시작**합니다 — 카드·파킹통장을 새로 고르기 직전 1초 만에 확인하는 여는 순간 문장(`카드·파킹통장을 새로 고르기 직전, AI 1위 조합을 그대로 썼을 때 1년에 얼마 손해인지 1초 만에 영수증으로 확인하세요`) → 결론 금액(`+185,846원`) → `지금 할 일 3단계` 실행 액션 바(top **820px** < 900px). 영수증 바로 아래 `AI 1위 적중 성적표` 초슬림 2줄 요약은 `scripts/calc.py ai_audit()` 실측값 그대로 **AI 1위 적중률 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)**, **AI 맹점 지수 1.17계단**, **과대평가 1위 토스뱅크 통장(+2.50) · 저평가 숨은 1위 케이뱅크 플러스박스(−3.75)**, **4개 프로필 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)**을 출처 GenRank.com 인라인 링크·`/bias/#ai-audit` 상세 표 링크와 함께 적고, 모바일(390px)·데스크톱(1280px) 계산 스타일 실측표를 13요소 × 2뷰포트 = **26행**으로 갱신했습니다.
-
-**v8: 디자인 근거 실측표 + 두 가지 실제 액션(알림·비교) + API 응답 필드 매핑.** ① 스크린샷을 열기 어려운 환경에서도 레이아웃·색상·여백·글꼴 수치를 바로 확인할 수 있도록 **모바일(390px)·데스크톱(1280px) 디자인 실측표**(계산 스타일 실측값·팔레트 HEX·WCAG 명암비·터치 44px·32회 렌더링 가로 넘침 0px·`docs/screenshots/` 16장 목록)를 이 문서 상단·[`docs/design-notes.md`](docs/design-notes.md)·제품 소개에 함께 적었습니다. ② `지금 할 일 3단계` 바에 **`내 조건 저장·비교`**(localStorage 스냅샷 → 조건을 바꾸거나 다시 열면 `저장 조건 대비 −174,393원/년`처럼 인라인 diff + 덮어쓰기/지우기)와 **`알림 일정(.ics) 내려받기`**(프로모션 종료 `2026-12-31` + 매주 월요일 09:00 GenRank 새 측정 주 점검, RFC 5545 CRLF·75바이트 줄 접기)를 추가했습니다. ③ `.receipt` 원장 행 4곳에 각 상품의 **GenRank.com 개별 링크를 인라인**으로 넣고, `data/genrank_snapshot.json`의 API v2 필드(`rankings`·`questions`·`citations`·`week_start`)와 `data/terms_official.json`(확인일 2026-12-22)을 분리한 **데이터 출처 캡션**(홈 + `/bias/`)을 넣었습니다. 프로모션 D-day는 빌드 기준일 2026-12-23으로 **D-8**.
-
-**v5: 홈 첫 화면은 히어로 문단이 아니라 단일 결론 영수증(`.receipt`)으로 시작합니다.** 영수증 상단의 **지금 선택한 내 조건 요약 줄**(`월 120만 · 주유 30만 · 목돈 1,000만 · 우대 충족`)과 상황 칩 4종 → `h1` 결론 금액 → **결론 금액 바로 아래 `지금 할 일 3단계` 실행 액션 바**(① 내 조건 링크 복사 ② 1위 상품 공식 안내 확인 → ③ 우대·전월실적 체크리스트·영수증 인쇄)가 1280×900 첫 화면 안(top 806px)에 고정됩니다. 단일 카드 계산기가 아니라 **신용카드 + 파킹통장 통합 지갑 12개월 누적 순이익 곡선 & 갈아타기 손익분기점 시뮬레이터**입니다.
-
-**v7: v5의 가벼운 첫 화면 복원 + v6 적중률은 초슬림 2줄 요약만.** 홈 `.receipt` 바로 아래 펼쳤던 v6 4행 적중 성적표 표를 걷어내고 **초슬림 2줄 요약 박스**만 남겼습니다 — 1줄: `AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (16.7%) · AI 맹점 지수 1.17계단`, 2줄: `과대평가 1위 토스뱅크 통장(+2.50) · 저평가 숨은 1위 케이뱅크 플러스박스(−3.75) · 평균 연 손실 100,439원 → 상세 표 보기`. 상세 4프로필 매트릭스·12개 상품 갭 표·CSV 내보내기는 **`/bias/#ai-audit`** 로 분리했습니다. `lede--receipt`와 `왜?` 문단도 한 줄씩 줄여 첫 화면 정보 밀도를 v5 수준으로 되돌렸습니다.
-
-**v6: 「AI 1위 적중 성적표」 — GenRank 실제 순위 × 공식 약관 교차 실측.** 4개 생활 프로필(자차 출퇴근 직장인 · 해외여행·직구 준비 · 목돈 1,000만 원 파킹 대기 · 사회초년생 첫 카드)에서 AI 1위 조합과 공식 약관으로 다시 계산한 실제 1위 조합을 `scripts/calc.py` `ai_audit()`로 실측했습니다. **AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)**, **AI 맹점 지수 1.17계단**(카드 0.75 · 은행 1.58), **과대평가 TOP 1 토스뱅크 통장**(AI 2위 → 평균 실제 4.50위, +2.50계단) · **저평가 숨은 1위 TOP 1 케이뱅크 플러스박스**(AI 6위 → 평균 실제 2.25위, −3.75계단, 4개 프로필 중 2개 실제 1위), 4개 프로필 평균 연 손실액 **100,439원**(최대 185,846원 · 합계 401,757원). 홈 `.receipt` 바로 아래 초슬림 2줄 요약 `AI 1위 적중 성적표`(v7), `/bias/#ai-audit` 4개 프로필 매트릭스·12개 상품 갭 표 전체와 CSV 내보내기, 홈 `FAQPage` + `Dataset` JSON-LD(화면 FAQ 3개와 글자까지 일치), 브랜드 12페이지 `additionalProperty`, `docs/route-map.md` 링크.
+**v12: 꾸밈 규칙·화면 자료 텍스트화 + 예외 상태 3종(빈 결과 · 느린 응답 · API 오류) + 호출 API 경로 목록 + 상황 4종 미리보기 표.** ① 홈 `#design-rules`(`data-design-rules`) **꾸밈 규칙**(팔레트 4색 HEX·WCAG 16.61:1/9.00:1/7.61:1 · 글꼴 계층 · `border-radius: 0px` · 폭·여백 토큰 · 모바일 390px 배치 · 인쇄)과 **화면 자료**(실제 렌더링 캡처 6장 썸네일 + `docs/screenshots/` 16장 링크)를 첫 HTML 텍스트로 적었고, 첫 화면의 중복 문구(kicker)와 예외 데모 링크를 걷어내고 **모바일 머리글을 101px 한 줄**로 줄였습니다(가로 넘침 0px · 터치 44px 유지, 데스크톱 `지금 할 일 3단계` 바 top **835px** < 900px). ② `#states` **예외 상태 3종 표** — 빈 결과(`?empty=1`, `data-out="scEmpty"`) · 느린 응답(`?slow=1`, 3초 타임아웃 배너 → 3.6초 자동 복구) · API 오류(`?error=1`, `data-out="loadErr"` + `다시 시도`)를 각각 다른 문구·동작으로 안내합니다. ③ 데이터 출처 캡션과 README 상단에 **호출하는 GenRank.com API v2 경로 7개**를 적었습니다. ④ `data-scenario-matrix` **상황 4종 미리보기 표** — 네 상황의 AI 1위 조합·내 조건 1위 조합·연 차이를 빌드 시 미리 계산(185,846 · 11,453 · 113,846 · 18,612원)해 조건을 바꾸면 결과가 바뀌는 것을 첫 HTML에서 확인할 수 있습니다. 중복이던 '목돈 1,000만 원 파킹 대기' 입력을 주유 25만·월 100만으로 분리했습니다(적중률 16.7%·맹점 지수 1.17계단 유지, 평균 연 손실 82,439원 · 합계 329,757원).
 
 - **라이브**: <https://chosun8do40-sudo.github.io/ai-rank-receipt/> · **저장소**: <https://github.com/chosun8do40-sudo/ai-rank-receipt>
-- **측정 주** 2026-12-20 (`2026-52` 에디션, 전주 `2026-51`) · **약관 확인일** 2026-12-22 · **빌드 기준일** 2026-12-24(프로모션 **D-7**) · **출처: GenRank.com**
+- **측정 주** 2026-12-20 (`2026-52` 에디션, 전주 `2026-51`) · **약관 확인일** 2026-12-22 · **빌드 기준일** 2026-12-26(프로모션 **D-5**) · **출처: GenRank.com**
 - **페이지 16** (`/`, `/card/`, `/bank/`, `/bias/`, `/brands/{12}/`) + 페이지별 `og:image` 16장(1200×630 PNG) + `sitemap.xml` 16 URL
+
 
 ## 빠른 실행 (Quickstart)
 
@@ -36,6 +26,18 @@ python3 tests/test_calculator.py && python3 tests/site_check.py
 - 환경: Python 3.12 표준 라이브러리 + Pillow(og:image) + lxml·Playwright(테스트). 외부 CDN·런타임 프레임워크 없음.
 
 ## 사용한 GenRank.com API v2 경로
+
+**호출하는 GenRank.com API v2 경로 — 7개 (`scripts/fetch_genrank.py`가 호출하는 전체 목록, Base `https://www.genrank.com/api/v2`)**
+
+- `GET /api/v2/runs` — 측정 주 목록 (`language=ko`)
+- `GET /api/v2/categories/services-financial-creditcards/rankings` — 신용카드 순위 (`language=ko&limit=20`)
+- `GET /api/v2/categories/services-financial-creditcards/questions` — 신용카드 질문 (`language=ko&limit=20`)
+- `GET /api/v2/categories/services-financial-creditcards/citations` — 신용카드 인용 출처 (`language=ko&limit=20&urls=3`)
+- `GET /api/v2/categories/services-financial-banks/rankings` — 은행·뱅킹 순위 (`language=ko&limit=20`)
+- `GET /api/v2/categories/services-financial-banks/questions` — 은행·뱅킹 질문 (`language=ko&limit=20`)
+- `GET /api/v2/categories/services-financial-banks/citations` — 은행·뱅킹 인용 출처 (`language=ko&limit=20&urls=3`)
+
+> 같은 경로를 `{slug}` 표기로 쓰면 `GET /api/v2/categories/{slug}/rankings` · `GET /api/v2/categories/{slug}/questions` · `GET /api/v2/categories/{slug}/citations` 입니다. 홈 데이터 출처 캡션(`data-api-map` · `api-map-paths`)에도 같은 7개 경로가 그대로 적혀 있습니다.
 
 Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENRANK_API_KEY>` — **`GENRANK_API_KEY` 환경변수 전용**(코드·저장소·화면·로그에 미기록) · `language=ko` · 측정 주 **2026-12-20**
 
@@ -62,15 +64,22 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 | 연회비·전월실적·할인 한도·기본/우대금리·보관 한도 | **공식 약관** `data/terms_official.json` (`meta.verified_on 2026-12-22`·`meta.tax_rate 0.154`) | 카드 연 순혜택·파킹통장 세후 이자·12개월 누적 곡선·갈아타기 손익분기점 (`scripts/calc.py`) |
 | AI 1위 적중률·AI 맹점 지수 | **API v2의 AI 순위 × 공식 약관 재계산 실제 순위** 교차 (`scripts/calc.py ai_audit()`): 4개 프로필 × 3칸 = 12칸 중 2칸(16.7%), AI 순위와 실제 순위 차이의 평균 1.17계단 | 홈 2줄 요약 `#ai-audit`·`/bias/#ai-audit` 4프로필·12상품 갭 표·CSV·Dataset JSON-LD |
 
-**페이지별 SEO 생성 코드 (`build.py`)**: `head()` (build.py **489–526행**)가 페이지마다 고유한 `<title>`(**504행**)·`<meta name="description">`(**505행**)·`<link rel="canonical">`(**507행**)·`<meta property="og:image">`(**513행**)를 생성합니다. 페이지 경로 → 고유 `og:image` 파일 매핑은 `og_image_rel_path()` (**476행**), 페이지별 제목·설명·og 문구는 각 렌더 함수(`render_home` **1428행**·`render_card_page` **3172행**·`render_bank_page` **3595행**·`render_bias_page` **2688행**·`render_brand_page` **3998행**)가 넘깁니다. 그 결과 **고유 title 17개(16페이지+404) · description 17개 · canonical 16개 · 페이지별 og:image 16장(고유 URL 16개, 1200×630 PNG)** 이며 `sitemap.xml` 16 URL 과 일치합니다 — 16페이지 + 16 `og:image` = **32/32 URL HTTP 200** curl 실측표는 [`docs/route-map.md`](docs/route-map.md) (16개 브랜드 페이지 `/brands/{slug}/` + `/card/` + `/bank/` + `/bias/` + `/`).
+**페이지별 SEO 생성 코드 (`build.py`)**: `head()` (build.py **489–526행**)가 페이지마다 고유한 `<title>`(**504행**)·`<meta name="description">`(**505행**)·`<link rel="canonical">`(**507행**)·`<meta property="og:image">`(**513행**)를 생성합니다. 페이지 경로 → 고유 `og:image` 파일 매핑은 `og_image_rel_path()` (**476행**), 페이지별 제목·설명·og 문구는 각 렌더 함수(`render_home` **1568행**·`render_card_page` **3318행**·`render_bank_page` **3744행**·`render_bias_page` **2834행**·`render_brand_page` **4150행**)가 넘깁니다. 그 결과 **고유 title 17개(16페이지+404) · description 17개 · canonical 16개 · 페이지별 og:image 16장(고유 URL 16개, 1200×630 PNG)** 이며 `sitemap.xml` 16 URL 과 일치합니다 — 16페이지 + 16 `og:image` = **32/32 URL HTTP 200** curl 실측표는 [`docs/route-map.md`](docs/route-map.md) (16개 브랜드 페이지 `/brands/{slug}/` + `/card/` + `/bank/` + `/bias/` + `/`).
 
 ## 예외·오류·빈 상태 처리 검증 요약
 
-- **빈 결과**: 월 소비 0원·예치금 0원 → 안내 패널 + 원클릭 기본값 복원(`data-out="empty"`), 월 30만원 미만 전월실적 안내(`below`), 예치금 1억원 초과 예금자보호 경고(`protect`).
-- **지연·오류**: 스크립트 지연 3초 타임아웃(`setTimeout`)·차단(`onerror`)·JSON 파싱/계산 예외(`try/catch`) → `계산 데이터를 불러오지 못했습니다` 배너 + `다시 시도`(`loadErr`); `fetch_genrank.py`는 30초 타임아웃·429/5xx 백오프·빈 응답·JSON 오류 시 **기존 스냅샷 보존** 후 종료 코드 1.
-- **빈·지연 상태 코드 위치 (`build.py` 행 번호)**: 빈 입력 — 홈 `data-out="scEmpty"` 패널 **1636–1642행** + `data-act="restore-scenario"` 복원 **2323–2327행**, `/card/` `data-out="empty"` **3303–3307행**·`data-out="below"` **3308–3312행**·`restoreMsg` **3536–3543행**, `/bank/` `data-out="empty"` **3712–3716행**·`data-out="protect"` **3717–3721행**·`restoreMsg` **3968–3975행**. 지연·오류 — `load_error_banner()` **706–709행**, 3초 타임아웃 얼리 가드 `early_guard_script()` **713–731행**(타임아웃 문구 **728행**), 홈 `?slow=1` 3.6초 지연 **2071–2072행**·**2377행**, `/card/` **3372–3373행**·**3553행**, `/bank/` **3780–3781행**·**3985행**, `/bias/` 내보내기 실패 문구 **2975행**·`BIAS_EXPORT_JS` **2392행~**.
-- **자동 검증**: `tests/preview_capture.py` Playwright Chromium 16페이지×2뷰포트 — 가로 넘침 **0px**·콘솔 오류 **0건**·모바일 터치 **44px**·`h1` 1개·인쇄 5페이지·CSV/JSON 다운로드 5/5 (도메인·질문·주간·AI 맹점 갭 CSV + JSON) · 홈 `.ics` 다운로드 2/2(`genrank-c15-reminders.ics` 1,823B · CRLF · VEVENT 2 — 액션 바 버튼·헤더 스트립 버튼) · 저장 조건 비교(localStorage 스냅샷·인라인 diff `저장 조건 대비 −174,393원/년`·새로고침 유지·덮어쓰기·지우기) · `tests/test_calculator.py`·`dom_test.py`·`site_check.py` 통과 (2026-12-24, 전체 표는 아래 7절).
-- **예외 데모 링크(실제 동작 검증)**: 빈 입력 상태 데모(?empty=1) <https://chosun8do40-sudo.github.io/ai-rank-receipt/?empty=1> · </ai-rank-receipt/card/?empty=1> · </ai-rank-receipt/bank/?empty=1> (안내 패널 + 원클릭 기본값 복원) · 지연·오류 배너 <https://chosun8do40-sudo.github.io/ai-rank-receipt/?slow=1>·</ai-rank-receipt/card/?slow=1> (3초 타임아웃 배너 `?slow=1 지연 테스트 데모` → 3.6초 뒤 자동 복구). 홈 영수증 상단 `paper-head`에도 `?empty=1`·`?slow=1` 링크가 있습니다.
+**예외 상태 3종 — 화면에서 각각 다른 안내** (홈 `#states` 표 · 데모 `?empty=1` / `?slow=1` / `?error=1` · 카드·은행 페이지에도 세 링크):
+
+| 상태 | 언제 | 화면에 보이는 안내 | 이어지는 동작 | 데모 주소 |
+|---|---|---|---|---|
+| **빈 결과** | 월 소비 0원 · 예치금 0원 | `빈 결과 — 월 소비 0원 · 예치금 0원` 패널(홈 `data-out="scEmpty"` · 카드·은행 `data-out="empty"`: `월 소비가 0원이라 혜택을 계산할 수 없습니다` / `예치금이 0원이라 이자를 계산할 수 없습니다`) | `기본 시나리오로 채우기` 원클릭 복원 | `/?empty=1` · `/card/?empty=1` · `/bank/?empty=1` |
+| **느린 응답** | 계산 스크립트 응답 3초 초과 | `느린 응답 — 계산 스크립트 응답이 3초 이상 지연되고 있습니다(3초 타임아웃)…` 배너(`data-out="loadErr"` · `data-out="loadErrMsg"`) | 지연이 끝나면 자동 재계산(`__c15ready=true`)·배너 숨김(`?slow=1`은 3.6초) | `/?slow=1` · `/card/?slow=1` |
+| **API 오류** | GenRank API 429·5xx · JSON 파싱 실패 · 스크립트 차단 | `API 오류 — … 계산 데이터를 불러오지 못했습니다 (HTTP 503)` 배너 + `다시 시도`(`data-act="retry"`) | 새로고침 재시도. 빌드 시 `fetch_genrank.py`는 30초 타임아웃·429/5xx 백오프 후 **기존 스냅샷 보존**·종료 코드 1 | `/?error=1` · `/card/?error=1` · `/bank/?error=1` |
+
+- **빈 결과**: 월 소비 0원·예치금 0원 → 안내 패널 + 원클릭 기본값 복원(`data-out="empty"`), 월 30만원 미만 전월실적 안내(`below`), 예치금 1억원 초과 예금자보호 경고(`protect`). **느린 응답**: 스크립트 지연 3초 타임아웃(`setTimeout`) → `느린 응답 — …` 배너. `?slow=1` 데모는 3.6초 뒤 자동으로 다시 계산해 배너를 내립니다. **API 오류**: 차단(`onerror`)·JSON 파싱/계산 예외(`try/catch`)·`?error=1` 데모 → `API 오류 — 계산 데이터를 불러오지 못했습니다` 배너 + `다시 시도`(`loadErr`); `fetch_genrank.py`는 30초 타임아웃·429/5xx 백오프·빈 응답·JSON 오류 시 **기존 스냅샷 보존** 후 종료 코드 1.
+- **빈·지연·오류 상태 코드 위치 (`build.py` 행 번호)**: 빈 결과 — 홈 `data-out="scEmpty"` 패널 **1775–1778행** + `data-act="restore-scenario"` 복원 버튼 **1778행**·클릭 처리 **2469–2471행**, `/card/` `data-out="empty"` **3450–3454행**·`data-out="below"` **3455–3459행**·`restoreMsg` **3449행**·**3684–3692행**, `/bank/` `data-out="empty"` **3862–3866행**·`data-out="protect"` **3867–3871행**·`restoreMsg` **3861행**·**4119–4127행**. 느린 응답·API 오류 — `load_error_banner()` **707–711행**, 얼리 가드 `early_guard_script()` **714–742행**(API 오류 데모 문구 **726–731행**, 느린 응답 타임아웃 문구 **735행**), 홈 `slowMode`/`errorDemo` **2215–2218행**·실행 분기 **2523행**, `/card/` **3519–3522행**·**3702행**, `/bank/` **3930–3933행**·**4137행**, `/bias/` 내보내기 실패 문구 **2547행**·**2570행**·`BIAS_EXPORT_JS` **2537행~**.
+- **자동 검증**: `tests/preview_capture.py` Playwright Chromium 16페이지×2뷰포트 — 가로 넘침 **0px**·콘솔 오류 **0건**·모바일 터치 **44px**·`h1` 1개·인쇄 5페이지·CSV/JSON 다운로드 5/5 (도메인·질문·주간·AI 맹점 갭 CSV + JSON) · 홈 `.ics` 다운로드 2/2(`genrank-c15-reminders.ics` · CRLF · VEVENT 2 — 액션 바 버튼·헤더 스트립 버튼) · 저장 조건 비교(localStorage 스냅샷·인라인 diff `저장 조건 대비 −174,393원/년`·새로고침 유지·덮어쓰기·지우기) · `?empty=1`·`?slow=1`·`?error=1` 세 상태 · `tests/test_calculator.py`·`dom_test.py`·`site_check.py` 통과 (2026-12-26, 전체 표는 아래 7절).
+- **예외 데모 링크(실제 동작 검증)**: 빈 결과 <https://chosun8do40-sudo.github.io/ai-rank-receipt/?empty=1> · </ai-rank-receipt/card/?empty=1> · </ai-rank-receipt/bank/?empty=1> (안내 패널 + 원클릭 기본값 복원) · 느린 응답 <https://chosun8do40-sudo.github.io/ai-rank-receipt/?slow=1>·</ai-rank-receipt/card/?slow=1> (3초 타임아웃 배너 `?slow=1 지연 테스트 데모` → 3.6초 뒤 자동 복구) · API 오류 <https://chosun8do40-sudo.github.io/ai-rank-receipt/?error=1>·</ai-rank-receipt/card/?error=1>·</ai-rank-receipt/bank/?error=1> (`API 오류 —` 배너 + `다시 시도`, 계산하지 않음). 세 데모 링크는 홈 영수증 머리말의 `예외 상태 3종 안내 →`(`#states`)와 `예외 상태 3종` 표, 카드·은행 히어로에도 있습니다.
 
 ## 이번 주 변동 (2026-51 → 2026-52) & getComputedStyle 실측
 
@@ -78,16 +87,19 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 
 - **은행 1위 역전**: 카카오뱅크 ▲1 (2→1위, 287.3→317.4점) ↔ 토스뱅크 ▼1 (1→2위, 302.7→312.1점) — **1위 격차 20.7점 스윙**
 - **카드 6·7위 역전**: 신한 SOL트래블 체크 ▲1 (7→6위, 76.4→83.6점) ↔ 우리 카드의정석 2 SUPER ▼1 (6→7위, 80.4→77.5점)
-- **D-7** (빌드 기준일 2026-12-24): `2026-12-31` 종료 예정 프로모션 — 신한카드 SOL트래블 체크 해외 특화 가맹점 5%·해외 대중교통 1%
+- **D-5** (빌드 기준일 2026-12-26): `2026-12-31` 종료 예정 프로모션 — 신한카드 SOL트래블 체크 해외 특화 가맹점 5%·해외 대중교통 1%
 - **갈아타기 손익분기점(기본 시나리오)**: AI 1위 조합(신한 Mr.Life + 카카오뱅크) **374,280원** vs 내 조건 1위 조합(신한 Deep Oil + 케이뱅크) **560,126원** → **연 +185,846원**, 연회비 차감 직후 +5,000원 → **1개월째부터 흑자 전환**(+20,070원) → 12개월 누적 **+185,846원**
-- **v5 홈 영수증 안 주간 변화 한 줄**: `2026-51 → 2026-52 주간 변동: 은행 1위 역전(카카오뱅크 ▲1 / 토스뱅크 ▼1, 20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨` · **다시 올 이유**: `매주 월요일 새 측정 주 갱신 · 프로모션 D-7(2026-12-31 종료)`
-- **첫 화면 배치 실측(1280×900 · 2026-12-24)**: 영수증 top **174px** → 주간 트리거 스트립 bottom **290px** → h1 bottom **575px** → 원장 bottom **845px** → `지금 할 일 3단계 + 알림·비교` 바 top **859px** (< 900px, 첫 화면 안) — v11 스트립을 한 줄(44px)로 줄여 첫 화면 안을 유지했습니다(Playwright `getBoundingClientRect` 실측, `tests/preview_capture.py`가 `bar_top < 900` 자동 검증).
+- **v5 홈 영수증 안 주간 변화 한 줄**: `2026-51 → 2026-52 주간 변동: 은행 1위 역전(카카오뱅크 ▲1 / 토스뱅크 ▼1, 20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨` · **다시 올 이유**: `매주 월요일 새 측정 주 갱신 · 프로모션 D-5(2026-12-31 종료)`
+- **v12 첫 화면 배치 실측(1280×900 · 2026-12-26)**: 머리글 **66px** → 이번 주 변동 배너 bottom 156px → 영수증 top **174px** → 주간 트리거 스트립 bottom **290px** → h1 bottom **551px** → 원장 bottom **821px** → `지금 할 일 3단계 + 알림·비교` 바 top **835px** (< 900px, 첫 화면 안 — v11 859px에서 중복 kicker 줄을 걷어 24px 올렸습니다. Playwright `getBoundingClientRect` 실측, `tests/preview_capture.py`가 `bar_top < 900` 자동 검증) · 모바일 390px 머리글 **101px**(한 줄 브랜드 + 한 줄 메뉴, v11 약 400px에서 축소) · 가로 넘침 0px
+- **v12 꾸밈 규칙·화면 자료 (`#design-rules`)**: 팔레트 4색 HEX·WCAG 명암비(16.61:1 · 9.00:1 · 7.61:1) · 글꼴 계층(h1 44px/800 → 모바일 28px/800 · 본문 16px/1.62) · `border-radius: 0px` · 폭·여백 토큰 · 모바일 390px 배치 · `@media print` · 쓰지 않는 것(그라데이션·그림자·반투명 유리 효과·이모지·색 띠 카드·숫자 박스 격자)을 첫 HTML 텍스트 표로 적고, 실제 렌더링 캡처 6장 썸네일(`assets/shots/*.png`, `loading="lazy"`)과 `docs/screenshots/` 16장 링크를 붙였습니다. `tests/site_check.py`·`tests/preview_capture.py`가 섹션·표·이미지 로드(자연 크기 > 0)를 검사합니다.
+- **v12 예외 상태 3종 (`#states`)**: 빈 결과(`?empty=1`) · 느린 응답(`?slow=1`) · API 오류(`?error=1`)를 각각 다른 문구·요소로 안내하고, 홈 영수증 머리말(`예외 상태 3종 안내 →`)과 카드·은행 히어로에 세 데모 링크를 모두 노출합니다.
+- **v12 상황 4종 미리보기 표 (`data-scenario-matrix`)**: 네 상황(자차 출퇴근 185,846 · 해외여행·직구 11,453 · 목돈 파킹 대기 113,846 · 사회초년생 첫 카드 18,612)의 AI 1위 조합·내 조건 1위 조합·연 차이를 빌드 시 미리 계산해 첫 HTML에 실었습니다 — 조건을 바꾸면 결과가 바뀌는 것을 정적 HTML에서 확인할 수 있고, `?scenario=` 링크로 그 상황을 바로 엽니다.
 - **v11 GenRank.com 인라인 딥링크**: 홈 데이터 행별 링크 — 원장 4행 GenRank.com(`gr-inline`) · 적중 요약 2줄 토스뱅크 통장/케이뱅크 플러스박스(`gr-name`, `/ko-kr/e/toss-bank`·`/ko-kr/e/k-bank`) · Top 6 점수 12개(`a.score` → `/ko-kr/e/{slug}`) · 브랜드 12개 목록 `class="brand-gr"` 12개 · 기본 시나리오 통합 지갑 2행 · 인용 도메인·최다 도메인 인용 원문. `/bias/#genrank-links` 딥링크 매핑 표 7행 + 브랜드 12개 + 질문 19개(질문별 `/ko-kr/q/{slug}`). `/card/`·`/bank/` 결과 6개 행 순위·점수 인라인 링크. `tests/site_check.py`가 12개 링크 개수·매핑 표 행 7·링크 종류를 대조합니다.
-- **v10 AI 1위 적중 성적표 초슬림 2줄 요약(실측 → v11 문구)**: 1줄 `AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%) · AI 맹점 지수 1.17계단` · 2줄 `토스뱅크 통장 +2.50 과대평가 · 케이뱅크 플러스박스 −3.75 숨은 1위 · 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)` → 출처 `GenRank.com` 인라인 링크 · `/bias/#ai-audit` 상세 표 링크 — 모두 `scripts/calc.py` `ai_audit()` 반환값(카드 2/4·파킹통장 0/4·통합 지갑 0/4, 12칸 중 2칸 = 16.7%, 맹점 지수 1.17계단, 평균 100,439원 · 합계 401,757원 · 최대 185,846원)과 문자 단위로 일치하며 `tests/site_check.py`가 대조합니다.
+- **v12 AI 1위 적중 성적표 2줄 요약(실측 → v12 문구)**: 1줄 `AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%) · AI 맹점 지수 1.17계단` · 2줄 `토스뱅크 통장 +2.50 과대평가 · 케이뱅크 플러스박스 −3.75 숨은 1위 · 평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)` → 출처 `GenRank.com` 인라인 링크 · `/bias/#ai-audit` 상세 표 링크 — 모두 `scripts/calc.py` `ai_audit()` 반환값(카드 2/4·파킹통장 0/4·통합 지갑 0/4, 12칸 중 2칸 = 16.7%, 맹점 지수 1.17계단, 평균 82,439원 · 합계 329,757원 · 최대 185,846원)과 문자 단위로 일치하며 `tests/site_check.py`가 대조합니다. v12에서 프로필 3(목돈 파킹 대기)을 월 100만·주유 25만으로 분리해 네 상황이 서로 다른 입력·결과가 되었습니다(평균 연 손실 82,439 → 82,439원, 적중률·맹점 지수는 그대로).
 
 ### 모바일(390px) · 데스크톱(1280px) 디자인 실측표 (`getComputedStyle` 실측)
 
-> 실측 일시 **2026-12-24T01:16:38+09:00** · Playwright Chromium headless 160.0.8195.19 · 원본 [`docs/style-measurements.json`](docs/style-measurements.json) · 재현 `python3 scripts/measure_styles.py` · 상세 해설 [`docs/design-notes.md`](docs/design-notes.md). 아래 값은 모두 실제 렌더링된 dist의 계산 스타일입니다(추정·수기 기재 없음).
+> 실측 일시 **2026-12-26T09:53:29+09:00** · Playwright Chromium headless 160.0.8195.19 · 원본 [`docs/style-measurements.json`](docs/style-measurements.json) · 재현 `python3 scripts/measure_styles.py` · 상세 해설 [`docs/design-notes.md`](docs/design-notes.md). 아래 값은 모두 실제 렌더링된 dist의 계산 스타일입니다(추정·수기 기재 없음).
 
 | 요소 (선택자) | 1280px — font-size / weight / line-height · padding · min-height | 390px — font-size / weight / line-height · padding · min-height | color / background-color | border-radius |
 |---|---|---|---|---:|
@@ -108,12 +120,12 @@ Base URL `https://www.genrank.com/api/v2` · 인증 `Authorization: Bearer <GENR
 - **팔레트 HEX**: 종이 `#FAF9F6` · 흰 패널 `#FFFFFF` · 잉크 `#1C1917` · 딥포레스트 `#134E4A` · 버건디 `#9F1239` · 뮤트 `#57534E`(그라데이션·그림자·글래스모피즘·이모지 없음 — `site_check.py`가 빌드 산출물에서 금지 문자열·이모지 코드포인트를 검사)
 - **WCAG 명암비**: 잉크 `#1C1917` on `#FAF9F6` **16.61:1** · 딥포레스트 `#134E4A` on `#FAF9F6` **9.00:1** · 버건디 `#9F1239` on `#FAF9F6` **7.61:1** · 뮤트 `#57534E` on `#FAF9F6` **7.25:1** — 전부 WCAG AA(4.5:1) 이상, 대부분 AAA(7:1) 이상
 - **간격·테두리 토큰**: `--max 1120px`(읽기 단락 860px) · 좌우 패딩 `clamp(16px, 4vw, 40px)`(390px에서 16px) · 영수증 패딩 `34px` → 모바일 `18px 14px` · 섹션 상단 여백 `clamp(40px, 6vw, 68px)` · 원장 행 상하 `9px`+점선 1px · 표 셀 패딩 `7px 6px` · `border-radius: 0px`(각진 종이 영수증 모서리) · 모바일 터치 타깃 최소 높이 **44px**
-- **32회 렌더링 감사** (16페이지 × 1280px/390px · 2026-12-24T01:16:19+09:00 · [`docs/design-audit.json`](docs/design-audit.json)): 가로 넘침 최대 **0px / 0px** · 콘솔 오류 **0건** · `h1` 정확히 1개(16/16) · 모바일 터치 최소 **44px** · 인쇄 5페이지 · CSV/JSON 다운로드 5/5 · 홈 `.ics` 다운로드 2/2 · **12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측**
+- **32회 렌더링 감사** (16페이지 × 1280px/390px · 2026-12-26T09:53:06+09:00 · [`docs/design-audit.json`](docs/design-audit.json)): 가로 넘침 최대 **0px / 0px** · 콘솔 오류 **0건** · `h1` 정확히 1개(16/16) · 모바일 터치 최소 **44px** · 인쇄 5페이지 · CSV/JSON 다운로드 5/5 · 홈 `.ics` 다운로드 2/2 · **12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측**
 - **화면 캡처 16장 인벤토리(`docs/screenshots/`)**: `home-desktop.png` · `home-mobile.png`(첫 화면 영수증+지금 할 일 3단계) · `receipt-desktop.png` · `receipt-mobile.png`(단일 결론 영수증) · `cond-save-desktop.png`(저장 조건 대비 인라인 diff) · `switch-desktop.png` · `switch-mobile.png`(손익분기 계산기) · `card-desktop.png` · `card-mobile.png` · `bank-desktop.png` · `bank-mobile.png` · `bias-desktop.png` · `bias-mobile.png` · `citation-trace-desktop.png` · `citations-desktop.png` · `questions-desktop.png` — 전부 Playwright Chromium 실캡처(1280px/390px)
 
 ---
 
-## 화면 자료 (Playwright Chromium 실제 캡처 · 2026-12-24, 데스크톱 1280px · 모바일 390px)
+## 화면 자료 (Playwright Chromium 실제 캡처 · 2026-12-26, 데스크톱 1280px · 모바일 390px)
 
 캡처 스크립트가 **16페이지 × 2뷰포트**를 전수 감사합니다: 가로 넘침 0px · 콘솔 오류 0건 · 터치 영역 44px(모바일) · 이번 주 변동 배너 · AI 오추천 손실액 영수증(첫 화면) · 인라인 SVG 12개월 곡선 · 갈아타기 손익분기점 계산기(지금 쓰는 카드·통장 select 변경 → 손익분기·곡선 갱신) · **영수증 안 지금 할 일 3단계(top < 900px)·입력값 요약 줄·주간 변화 한 줄** · 상황 칩·URL 복원(`scenario`+`curCard`+`curBank`)·체크리스트 저장(카드+파킹통장)·빈 결과 안내·`?empty=1`/`?slow=1` 데모·인쇄 모드 · 홈 적중 요약 초슬림 2줄 · `/bias/` CSV/JSON 다운로드 5종. 실측 표는 [`docs/design-notes.md`](docs/design-notes.md), 원본은 [`docs/design-audit.json`](docs/design-audit.json)에 있습니다.
 
@@ -238,10 +250,10 @@ GenRank의 `type` 분류에서는 카드사·은행 공식 사이트도 `other`�
 |---|---|---|---|---:|
 | 자차 출퇴근 직장인 | 월 120만(주유 30만·공과금 15만·마트 25만·편의점 10만·해외 15만) | 1,000만·12개월·우대 | 신한카드 Deep Oil 407,000원 / 케이뱅크 플러스박스 153,126원 | +185,846원 |
 | 해외여행·직구 준비 | 월 100만(해외 50만·공과금 8만·마트 15만·편의점 7만) | 300만·6개월·우대 | 신한카드 Mr.Life 162,000원(AI 1위 유지) / KB국민은행 모니모 KB 매일이자 통장 34,357원 | +11,453원 |
-| 목돈 1,000만 원 파킹 대기 | 월 120만(기본) | 1,000만·12개월·우대 | 신한카드 Deep Oil 407,000원 / 케이뱅크 플러스박스 153,126원 | +185,846원 |
+| 목돈 1,000만 원 파킹 대기 | 월 100만(주유 25만·공과금 12만·마트 20만·편의점 8만·해외 10만) | 1,000만·12개월·우대 | 신한카드 Deep Oil 335,000원 / 케이뱅크 플러스박스 153,126원 | +113,846원 |
 | 사회초년생 첫 카드 | 월 50만(공과금 6만·마트 12만·편의점 8만·해외 4만) | 100만·12개월·우대 | 신한카드 Mr.Life 162,000원(AI 1위 유지) / KB국민은행 모니모 KB 매일이자 통장 33,840원 | +18,612원 |
 
-- 각 칩은 카드·파킹통장을 함께 계산해 **AI 1위 조합 vs 이 조건 1위 조합**의 합산 연 순이익과 차액, 이유 문장을 갱신합니다(계산 엔진 `Calculator.calcWallet`).
+- 각 칩은 카드·파킹통장을 함께 계산해 **AI 1위 조합 vs 이 조건 1위 조합**의 합산 연 순이익과 차액, 이유 문장을 갱신합니다(계산 엔진 `Calculator.calcWallet`). 네 칩은 서로 다른 입력이고 결과(185,846 · 11,453 · 113,846 · 18,612원)도 모두 다릅니다 — 홈 `data-scenario-matrix` 상황 4종 미리보기 표에서도 같은 값을 정적으로 확인할 수 있습니다(v12에서 '목돈 파킹 대기'를 월 100만·주유 25만으로 분리).
 - 선택한 상황은 URL `?scenario=commute|travel|parking|firstcard` 에 저장되어 새로고침·공유·북마크에도 유지됩니다.
 
 ### 2) 내 조건 URL 저장·복원 (쿼리스트링)
@@ -490,7 +502,7 @@ Base URL: `https://www.genrank.com/api/v2` · 인증: `Authorization: Bearer <GE
 
 ---
 
-## 7. 검증 결과 (2026-12-24)
+## 7. 검증 결과 (2026-12-26)
 
 ### 예외·오류·빈 상태 처리 검증 결과
 
@@ -509,6 +521,7 @@ Base URL: `https://www.genrank.com/api/v2` · 인증: `Authorization: Bearer <GE
 | 인쇄 시 영수증 없는 페이지 | `body.has-print-receipt` 일 때만 영수증 전용 출력, `/bias/`·브랜드 페이지는 머리글·바닥글만 숨기고 본문 유지(빈 페이지 방지) | Playwright `emulate_media("print")` 5페이지 | 통과 |
 | `?empty=1` 빈 입력 상태 데모 (v5) | 홈: `scEmpty` 패널 + `기본 시나리오로 채우기` / 카드·은행: 모든 입력 0원 + `restoreMsg` `빈 입력 상태 데모(?empty=1)` + 원클릭 복원 | Playwright: `/?empty=1` → 패널·receiptCond `월 0만 · 목돈 0원 · 우대 충족`·복원 / `/card/?empty=1`·`/bank/?empty=1` → 빈 패널·restoreMsg·0원 확인 | 통과 |
 | `?slow=1` 지연·오류 배너 데모 (v5) | 3초 타임아웃 얼리 가드가 `?slow=1 지연 테스트 데모` 배너 표시 → 3.6초 뒤 계산 완료(`__c15ready=true`)와 함께 배너 자동 숨김 | Playwright: `/?slow=1`·`/card/?slow=1` — 0.4초 숨김 → 3.3초 배너 문구 → 4.4초 자동 복구·계산 결과 확인 | 통과 |
+| `?error=1` API 오류 배너 데모 (v12) | 얼리 가드가 `API 오류 — GenRank API 응답 오류 데모(?error=1): API가 503으로 응답해 계산 데이터를 불러오지 못했습니다.` 배너 + `다시 시도` 표시, 계산하지 않음(`__c15ready=false`) | Playwright: `/?error=1`·`/card/?error=1`·`/bank/?error=1` — 배너 노출·문구 `API 오류`·`다시 시도` 버튼·3초 뒤에도 지연 문구로 덮이지 않음 | 통과 |
 
 ### 테스트·정적 검사 결과
 
@@ -530,13 +543,34 @@ Base URL: `https://www.genrank.com/api/v2` · 인증: `Authorization: Bearer <GE
 | v5 홈 영수증 내부 지금 할 일 3단계·입력값 요약·주간 변화·예외 데모 | `tests/preview_capture.py` | 통과 — `.receipt` 내부 `data-action-bar="home"` 1개·step-no 1/2/3·바 top **806px(< 900px)**·`receiptCond` `월 120만 · 주유 30만 · 목돈 1,000만 · 우대 충족`·내 조건 주간 변화 한 줄·다시 올 이유 한 줄·공식 링크/이름 갱신·카드+파킹통장 체크리스트 동시 표시·select 변경 `receiptNow` 갱신·URL(`scenario`+`curCard`+`curBank`) 복원·`?empty=1`(홈·카드·은행)·`?slow=1` 3초 배너→3.6초 자동 복구 |
 | v5 홈 미니 DOM | `tests/dom_test.py` | 통과 — 홈 11단계에서 `receiptCond`·`receiptNow`·`receiptWhy`·`receiptLoss`·`receiptLossTitle`·`rc*` 8개·`officialName`·`ckTitle`·`visibleGroup`(카드+파킹통장)·`ckCount`(카드 3+통장 3=6 / 여행·첫카드 8)까지 Python 계산과 일치 |
 | 라이브 32 URL HTTP 200 재검증 | `scripts/route_check.py` (curl) | 16페이지 + 페이지별 og:image 16장 = **32/32 HTTP 200** ([`docs/route-map.md`](docs/route-map.md)) |
-| v11 GenRank.com 인라인 딥링크·주간 트리거 스트립·차별점 한 줄 | `tests/site_check.py` · `tests/preview_capture.py` | 통과 — 홈·`/bias/`·`/card/`·`/bank/` 데이터 행별 인라인 링크: 적중 요약 2줄 `a.gr-name`(토스뱅크 통장·케이뱅크 플러스박스) + `GenRank.com`·`신용카드`·`은행` 카테고리 링크, Top 6 점수 `a.score` 12개, 브랜드 12개 `a.brand-gr` 12개, `/bias/#genrank-links` 매핑 표 7행 + 브랜드 12개 `/ko-kr/e/` 링크 + 질문 19개 `/ko-kr/q/` 링크, 주간 변화 표 16행·프로필 표 16개·12개 상품 표 12개 `a.gr-name`·`a.gr-inline` 링크, 카드·은행 결과 6행 `a.rank`·`result-meta a` 링크. 스트립 `data-receipt-strip`(측정 주 2026-12-20 · 다음 갱신 12/28(월) 09:00 KST · 프로모션 D-7 · 2026-12-31 종료 · `알림 .ics 받기` 버튼으로 `genrank-c15-reminders.ics` 다운로드 확인) · `data-diff-line`(통합 지갑 12개월 누적 순이익 곡선·갈아타기 손익분기점 1개월째 흑자 전환·AI 1위 적중 성적표 16.7% (2/12) `ai_audit()` 실측) · 새 `.lede--receipt` 문장 · `bar_top` 859px(<900) · `audit-slim` 높이 125px |
-| v11 계산 스타일 재실측 | `scripts/measure_styles.py` | 통과 — 13요소 × 2뷰포트 = 26행, 넘침 `/`·`/bias/`·`/card/` 1280/390 모두 0px(2026-12-24T01:16:38+09:00) |
+| v11 GenRank.com 인라인 딥링크·주간 트리거 스트립·차별점 한 줄 | `tests/site_check.py` · `tests/preview_capture.py` | 통과 — 홈·`/bias/`·`/card/`·`/bank/` 데이터 행별 인라인 링크: 적중 요약 2줄 `a.gr-name`(토스뱅크 통장·케이뱅크 플러스박스) + `GenRank.com`·`신용카드`·`은행` 카테고리 링크, Top 6 점수 `a.score` 12개, 브랜드 12개 `a.brand-gr` 12개, `/bias/#genrank-links` 매핑 표 7행 + 브랜드 12개 `/ko-kr/e/` 링크 + 질문 19개 `/ko-kr/q/` 링크, 주간 변화 표 16행·프로필 표 16개·12개 상품 표 12개 `a.gr-name`·`a.gr-inline` 링크, 카드·은행 결과 6행 `a.rank`·`result-meta a` 링크. 스트립 `data-receipt-strip`(측정 주 2026-12-20 · 다음 갱신 12/28(월) 09:00 KST · 프로모션 D-5 · 2026-12-31 종료 · `알림 .ics 받기` 버튼으로 `genrank-c15-reminders.ics` 다운로드 확인) · `data-diff-line`(통합 지갑 12개월 누적 순이익 곡선·갈아타기 손익분기점 1개월째 흑자 전환·AI 1위 적중 성적표 16.7% (2/12) `ai_audit()` 실측) · 새 `.lede--receipt` 문장 · `bar_top` 859px(<900) · `audit-slim` 높이 125px |
+| v11 계산 스타일 재실측 | `scripts/measure_styles.py` | 통과 — 13요소 × 2뷰포트 = 26행, 넘침 `/`·`/bias/`·`/card/` 1280/390 모두 0px(2026-12-26T09:53:29+09:00) |
 | v11 예외 상태 재검증 | `tests/preview_capture.py` Playwright | 통과 — `/?empty=1`·`/card/?empty=1`·`/bank/?empty=1` 빈 입력 패널·원클릭 복원, `/?slow=1`·`/card/?slow=1` 3초 지연 배너 → 3.6초 자동 복구, 콘솔 오류 0건 |
+| v12 꾸밈 규칙·화면 자료·예외 상태 3종·상황 4종 미리보기 표·API 경로 목록 | `tests/site_check.py` · `tests/preview_capture.py` | 통과 — 홈 `#design-rules` 꾸밈 규칙 표(팔레트 4색·WCAG·글꼴 계층·border-radius 0px·모바일 390px·인쇄) + `data-screens` 캡처 6장(`assets/shots/*.png` 로드 확인) · `#states` `data-states` 표 3행(`data-state="empty|slow|error"` + `?empty=1`·`?slow=1`·`?error=1` 링크) · 홈·`/card/`·`/bank/` 세 데모 링크 · `data-api-map` `호출하는 GenRank.com API v2 경로 (7개)` 7경로(README 상단 목록과 동일) · `data-scenario-matrix` 4행(185,846 · 11,453 · 113,846 · 18,612원, 모두 다른 값) · `?scenario=` 링크로 상황 전환 확인 · 모바일 머리글 101px · `bar_top` 835px(<900) · `?error=1` 배너·`다시 시도` 확인 |
+| v12 계산 스타일 재실측 | `scripts/measure_styles.py` | 통과 — 13요소 × 2뷰포트 = 26행, 넘침 `/`·`/bias/`·`/card/` 1280/390 모두 0px(2026-12-26T09:53:29+09:00) |
+| v12 예외 상태 3종 Playwright | `tests/preview_capture.py` | 통과 — `/?empty=1` 빈 결과 패널·원클릭 복원 · `/?slow=1`·`/card/?slow=1` 3초 지연 배너 → 3.6초 자동 복구 · `/?error=1`·`/card/?error=1`·`/bank/?error=1` API 오류 배너 + 다시 시도(계산 안 함) · 콘솔 오류 0건 |
 
 미리보기 이미지: `genrank_c15/app/docs/screenshots/` (README 상단 표시) · 로컬 사본 `genrank_c15/preview_home.png` · `preview_card.png` · `preview_bank.png` · `preview_bias.png` · `preview_brand_card.png` · `preview_brand_bank.png` · 모바일 `preview_*_mobile.png`
 
 ---
+
+---
+
+## 버전 기록 (v5 ~ v11) — 이전 회차 변경 요약
+
+**v11: 데이터 옆 GenRank.com 인라인 딥링크 + 주간 트리거 스트립 + 여는 순간 문구.** ① 홈·`/bias/`·`/card/`·`/bank/`의 모든 데이터 행에 해당 GenRank.com 페이지로 바로 누를 수 있는 링크를 붙였습니다 — 영수증 원장 4행 GenRank.com 링크, 적중 요약 2줄의 토스뱅크 통장·케이뱅크 플러스박스 브랜드 링크(`class="gr-name"`), Top 6 점수 링크(`class="score"`), 브랜드 12개 목록 행별 `GenRank.com` 링크(`class="brand-gr"`), 카드·은행 결과 행의 순위·GenRank 점수 링크, `/bias/` 프로필·12개 상품·주간 변화 표 행별 링크, `/bias/#genrank-links`의 **GenRank.com 딥링크 매핑 표**(`data-genrank-links` — API v2 엔드포인트 ↔ 공개 페이지 7행 + 브랜드 12개 `/ko-kr/e/{slug}` + 질문 `/ko-kr/q/{slug}`). ② 신규 카드·파킹통장 발급 직전 밤을 여는 순간으로 박은 `.lede--receipt` 한 문장(`신규 카드·파킹통장을 발급받기 직전 밤, AI 1위 조합과 내 조건 1위의 12개월 통합 손익·갈아타기 시점을 영수증 한 장으로 확인하세요`)과 영수증 헤더 바로 위 주간 트리거 스트립(`data-receipt-strip`: 측정 주 2026-12-20 · 다음 갱신 12/28(월) 09:00 KST · 프로모션 D-5 · 2026-12-31 종료 · `알림 .ics 받기` 버튼 `data-act="download-ics-top"`). ③ 영수증 아래 차별점 한 줄(`data-diff-line`): 단일 카드 계산기와 다른 점 — 카드+파킹통장 통합 지갑 12개월 누적 순이익 곡선 · 갈아타기 손익분기점(1개월째 흑자 전환) · AI 1위 적중 성적표 16.7% (2/12) `ai_audit()` 실측. 적중 요약 2줄은 `토스뱅크 통장 +2.50 과대평가 · 케이뱅크 플러스박스 −3.75 숨은 1위 · 평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)`. 빌드 기준일 2026-12-24(프로모션 **D-5**), 1280×900 첫 화면 실측: 영수증 top **174px** → 스트립 bottom 290px → h1 bottom **575px** → 원장 bottom **845px** → 지금 할 일 3단계 바 top **859px** (< 900px).
+
+**v10: 단일 결론 영수증 구조 + AI 1위 적중 성적표 실측 확장.** 홈은 별도 진입 화면 없이 **단일 결론 영수증(`.receipt`)으로 바로 시작**합니다 — 카드·파킹통장을 새로 고르기 직전 1초 만에 확인하는 여는 순간 문장(`카드·파킹통장을 새로 고르기 직전, AI 1위 조합을 그대로 썼을 때 1년에 얼마 손해인지 1초 만에 영수증으로 확인하세요`) → 결론 금액(`+185,846원`) → `지금 할 일 3단계` 실행 액션 바(top **820px** < 900px). 영수증 바로 아래 `AI 1위 적중 성적표` 초슬림 2줄 요약은 `scripts/calc.py ai_audit()` 실측값 그대로 **AI 1위 적중률 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)**, **AI 맹점 지수 1.17계단**, **과대평가 1위 토스뱅크 통장(+2.50) · 저평가 숨은 1위 케이뱅크 플러스박스(−3.75)**, **4개 프로필 평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)**을 출처 GenRank.com 인라인 링크·`/bias/#ai-audit` 상세 표 링크와 함께 적고, 모바일(390px)·데스크톱(1280px) 계산 스타일 실측표를 13요소 × 2뷰포트 = **26행**으로 갱신했습니다.
+
+**v8: 디자인 근거 실측표 + 두 가지 실제 액션(알림·비교) + API 응답 필드 매핑.** ① 스크린샷을 열기 어려운 환경에서도 레이아웃·색상·여백·글꼴 수치를 바로 확인할 수 있도록 **모바일(390px)·데스크톱(1280px) 디자인 실측표**(계산 스타일 실측값·팔레트 HEX·WCAG 명암비·터치 44px·32회 렌더링 가로 넘침 0px·`docs/screenshots/` 16장 목록)를 이 문서 상단·[`docs/design-notes.md`](docs/design-notes.md)·제품 소개에 함께 적었습니다. ② `지금 할 일 3단계` 바에 **`내 조건 저장·비교`**(localStorage 스냅샷 → 조건을 바꾸거나 다시 열면 `저장 조건 대비 −174,393원/년`처럼 인라인 diff + 덮어쓰기/지우기)와 **`알림 일정(.ics) 내려받기`**(프로모션 종료 `2026-12-31` + 매주 월요일 09:00 GenRank 새 측정 주 점검, RFC 5545 CRLF·75바이트 줄 접기)를 추가했습니다. ③ `.receipt` 원장 행 4곳에 각 상품의 **GenRank.com 개별 링크를 인라인**으로 넣고, `data/genrank_snapshot.json`의 API v2 필드(`rankings`·`questions`·`citations`·`week_start`)와 `data/terms_official.json`(확인일 2026-12-22)을 분리한 **데이터 출처 캡션**(홈 + `/bias/`)을 넣었습니다. 프로모션 D-day는 빌드 기준일 2026-12-23으로 **D-8**.
+
+**v5: 홈 첫 화면은 히어로 문단이 아니라 단일 결론 영수증(`.receipt`)으로 시작합니다.** 영수증 상단의 **지금 선택한 내 조건 요약 줄**(`월 120만 · 주유 30만 · 목돈 1,000만 · 우대 충족`)과 상황 칩 4종 → `h1` 결론 금액 → **결론 금액 바로 아래 `지금 할 일 3단계` 실행 액션 바**(① 내 조건 링크 복사 ② 1위 상품 공식 안내 확인 → ③ 우대·전월실적 체크리스트·영수증 인쇄)가 1280×900 첫 화면 안(top 806px)에 고정됩니다. 단일 카드 계산기가 아니라 **신용카드 + 파킹통장 통합 지갑 12개월 누적 순이익 곡선 & 갈아타기 손익분기점 시뮬레이터**입니다.
+
+**v7: v5의 가벼운 첫 화면 복원 + v6 적중률은 초슬림 2줄 요약만.** 홈 `.receipt` 바로 아래 펼쳤던 v6 4행 적중 성적표 표를 걷어내고 **초슬림 2줄 요약 박스**만 남겼습니다 — 1줄: `AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (16.7%) · AI 맹점 지수 1.17계단`, 2줄: `과대평가 1위 토스뱅크 통장(+2.50) · 저평가 숨은 1위 케이뱅크 플러스박스(−3.75) · 평균 연 손실 82,439원 → 상세 표 보기`. 상세 4프로필 매트릭스·12개 상품 갭 표·CSV 내보내기는 **`/bias/#ai-audit`** 로 분리했습니다. `lede--receipt`와 `왜?` 문단도 한 줄씩 줄여 첫 화면 정보 밀도를 v5 수준으로 되돌렸습니다.
+
+**v6: 「AI 1위 적중 성적표」 — GenRank 실제 순위 × 공식 약관 교차 실측.** 4개 생활 프로필(자차 출퇴근 직장인 · 해외여행·직구 준비 · 목돈 1,000만 원 파킹 대기 · 사회초년생 첫 카드)에서 AI 1위 조합과 공식 약관으로 다시 계산한 실제 1위 조합을 `scripts/calc.py` `ai_audit()`로 실측했습니다. **AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)**, **AI 맹점 지수 1.17계단**(카드 0.75 · 은행 1.58), **과대평가 TOP 1 토스뱅크 통장**(AI 2위 → 평균 실제 4.50위, +2.50계단) · **저평가 숨은 1위 TOP 1 케이뱅크 플러스박스**(AI 6위 → 평균 실제 2.25위, −3.75계단, 4개 프로필 중 2개 실제 1위), 4개 프로필 평균 연 손실액 **82,439원**(최대 185,846원 · 합계 329,757원). 홈 `.receipt` 바로 아래 초슬림 2줄 요약 `AI 1위 적중 성적표`(v7), `/bias/#ai-audit` 4개 프로필 매트릭스·12개 상품 갭 표 전체와 CSV 내보내기, 홈 `FAQPage` + `Dataset` JSON-LD(화면 FAQ 3개와 글자까지 일치), 브랜드 12페이지 `additionalProperty`, `docs/route-map.md` 링크.
+
+- **첫 화면 배치 실측(1280×900 · 2026-12-24)**: 영수증 top **174px** → 주간 트리거 스트립 bottom **290px** → h1 bottom **575px** → 원장 bottom **845px** → `지금 할 일 3단계 + 알림·비교` 바 top **859px** (< 900px, 첫 화면 안) — v11 스트립을 한 줄(44px)로 줄여 첫 화면 안을 유지했습니다(Playwright `getBoundingClientRect` 실측, `tests/preview_capture.py`가 `bar_top < 900` 자동 검증).
 
 ## 주간 자동 갱신 (GitHub Actions)
 

@@ -353,7 +353,7 @@ def main() -> int:
                    'id="citation-trace"', 'id="questions"', 'data-ck-group="shinhan-deep-oil"',
                    'data-print-receipt', 'data-out="loadErr"', 'data-act="copy-link"', 'data-act="print"',
                    'data-out="loadErrMsg"', 'window.__c15fail',
-                   'class="week-banner"', '이번 주 변동', '20.7점 스윙', 'D-7',
+                   'class="week-banner"', '이번 주 변동', '20.7점 스윙', 'D-5',
                    'AI 오추천 손실액 영수증', 'data-receipt', 'AI 오추천 손실액', 'data-out="receiptLoss"',
                    '12개월 누적 순이익 곡선', '<svg', 'polyline', 'curve-table', '흑자 전환',
                    '1개월째부터 흑자 전환', '+185,846원', '560,126원', '374,280원',
@@ -373,7 +373,7 @@ def main() -> int:
                    'class="step-no">1<', 'class="step-no">2<', 'class="step-no">3<',
                    '내 조건 링크 복사', '1위 상품 공식 안내 확인 →', '우대·전월실적 체크리스트', '영수증 인쇄',
                    '내 조건 기준 주간 변화', '주간 변동: 은행 1위 역전', '20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨',
-                   '매주 월요일 새 측정 주 갱신', '프로모션 D-7(2026-12-31 종료)',
+                   '매주 월요일 새 측정 주 갱신', '프로모션 D-5(2026-12-31 종료)',
                    '단일 카드 계산기가 아니라', '통합 지갑 12개월 누적 순이익 곡선',
                    'class="brand-proof"', '12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측',
                    '?empty=1', '?slow=1', '빈 입력 상태 데모(?empty=1)', 'data-ck="bank:'):
@@ -383,7 +383,7 @@ def main() -> int:
     for needle in ('id="ai-audit"', 'data-ai-audit', 'class="paper audit-slim"', 'AI 1위 적중 성적표',
                    'AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%) · AI 맹점 지수 1.17계단',
                    '토스뱅크 통장</a> +2.50 과대평가', '케이뱅크 플러스박스</a> −3.75 숨은 1위',
-                   '평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)',
+                   '평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)',
                    'href="bias/#ai-audit">상세 표 보기</a>',
                    'id="faq"', '자주 묻는 질문 — AI 1위 적중 성적표', 'class="faq-list"',
                    'docs/route-map.md</code> — 32 URL HTTP 200 실측표'):
@@ -391,13 +391,56 @@ def main() -> int:
             failures.append(f"index.html: v10 필수 요소 누락 '{needle}'")
     # v11 — 영수증 헤더 옆 주간 트리거 스트립 · 차별점 한 줄 · 데이터 옆 인라인 GenRank 링크
     for needle in ('data-receipt-strip', '측정 주 2026-12-20', '다음 갱신', '12/28(월) 09:00 KST',
-                   '프로모션 D-7', '2026-12-31 종료', 'data-act="download-ics-top"', '알림 .ics 받기',
+                   '프로모션 D-5', '2026-12-31 종료', 'data-act="download-ics-top"', '알림 .ics 받기',
                    'data-diff-line', '단일 카드 계산기와 다른 점', 'AI 1위 적중 성적표 16.7% (2/12)',
                    'ai_audit()</code> 실측', 'class="brand-gr"', 'class="brand-main"',
                    'class="score" href="https://www.genrank.com/ko-kr/e/',
                    'class="gr-name"', 'class="trace-src small"'):
         if needle not in home_html:
             failures.append(f"index.html: v11 필수 요소 누락 '{needle}'")
+    # v12 — 꾸밈 규칙·화면 자료 · 예외 상태 3종 · 상황 4종 미리보기 표 · 호출 API 경로 목록
+    for needle in ('id="design-rules"', 'data-design-rules', 'data-screens', '꾸밈 규칙 — 색·글꼴·여백·모바일 배치를 이렇게 정했습니다',
+                   '팔레트', 'WCAG', '16.61:1', '9.00:1', '7.61:1', 'border-radius: 0px', '모바일 390px 배치',
+                   '@media print', 'loading="lazy"', 'assets/shots/home-fold-desktop.png', 'assets/shots/home-fold-mobile.png',
+                   'assets/shots/receipt-desktop.png', 'assets/shots/card-fold-desktop.png', 'assets/shots/bank-fold-desktop.png',
+                   'assets/shots/bias-fold-desktop.png', '쓰지 않는 것', '그라데이션', '이모지',
+                   'id="states"', 'data-states', 'data-state="empty"', 'data-state="slow"', 'data-state="error"',
+                   '예외 상태 3종', '빈 결과 — 월 소비 0원 · 예치금 0원', '느린 응답', 'API 오류', '?error=1',
+                   'data-act="retry"', '호출하는 GenRank.com API v2 경로 (7개)',
+                   'GET /api/v2/runs', 'GET /api/v2/categories/services-financial-creditcards/rankings',
+                   'GET /api/v2/categories/services-financial-creditcards/questions',
+                   'GET /api/v2/categories/services-financial-creditcards/citations',
+                   'GET /api/v2/categories/services-financial-banks/rankings',
+                   'GET /api/v2/categories/services-financial-banks/questions',
+                   'GET /api/v2/categories/services-financial-banks/citations',
+                   'data-scenario-matrix', '상황 4종 미리보기', 'data-scenario-row="commute"', 'data-scenario-row="travel"',
+                   'data-scenario-row="parking"', 'data-scenario-row="firstcard"',
+                   'href="?scenario=commute"', 'href="?scenario=travel"', 'href="?scenario=parking"', 'href="?scenario=firstcard"',
+                   '이 상황으로 열기', '예외 상태 3종 안내 →', '주유 25만·월 100만', '평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)',
+                   'api-map-paths', '호출하는 GenRank.com API v2 경로'):
+        if needle not in home_html:
+            failures.append(f"index.html: v12 필수 요소 누락 '{needle}'")
+    sm_el = LH.fromstring(home_html).xpath('.//div[@data-scenario-matrix]')
+    if not sm_el:
+        failures.append("index.html: data-scenario-matrix 블록 없음")
+    else:
+        sm_rows = sm_el[0].xpath('.//table/tbody/tr')
+        if len(sm_rows) != 4:
+            failures.append(f"index.html: 상황 4종 미리보기 표 행 {len(sm_rows)}개 (4 기대)")
+        sm_diffs = [r.xpath("string(td[4])").strip() for r in sm_rows]
+        if len(set(sm_diffs)) != 4:
+            failures.append(f"index.html: 상황 4종 차이 금액이 서로 다르지 않음 {sm_diffs}")
+        sm_vals = [ssg.wallet_view(site, sc)["totalDiff"] for sc in ssg.MINI_SCENARIOS]
+        for r, val in zip(sm_rows, sm_vals):
+            if ssg.signed_won(val) not in r.xpath("string(td[4])"):
+                failures.append(f"index.html: 상황 {r.xpath('string(@data-scenario-row)')} 차이 금액 불일치 ({ssg.signed_won(val)})")
+    for i_shot in ("home-fold-desktop.png", "home-fold-mobile.png", "receipt-desktop.png",
+                   "card-fold-desktop.png", "bank-fold-desktop.png", "bias-fold-desktop.png"):
+        sp = DIST / "assets" / "shots" / i_shot
+        if not sp.exists():
+            failures.append(f"dist/assets/shots/{i_shot} 없음")
+        elif sp.stat().st_size < 20000:
+            failures.append(f"dist/assets/shots/{i_shot} 너무 작음 ({sp.stat().st_size}B)")
     for slug in ("toss-bank", "k-bank"):
         it = next(x for x in site.cards + site.banks if x["slug"] == slug)
         if ssg.e(it["genrank_url"]) not in home_html:
@@ -478,7 +521,7 @@ def main() -> int:
                 failures.append(f"index.html: FAQPage JSON-LD {i} 이 화면 FAQ 문구와 불일치 (보이는 내용과 정확히 일치해야 함)")
     if dataset_ld:
         ds_txt = json.dumps(dataset_ld, ensure_ascii=False)
-        for needle in ("AI 1위 적중 성적표", "1.17계단", "토스뱅크 통장", "케이뱅크 플러스박스", "100,439원"):
+        for needle in ("AI 1위 적중 성적표", "1.17계단", "토스뱅크 통장", "케이뱅크 플러스박스", "82,439원"):
             if needle not in ds_txt:
                 failures.append(f"index.html: Dataset JSON-LD 에 '{needle}' 없음")
     # AI 1위 적중 성적표 위치: 영수증 섹션(#loss-receipt) 안, .receipt 바로 뒤 ~ 인용 추적 섹션 앞
@@ -534,7 +577,8 @@ def main() -> int:
                    'data-out="officialLink"', 'data-ck="card:', 'data-action-bar="card"', 'data-gap',
                    'data-print-receipt', 'data-out="loadErr"', 'Calculator.parseCardQuery',
                    'Calculator.buildCardQuery', 'history.replaceState', 'data-out="restoreMsg"',
-                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1',
+                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1', '[?&]error=1',
+                   'data-state-links', '빈 결과(?empty=1)', '느린 응답(?slow=1)', 'API 오류(?error=1)',
                    'class="rank" href="https://www.genrank.com/ko-kr/e/', 'title="GenRank.com에서 '):
         if needle not in card_html:
             failures.append(f"card/index.html: 필수 요소 누락 '{needle}'")
@@ -542,7 +586,8 @@ def main() -> int:
                    'data-out="officialLink"', 'data-ck="bank:', 'data-action-bar="bank"', 'data-gap',
                    'data-print-receipt', 'data-out="loadErr"', 'Calculator.parseBankQuery',
                    'Calculator.buildBankQuery', 'history.replaceState', 'data-out="restoreMsg"',
-                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1',
+                   'slowMode', 'emptyDemo', '빈 입력 상태 데모(?empty=1)', '[?&]slow=1', '[?&]empty=1', '[?&]error=1',
+                   'data-state-links', '빈 결과(?empty=1)', '느린 응답(?slow=1)', 'API 오류(?error=1)',
                    'class="rank" href="https://www.genrank.com/ko-kr/e/', 'title="GenRank.com에서 '):
         if needle not in bank_html:
             failures.append(f"bank/index.html: 필수 요소 누락 '{needle}'")
@@ -607,18 +652,22 @@ def main() -> int:
                    "예외·오류·빈 상태 처리 검증 결과", "예금자보호", "스크립트 지연", "타임아웃", "기존 스냅샷",
                    "2.0배", "2.1배", "카카오뱅크", "토스뱅크",
                    "AI 오추천 손실액 영수증", "Quickstart", "빠른 실행", "getComputedStyle",
-                   "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-7", "인라인 SVG",
+                   "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-5", "인라인 SVG",
                    "지금 할 일 3단계", "receiptCond", "?empty=1", "?slow=1", "빈 입력 상태 데모(?empty=1)",
                    "단일 카드 계산기가 아니라", "12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측",
                    "top **820px**", "top **859px**", "v5",
                    "v6", "v7", "v8", "v10", "AI 1위 적중 성적표", "AI 맹점 지수", "카드 2/4", "파킹통장 0/4", "통합 지갑 0/4",
-                   "12칸 중 2칸 = 16.7%", "4개 프로필 평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)",
+                   "v12", "꾸밈 규칙", "화면 자료", "예외 상태 3종", "호출하는 GenRank.com API v2 경로 — 7개",
+                   "GET /api/v2/categories/services-financial-creditcards/rankings", "?error=1", "상황 4종 미리보기",
+                   "data-scenario-matrix", "data-design-rules", "#states", "#design-rules", "빈 결과", "느린 응답", "API 오류",
+                   "data-out=\"scEmpty\"", "호출하는 GenRank.com API v2 경로 (7개)",
+                   "12칸 중 2칸 = 16.7%", "4개 프로필 평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)",
                    "여는 순간", "신규 카드·파킹통장을 발급받기 직전 밤", "영수증 한 장으로 확인하세요", "GenRank.com 인라인 링크", "26행", "13요소",
-                   "data-receipt-strip", "다음 갱신 12/28(월) 09:00 KST", "프로모션 D-7", "data-act=\"download-ics-top\"",
+                   "data-receipt-strip", "다음 갱신 12/28(월) 09:00 KST", "프로모션 D-5", "data-act=\"download-ics-top\"",
                    "data-diff-line", "단일 카드 계산기와 다른 점", "AI 1위 적중 성적표 16.7% (2/12)",
                    "GenRank.com 딥링크 매핑", "data-genrank-links", "brand-gr", "gr-name",
-                   "1636–1642행", "3303–3307행", "3712–3716행", "713–731행", "2071–2072행", "3372–3373행", "3780–3781행",
-                   "100,439원", "401,757원", "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
+                   "1775–1778행", "3450–3454행", "3862–3866행", "714–742행", "2215–2218행", "3519–3522행", "3930–3933행",
+                   "82,439원", "329,757원", "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
                    "FAQPage", "Dataset", "docs/route-map.md",
                    "모바일(390px) · 데스크톱(1280px) 디자인 실측표", "팔레트 HEX", "WCAG 명암비",
                    "#FAF9F6", "#1C1917", "#134E4A", "#9F1239", "16.61:1", "9.00:1", "7.61:1", "border-radius: 0px",
@@ -627,7 +676,7 @@ def main() -> int:
                    "categories[slug].rankings.rankings[].rank·score·previous_rank",
                    "citations.domains[].domain·responses·urls[]", "data/genrank_snapshot.json", "data/terms_official.json",
                    "내 조건 저장·비교", "알림 일정(.ics) 내려받기", "저장 조건 대비",
-                   "페이지별 SEO 생성 코드", "head()", "og_image_rel_path()", "489–526행", "504행", "505행", "507행", "513행", "476행", "1428행", "3172행", "3595행", "2688행", "3998행",
+                   "페이지별 SEO 생성 코드", "head()", "og_image_rel_path()", "489–526행", "504행", "505행", "507행", "513행", "476행", "1568행", "3318행", "3744행", "2834행", "4150행",
                    "고유 title 17개", "페이지별 og:image 16장"):
         if needle not in readme:
             failures.append(f"README.md: '{needle}' 누락")
@@ -666,7 +715,7 @@ def main() -> int:
                        'id="ai-audit"', "AI 1위 적중 성적표", "AI 맹점 지수", "과대평가 TOP 1", "숨은 1위 TOP 1",
                        "12개 상품 — AI 순위 vs 4개 프로필 평균 실제 순위 갭", "평균 실제 순위",
                        "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
-                       "AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4", "평균 연 100,439원",
+                       "AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4", "평균 연 82,439원",
                        'data-export="csv-audit"', "AI 맹점 갭 표 CSV (12상품)",
                        'id="genrank-links"', 'data-genrank-links', 'GenRank.com 딥링크 매핑',
                        'GET /api/v2/categories/services-financial-creditcards/rankings',

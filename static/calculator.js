@@ -63,8 +63,8 @@
     {
       id: 'parking',
       label: '목돈 1,000만 원 파킹 대기',
-      detail: '1,000만·12개월·우대 충족',
-      card: { total: 1200000, utility: 150000, fuel: 300000, mart: 250000, convenience: 100000, overseas: 150000, mileValue: 10, fuelPrice: 1700 },
+      detail: '주유 25만·월 100만',
+      card: { total: 1000000, utility: 120000, fuel: 250000, mart: 200000, convenience: 80000, overseas: 100000, mileValue: 10, fuelPrice: 1700 },
       bank: { principal: 10000000, months: 12, prefer: true }
     },
     {

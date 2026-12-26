@@ -205,7 +205,7 @@ def main() -> int:
             page.goto(base + "/", wait_until="networkidle")
             # v4 — 이번 주 변동 배너 · AI 오추천 손실액 영수증 · 12개월 곡선 SVG · 갈아타기 손익분기점 계산기
             check("20.7점 스윙" in page.locator(".week-banner").inner_text(), "home week-banner: 20.7점 스윙 문구 없음")
-            check("D-7" in page.locator(".week-banner").inner_text(), "home week-banner: D-7 없음")
+            check("D-5" in page.locator(".week-banner").inner_text(), "home week-banner: D-5 없음")
             check("+185,846원" in page.locator("[data-out=\"receiptLoss\"]").inner_text(), "home receiptLoss != +185,846원")
             check(page.locator("#loss-receipt svg.curve-svg polyline").count() == 2, "home receipt: 인라인 SVG 폴리라인 2개 아님")
             check("흑자 전환 1개월" in (page.locator("#loss-receipt svg.curve-svg").text_content() or ""), "home receipt svg: 흑자 전환 표시 없음")
@@ -246,7 +246,7 @@ def main() -> int:
                   f"home v5: 입력값 요약 형식이 예시와 다름: {cond0!r}")
             check("내 조건 기준 주간 변화" in rc_txt0 and "2026-51 → 2026-52 주간 변동" in rc_txt0 and "20.7점 스윙" in rc_txt0,
                   "home v5: 내 조건 기준 주간 변화 한 줄 없음")
-            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-7(2026-12-31 종료)" in rc_txt0,
+            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-5(2026-12-31 종료)" in rc_txt0,
                   "home v5: 다시 올 이유 한 줄 압축 문구 없음")
             check("단일 카드 계산기가 아니라" in rc_txt0, "home v5: 단일 카드 계산기 아님 강조 없음")
             v0 = ssg.wallet_view(site, ssg.MINI_SCENARIOS[0])
@@ -307,7 +307,7 @@ def main() -> int:
             for needle in ("AI 1위 적중률: 카드 2/4 · 파킹통장 0/4 · 통합 지갑 0/4 (12칸 중 2칸 = 16.7%)",
                            "AI 맹점 지수 1.17계단", "토스뱅크 통장 +2.50 과대평가",
                            "케이뱅크 플러스박스 −3.75 숨은 1위",
-                           "평균 연 손실 100,439원 (합계 401,757원 · 최대 185,846원)", "상세 표 보기"):
+                           "평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)", "상세 표 보기"):
                 check(needle in aud_txt, f"home v10: 적중 요약 문구 누락 {needle!r}")
             check(audit_sec.locator('a[href="bias/#ai-audit"]').count() == 1,
                   "home v7: 상세 표 링크(bias/#ai-audit) 없음")
@@ -330,7 +330,7 @@ def main() -> int:
             # v11 — 주간 트리거 스트립 · 차별점 한 줄 · 데이터 옆 인라인 GenRank 링크
             check(page.locator('.receipt-strip').is_visible(), "home v11: 주간 트리거 스트립 안 보임")
             strip_txt = page.locator('.receipt-strip').inner_text()
-            for needle in ("측정 주 2026-12-20", "다음 갱신", "12/28(월) 09:00 KST", "프로모션 D-7", "2026-12-31 종료"):
+            for needle in ("측정 주 2026-12-20", "다음 갱신", "12/28(월) 09:00 KST", "프로모션 D-5", "2026-12-31 종료"):
                 check(needle in strip_txt, f"home v11: 스트립 문구 누락 {needle!r}")
             with page.expect_download() as dl_top:
                 page.click('[data-act="download-ics-top"]')
@@ -345,6 +345,63 @@ def main() -> int:
                   "home v11: Top 6 점수 GenRank.com 링크 12개 아님")
             check(page.locator('#loss-receipt .receipt .ledger a.gr-inline, #loss-receipt .receipt .ledger a[data-out$="Link"]').count() >= 4,
                   "home v11: 영수증 원장 인라인 GenRank 링크 4개 미만")
+            # ── v12 — 꾸밈 규칙·화면 자료 · 예외 상태 3종 · 상황 4종 미리보기 표 · 호출 API 경로 목록 ──
+            check(page.locator('#design-rules').is_visible(), "home v12: 꾸밈 규칙 섹션 안 보임")
+            check(page.locator('#design-rules [data-design-rules] .swatches li').count() == 4,
+                  "home v12: 팔레트 스와치 4개 아님")
+            check(page.locator('#design-rules [data-design-rules] table.rules-table tbody tr').count() == 7,
+                  "home v12: 꾸밈 규칙 표 행 7개 아님")
+            dr_txt = page.locator('#design-rules').inner_text()
+            for needle in ("꾸밈 규칙", "WCAG", "16.61:1", "9.00:1", "7.61:1", "border-radius: 0px", "모바일 390px 배치",
+                           "@media print", "쓰지 않는 것", "그라데이션", "이모지", "top 835px"):
+                check(needle in dr_txt, f"home v12: 꾸밈 규칙 문구 누락 {needle!r}")
+            shots_ok = True
+            for img in page.locator('#design-rules [data-screens] .shot-grid img').all():
+                img.scroll_into_view_if_needed()
+            page.wait_for_timeout(400)
+            shot_info = page.evaluate("""() => Array.from(document.querySelectorAll('#design-rules [data-screens] .shot-grid img')).map(i => ({src: i.getAttribute('src'), w: i.naturalWidth, h: i.naturalHeight, lazy: i.getAttribute('loading')}))""")
+            check(len(shot_info) == 6, f"home v12: 화면 자료 캡처 이미지 {len(shot_info)}장 (6 기대)")
+            for si in shot_info:
+                if not (si["w"] and si["h"]):
+                    shots_ok = False
+                    failures.append(f"home v12: 화면 자료 이미지 로드 실패 {si['src']}")
+                if si["lazy"] != "lazy":
+                    failures.append(f"home v12: 화면 자료 이미지 loading=lazy 아님 {si['src']}")
+            check(shots_ok, "home v12: 화면 자료 이미지 중 로드되지 않은 것 있음")
+            check(page.locator('#states [data-states] table.states-table tbody tr').count() == 3,
+                  "home v12: 예외 상태 3종 표 행 3개 아님")
+            for st in ("empty", "slow", "error"):
+                check(page.locator(f'#states [data-states] tr[data-state="{st}"]').count() == 1,
+                      f"home v12: 예외 상태 {st} 행 없음")
+            check(page.locator('#states a[href="?empty=1"]').count() >= 1 and page.locator('#states a[href="?slow=1"]').count() >= 1
+                  and page.locator('#states a[href="?error=1"]').count() >= 1, "home v12: 예외 상태 데모 링크 3종 없음")
+            check(page.locator('#states [data-states] a[href="?empty=1"]').count() == 1
+                  and page.locator('#states [data-states] a[href="?slow=1"]').count() == 1
+                  and page.locator('#states [data-states] a[href="?error=1"]').count() == 1, "home v12: 예외 상태 표 안 데모 링크 3종 없음")
+            api_map_v12 = page.locator('#loss-receipt [data-api-map]').inner_text()
+            check("호출하는 GenRank.com API v2 경로 (7개)" in api_map_v12, "home v12: data-api-map 에 호출 API 경로 목록 없음")
+            for ep in ("GET /api/v2/runs", "GET /api/v2/categories/services-financial-creditcards/rankings",
+                       "GET /api/v2/categories/services-financial-creditcards/questions",
+                       "GET /api/v2/categories/services-financial-creditcards/citations",
+                       "GET /api/v2/categories/services-financial-banks/rankings",
+                       "GET /api/v2/categories/services-financial-banks/questions",
+                       "GET /api/v2/categories/services-financial-banks/citations"):
+                check(ep in api_map_v12, f"home v12: data-api-map 에 API 경로 누락 {ep!r}")
+            sm = page.locator('[data-scenario-matrix]')
+            check(sm.count() == 1 and sm.locator('tbody tr').count() == 4, "home v12: 상황 4종 미리보기 표 없음")
+            sm_diffs = [sm.locator('tbody tr').nth(i).locator('td').nth(3).inner_text() for i in range(sm.locator('tbody tr').count())]
+            check(len(set(sm_diffs)) == 4, f"home v12: 상황 4종 차이 금액이 모두 같음 {sm_diffs}")
+            exp_diffs = [ssg.signed_won(ssg.wallet_view(site, sc)["totalDiff"]) for sc in ssg.MINI_SCENARIOS]
+            check(sm_diffs == exp_diffs, f"home v12: 상황 4종 표 값 불일치 {sm_diffs} ≠ {exp_diffs}")
+            # ?scenario= 링크로 상황 전환 — 목돈 파킹 대기(분리된 입력) 결과 확인
+            page.goto(base + "/?scenario=parking", wait_until="networkidle")
+            pk = next(x for x in ssg.MINI_SCENARIOS if x["id"] == "parking")
+            v_pk = ssg.wallet_view(site, pk)
+            check(page.locator('[data-out="receiptLoss"]').inner_text() == ssg.signed_won(v_pk["totalDiff"]),
+                  f"home v12: ?scenario=parking receiptLoss={page.locator('[data-out=\"receiptLoss\"]').inner_text()!r} ≠ {ssg.signed_won(v_pk['totalDiff'])!r}")
+            check(page.locator('[data-out="scBestTotalNet"]').inner_text() == ssg.won(v_pk["bestTotal"]),
+                  f"home v12: ?scenario=parking bestTotal={page.locator('[data-out=\"scBestTotalNet\"]').inner_text()!r}")
+            page.goto(base + "/", wait_until="networkidle")
             check(page.title().startswith("AI 오추천 손실액 영수증 — AI 1위 그대로 쓰면 연 185,846원 손해"),
                   f"home v10: title 이 v8-fix 정체성과 다름 ({page.title()!r})")
             check(page.locator("#faq .faq-item").count() == 3, "home v6: FAQ 항목 3개 아님")
@@ -430,7 +487,7 @@ def main() -> int:
             ics_txt = ics_raw.decode("utf-8")
             check(ics_txt.startswith("BEGIN:VCALENDAR\r\n") and ics_txt.rstrip().endswith("END:VCALENDAR"),
                   f"home v8: ics VCALENDAR 구조 오류 {ics_txt[:60]!r}")
-            for needle in ("VERSION:2.0", "PRODID:", "DTSTAMP:20261224T000000Z",
+            for needle in ("VERSION:2.0", "PRODID:", "DTSTAMP:20261226T000000Z",
                            "DTSTART;VALUE=DATE:20261231", "DTEND;VALUE=DATE:20270101",
                            "SUMMARY:프로모션 종료", "DTSTART:20261228T000000Z", "DTEND:20261228T003000Z",
                            "RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20270111T145959Z",
@@ -490,6 +547,17 @@ def main() -> int:
                 check(not page.locator('[data-out="loadErr"]').is_visible(), f"{slow_path}: 지연 후 배너 자동 복구 안 됨")
                 check(page.locator(ready_sel).inner_text() != "", f"{slow_path}: 지연 후 계산 결과 없음")
                 check(page.evaluate("window.__c15ready === true"), f"{slow_path}: 지연 후 __c15ready 아님")
+
+            # ── v12 — ?error=1 API 오류 배너 데모 (홈·카드·은행): 배너 + 다시 시도, 계산하지 않음 ──
+            for err_path in ("/?error=1", "/card/?error=1", "/bank/?error=1"):
+                page.goto(base + err_path, wait_until="domcontentloaded")
+                page.wait_for_timeout(4200)
+                err_txt = page.locator('[data-out="loadErr"]').inner_text() if page.locator('[data-out="loadErr"]').is_visible() else ""
+                check(page.locator('[data-out="loadErr"]').is_visible() and "API 오류" in err_txt and "?error=1" in err_txt,
+                      f"{err_path}: API 오류 배너가 안 보임 ({err_txt!r})")
+                check("느린 응답" not in err_txt, f"{err_path}: API 오류 배너가 느린 응답 문구로 덮임 ({err_txt!r})")
+                check(page.locator('[data-out="loadErr"] [data-act="retry"]').is_visible(), f"{err_path}: 다시 시도 버튼 안 보임")
+                check(page.evaluate("window.__c15ready === false"), f"{err_path}: API 오류 데모인데 계산이 실행됨")
 
             page.goto(base + "/", wait_until="networkidle")
             page.locator("#citation-trace").screenshot(path=str(SHOT_DIR / "citation-trace-desktop.png"))
@@ -736,6 +804,10 @@ def main() -> int:
                 if path in mobile_shots:
                     mpage.screenshot(path=str(SHOT_DIR / mobile_shots[path]), full_page=True)
                 if path == "/":
+                    mh_h = mpage.locator(".masthead").evaluate("e => Math.round(e.getBoundingClientRect().height)")
+                    check(mh_h <= 120, f"mobile home v12: 머리글 높이 {mh_h}px (한 줄 브랜드+한 줄 메뉴 120px 이하 기대)")
+                    nav_sw = mpage.locator(".masthead nav").evaluate("e => e.scrollWidth - e.clientWidth")
+                    check(nav_sw <= 2, f"mobile home v12: 메뉴가 한 줄에 다 들어가지 않음 (넘침 {nav_sw}px)")
                     mpage.locator("#loss-receipt .receipt").screenshot(path=str(SHOT_DIR / "receipt-mobile.png"))
                     mpage.locator("#switch").screenshot(path=str(SHOT_DIR / "switch-mobile.png"))
                 if path in preview_names:
@@ -745,7 +817,7 @@ def main() -> int:
             mpage.goto(base + "/", wait_until="networkidle")
             mpage.click('[data-scenario="parking"]')
             mpage.wait_for_timeout(150)
-            check("560,126원" in mpage.locator('[data-out="scBestTotalNet"]').inner_text(),
+            check("488,126원" in mpage.locator('[data-out="scBestTotalNet"]').inner_text(),
                   f"mobile home chip: {mpage.locator('[data-out="scBestTotalNet"]').inner_text()!r}")
             overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             if overflow > 1:

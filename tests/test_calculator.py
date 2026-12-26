@@ -337,9 +337,9 @@ def main() -> int:
         failures.append(f"ai_audit hitRate: {audit['hitRate']}")
     if audit["hitRate"]["overall"] != 16.7 or audit["hitRate"]["card"] != 50.0 or audit["hitRate"]["bank"] != 0.0:
         failures.append(f"ai_audit hitRate pct: {audit['hitRate']}")
-    if audit["loss"]["total"] != 401757 or audit["loss"]["max"] != 185846 or audit["loss"]["min"] != 11453:
+    if audit["loss"]["total"] != 329757 or audit["loss"]["max"] != 185846 or audit["loss"]["min"] != 11453:
         failures.append(f"ai_audit loss: {audit['loss']}")
-    if round(audit["loss"]["avg"]) != 100439:
+    if round(audit["loss"]["avg"]) != 82439:
         failures.append(f"ai_audit loss avg: {audit['loss']['avg']}")
     if audit["blindSpot"] != {"overall": 1.17, "card": 0.75, "bank": 1.58}:
         failures.append(f"ai_audit blindSpot: {audit['blindSpot']}")
@@ -359,7 +359,7 @@ def main() -> int:
     exp_prof = {
         "commute": (374280, 560126, 185846, False, False),
         "travel": (184904, 196357, 11453, True, False),
-        "parking": (374280, 560126, 185846, False, False),
+        "parking": (374280, 488126, 113846, False, False),
         "firstcard": (177228, 195840, 18612, True, False),
     }
     for pid, (ai_t, best_t, diff, chit, bhit) in exp_prof.items():

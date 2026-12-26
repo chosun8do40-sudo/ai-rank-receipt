@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-24T01:16:19+09:00",
+ "measured_at": "2026-12-26T09:53:06+09:00",
  "browser": "Playwright Chromium headless 160.0.8195.19",
  "pages_audited": 16,
  "viewports": {
@@ -405,7 +405,7 @@
   {
    "key": "json",
    "filename": "genrank-c15-bias-report-2026-12-20.json",
-   "bytes": 61509
+   "bytes": 61499
   },
   {
    "key": "csv-domains",

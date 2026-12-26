@@ -62,7 +62,7 @@ GENRANK_BASE = "https://www.genrank.com"
 SITE_NAME = "AI 오추천 손실액 영수증"
 SITE_TAGLINE = "AI vs 내 지갑 역전 시뮬레이터"
 PROMO_END = "2026-12-31"
-BUILD_DATE = "2026-12-24"  # v11 빌드 기준일 — 프로모션 D-day·.ics 알림 일정 기준
+BUILD_DATE = "2026-12-26"  # v12 빌드 기준일 — 프로모션 D-day·.ics 알림 일정 기준
 CATEGORY_KEYS = ["services-financial-creditcards", "services-financial-banks"]
 CATEGORY_LABEL = {"services-financial-creditcards": "신용카드", "services-financial-banks": "은행 및 뱅킹"}
 CATEGORY_SHORT = {"services-financial-creditcards": "신용카드", "services-financial-banks": "은행·뱅킹"}
@@ -344,7 +344,7 @@ def _top_benefit_line(result: dict) -> dict:
 
 # ────────────────────────────── 레이아웃 ──────────────────────────────
 
-CSS_VER = "2026-12-24a"
+CSS_VER = "2026-12-26a"
 
 
 def switch_chart_svg(plan: dict) -> str:
@@ -565,6 +565,7 @@ def site_footer(prefix: str, site: Site, path: str = "/") -> str:
     </div>
     {source_bar}
     <p><a href="{prefix}bias/">주간 변동·출처 근거 데이터</a> — GenRank citations·questions API 전수 분석, AI 1위 적중 성적표·AI 맹점 갭 표, 전주 대비 순위·점수 변화, CSV/JSON 내보내기.</p>
+    <p><a href="{prefix}#design-rules">꾸밈 규칙·화면 자료</a> · <a href="{prefix}#states">예외 상태 3종(빈 결과·느린 응답·API 오류)</a> · <a href="{prefix}#loss-receipt">AI 오추천 손실액 영수증</a></p>
     <p><a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/route-map.md" target="_blank" rel="noopener"><code>docs/route-map.md</code> — 16페이지 + og:image 16종 32 URL HTTP 200 실측표</a> · <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/README.md" target="_blank" rel="noopener">README — Quickstart·GenRank API v2 경로 표·getComputedStyle 실측</a></p>
     <p>GenRank 순위·점수·인용 데이터: {ext_link(genrank_category_url("services-financial-creditcards"), "GenRank.com 신용카드")} · {ext_link(genrank_category_url("services-financial-banks"), "GenRank.com 은행 및 뱅킹")} (측정 주 {e(site.week)}, 출처: GenRank.com). 공식 약관 수치는 각 카드사·은행 공식 상품 페이지·상품설명서에서 {e(site.verified_on)} 기준으로 확인했습니다.</p>
     <p>계산 결과는 입력한 가정에 따른 비교용 추정치입니다. 이 사이트는 금융상품의 가입·발급·투자를 권유하지 않으며, 실제 약관·혜택·금리는 각 금융사 공식 상품설명서와 약관이 우선합니다.</p>
@@ -722,11 +723,18 @@ def early_guard_script() -> str:
     var m = el.querySelector('[data-out="loadErrMsg"]');
     if (m && msg) m.textContent = msg;
   };
-  window.setTimeout(function () {
-    var slowDemo = false;
-    try { slowDemo = /[?&]slow=1(&|$)/.test(String(location.search || '')); } catch (e) { slowDemo = false; }
-    if (!window.__c15ready) window.__c15fail('계산 스크립트 응답이 지연되고 있습니다(3초 이상). 네트워크 상태를 확인하고 다시 시도해 주세요.' + (slowDemo ? ' (?slow=1 지연 테스트 데모 — 잠시 후 자동으로 다시 계산됩니다)' : ''));
-  }, 3000);
+  var errDemo = false;
+  try { errDemo = /[?&]error=1(&|$)/.test(String(location.search || '')); } catch (e) { errDemo = false; }
+  if (errDemo) {
+    window.__c15errDemo = true;
+    window.__c15fail('API 오류 — GenRank API 응답 오류 데모(?error=1): API가 503으로 응답해 계산 데이터를 불러오지 못했습니다.');
+  } else {
+    window.setTimeout(function () {
+      var slowDemo = false;
+      try { slowDemo = /[?&]slow=1(&|$)/.test(String(location.search || '')); } catch (e) { slowDemo = false; }
+      if (!window.__c15ready) window.__c15fail('느린 응답 — 계산 스크립트 응답이 3초 이상 지연되고 있습니다(3초 타임아웃). 네트워크 상태를 확인하고 다시 시도해 주세요.' + (slowDemo ? ' (?slow=1 지연 테스트 데모 — 잠시 후 자동으로 다시 계산됩니다)' : ''));
+    }, 3000);
+  }
   window.addEventListener('error', function (ev) {
     if (ev && ev.target && ev.target.tagName === 'SCRIPT') window.__c15fail('계산 스크립트를 불러오지 못했습니다. 다시 시도해 주세요.');
   }, true);
@@ -897,8 +905,8 @@ MINI_SCENARIOS = [
         "bank": {"principal": 3000000, "months": 6, "prefer": True},
     },
     {
-        "id": "parking", "label": "목돈 1,000만 원 파킹 대기", "detail": "1,000만·12개월·우대 충족",
-        "card": {"total": 1200000, "utility": 150000, "fuel": 300000, "mart": 250000, "convenience": 100000, "overseas": 150000, "mileValue": 10, "fuelPrice": 1700},
+        "id": "parking", "label": "목돈 1,000만 원 파킹 대기", "detail": "주유 25만·월 100만",
+        "card": {"total": 1000000, "utility": 120000, "fuel": 250000, "mart": 200000, "convenience": 80000, "overseas": 100000, "mileValue": 10, "fuelPrice": 1700},
         "bank": {"principal": 10000000, "months": 12, "prefer": True},
     },
     {
@@ -1167,7 +1175,7 @@ def bias_audit_section(site: "Site", audit: dict, facts: dict, prefix: str = "..
     <dl class="ledger">
       <div class="row"><dt>정의</dt><dd>{e(definition)}</dd></div>
       <div class="row"><dt>계산 방식</dt><dd><code>scripts/calc.py</code>의 <code>ai_audit()</code>가 프로필별 <code>calc_cards()</code>·<code>calc_banks()</code> 결과(공식 약관 확인일 {e(site.verified_on)} · GenRank 측정 주 {e(site.week)})를 그대로 비교합니다. 프로필 입력값은 <a href="{prefix}#loss-receipt">표지 영수증</a>의 상황 칩 4종과 같습니다.</dd></div>
-      <div class="row"><dt>한계</dt><dd>프로필 2(해외여행·직구 준비)와 4(사회초년생 첫 카드)는 주유 지출이 0이고, 프로필 1(자차 출퇴근)과 3(목돈 파킹 대기)은 카드·파킹통장 입력이 같아 결과가 같습니다. 이는 실제 생활 조건 4종을 그대로 쓰는 데서 생기는 사실이며 값을 임의로 바꾸지 않았습니다.</dd></div>
+      <div class="row"><dt>한계</dt><dd>프로필 4종은 서로 다른 소비·예치 조건입니다 — 1 자차 출퇴근 직장인(월 120만·주유 30만·목돈 1,000만 12개월), 2 해외여행·직구 준비(월 100만·해외결제 50만·목돈 300만 6개월), 3 목돈 1,000만 원 파킹 대기(월 100만·주유 25만·목돈 1,000만 12개월), 4 사회초년생 첫 카드(월 50만·목돈 100만 12개월). 네 상황은 서로 다른 입력이고 결과도 모두 다릅니다 — 홈 '상황 4종 미리보기' 표에서 네 상황의 손익을 나란히 확인할 수 있고, 상황 칩을 누르면 같은 계산식으로 영수증이 그 상황의 값으로 바뀝니다. 결과는 입력한 가정에 따른 비교용 추정치라 실제 발급 조건에 따라 달라질 수 있습니다.</dd></div>
     </dl>
     {api_map_html(site, prefix)}
   </div>
@@ -1343,6 +1351,15 @@ def api_map_html(site: "Site", prefix: str = "") -> str:
         '<code>scripts/calc.py</code>가 카드 연 순혜택·파킹통장 세후 이자·12개월 누적 순이익 곡선·갈아타기 손익분기점을 계산하고, '
         'API의 AI 순위와 비교해 <strong>AI 1위 적중률·AI 맹점 지수</strong>를 산출합니다.</li>'
         '</ol>'
+        '<p class="api-map-paths"><strong>호출하는 GenRank.com API v2 경로 (7개):</strong> '
+        '<code>GET /api/v2/runs</code> · '
+        '<code>GET /api/v2/categories/services-financial-creditcards/rankings</code> · '
+        '<code>GET /api/v2/categories/services-financial-creditcards/questions</code> · '
+        '<code>GET /api/v2/categories/services-financial-creditcards/citations</code> · '
+        '<code>GET /api/v2/categories/services-financial-banks/rankings</code> · '
+        '<code>GET /api/v2/categories/services-financial-banks/questions</code> · '
+        '<code>GET /api/v2/categories/services-financial-banks/citations</code>'
+        ' (수집 스크립트 <code>scripts/fetch_genrank.py</code> · <code>language=ko</code> · 요청 주소는 <code>https://www.genrank.com/api/v2</code>).</p>'
         '<p class="api-map-foot">요약: <strong>순위·점수·질문·인용·측정 주는 GenRank API v2 응답</strong>에서, <strong>금액 계산 숫자는 공식 약관</strong>에서 옵니다 — 두 파일을 합친 결과가 위 지표입니다. '
         f'대응 공개 페이지 전체 표: <a href="{prefix}bias/#genrank-links">GenRank.com 딥링크 매핑</a>.</p>'
         '</div>'
@@ -1423,6 +1440,129 @@ def genrank_links_table_html(site: "Site", prefix: str = "") -> str:
   <p class="small muted"><strong>브랜드 12개 개별 공개 페이지</strong> (각 상품 순위·점수 옆 링크와 같은 주소): {len(brand_links)}개 — <span class="gr-link-list">{' · '.join(brand_links)}</span></p>
   <p class="small muted">질문 {len(c_qs) + len(b_qs)}개는 각각 <code>https://www.genrank.com/ko-kr/q/{{slug}}</code> 공개 페이지가 있고, 홈 #questions·/bias/#question-analysis 표에서 질문마다 링크합니다. 인용 도메인 40행은 /bias/#domains 표에서 행마다 {e(site.week)} 에디션 출처 링크를 답니다.</p>
 </div>"""
+
+
+def scenario_matrix_html(site: "Site") -> str:
+    """v12: 상황 4종 미리보기 표 — 조건을 바꾸면 결과가 어떻게 바뀌는지 첫 HTML에서 바로 확인.
+
+    빌드 시 scripts/calc.py 로 네 상황을 모두 미리 계산해 정적으로 적는다.
+    (첫 화면의 상황 칩을 누르면 같은 계산식으로 영수증·곡선·손익분기점이 다시 계산된다.)
+    네 상황은 서로 다른 입력이고 결과 숫자도 모두 다르다.
+    """
+    rows = []
+    for i, sc in enumerate(MINI_SCENARIOS):
+        w = wallet_view(site, sc)
+        card, bank = sc["card"], sc["bank"]
+        inp_parts = [f"월 {card['total'] / 10000:g}만원"]
+        for key, label in (("fuel", "주유"), ("overseas", "해외결제"), ("mart", "마트"), ("utility", "공과금"), ("convenience", "편의점")):
+            if card.get(key, 0) > 0:
+                inp_parts.append(f"{label} {card[key] / 10000:g}만")
+        inp_parts.append(f"목돈 {_short_man(bank['principal'])}원 {bank['months']}개월")
+        cur = ' class="is-current"' if i == 0 else ""
+        default_tag = '<span class="tag tag--best">기본</span> ' if i == 0 else ""
+        rows.append(
+            f'<tr data-scenario-row="{e(sc["id"])}"{cur}>'
+            f'<th scope="row">{default_tag}{e(sc["label"])}<span class="cell-sub">{e(sc["detail"])}</span></th>'
+            f'<td class="small">{e(" · ".join(inp_parts))}</td>'
+            f'<td class="num">{won(w["aiTotal"])}</td>'
+            f'<td class="num">{won(w["bestTotal"])}</td>'
+            f'<td class="num"><strong class="{delta_cls(w["totalDiff"])}">{signed_won(w["totalDiff"])}</strong></td>'
+            f'<td><a href="?scenario={e(sc["id"])}">이 상황으로 열기</a></td>'
+            "</tr>"
+        )
+    diffs = [wallet_view(site, sc)["totalDiff"] for sc in MINI_SCENARIOS]
+    return (
+        '<div class="paper scenario-matrix" data-scenario-matrix>'
+        f'<div class="paper-head"><span>상황 4종 미리보기 — 조건을 바꾸면 결과가 이렇게 바뀝니다 (같은 계산식 · 측정 주 {e(site.week)})</span>'
+        f'<span>출처: <a href="{e(genrank_category_url("services-financial-creditcards"))}" target="_blank" rel="noopener">GenRank.com</a> · 공식 약관 {e(site.verified_on)}</span></div>'
+        '<div class="table-scroll"><table class="data-table scenario-table">'
+        '<thead><tr><th>상황</th><th>입력 조건</th><th>AI 1위 조합 연 순이익</th><th>내 조건 1위 조합 연 순이익</th><th>차이 (연)</th><th>열기</th></tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></div>'
+        f'<p class="small muted">네 상황의 차이는 각각 {signed_won(diffs[0])} · {signed_won(diffs[1])} · {signed_won(diffs[2])} · {signed_won(diffs[3])}로 모두 다릅니다. '
+        '이 표는 빌드 시 <code>scripts/calc.py</code>로 네 상황을 미리 계산해 둔 결과이고, 첫 화면 영수증의 상황 칩을 누르거나 위 <strong>이 상황으로 열기</strong> 링크(<code>?scenario=</code>)로 열면 '
+        '영수증 금액·12개월 곡선·갈아타기 손익분기점이 그 상황의 값으로 즉시 바뀝니다.</p>'
+        '</div>'
+    )
+
+
+def states_section_html(site: "Site") -> str:
+    """v12: 예외 상태 3종(빈 결과 · 느린 응답 · API 오류)을 화면에서 각각 다르게 안내한다는 근거 블록."""
+    return f"""<section class="section" id="states">
+  <div class="wrap narrow">
+    <div class="section-head">
+      <h2>예외 상태 3종 — 빈 결과 · 느린 응답 · API 오류를 각각 다르게 안내합니다</h2>
+      <span class="src">직접 열어 확인: <a href="?empty=1">?empty=1</a> · <a href="?slow=1">?slow=1</a> · <a href="?error=1">?error=1</a></span>
+    </div>
+    <div class="paper" data-states>
+      <div class="paper-head"><span>상태별 안내 문구와 이어지는 동작</span><span>측정 주 {e(site.week)} · 출처: GenRank.com</span></div>
+      <div class="table-scroll">
+      <table class="data-table states-table">
+        <thead><tr><th>상태</th><th>언제</th><th>화면에 보이는 안내</th><th>이어지는 동작</th><th>데모 주소</th></tr></thead>
+        <tbody>
+          <tr data-state="empty"><th scope="row"><span class="tag tag--warn">빈 결과</span></th><td>월 소비 0원 · 예치금 0원처럼 계산할 금액이 없을 때</td><td>“빈 결과 — 월 소비 0원 · 예치금 0원” 패널: 월 소비와 예치금이 모두 0원이면 카드 혜택·예치 이자는 0원이고 연회비 차이만 남습니다</td><td><strong>기본 시나리오로 채우기</strong> 버튼 한 번으로 복원</td><td><a href="?empty=1">?empty=1</a></td></tr>
+          <tr data-state="slow"><th scope="row"><span class="tag tag--warn">느린 응답</span></th><td>계산 스크립트 응답이 3초 넘게 걸릴 때</td><td>“느린 응답 — 계산 스크립트 응답이 3초 이상 지연되고 있습니다. 네트워크 상태를 확인하고 다시 시도해 주세요.” 배너</td><td>지연이 끝나면 <strong>자동으로 다시 계산</strong>해 배너를 내림(?slow=1 데모는 3.6초)</td><td><a href="?slow=1">?slow=1</a></td></tr>
+          <tr data-state="error"><th scope="row"><span class="tag tag--warn">API 오류</span></th><td>GenRank API 오류(429·5xx) · JSON 파싱 실패 · 스크립트 차단</td><td>“API 오류 — 계산 데이터를 불러오지 못했습니다” 배너 + 원인 문구</td><td><strong>다시 시도</strong> 버튼(새로고침). 빌드 시 수집 스크립트는 기존 스냅샷을 보존</td><td><a href="?error=1">?error=1</a></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="small muted">세 상태는 서로 다른 <code>data-out</code> 요소로 분리되어 있습니다 — 빈 결과 <code>data-out="scEmpty"</code> · 느린 응답 <code>data-out="loadErr"</code>(지연 문구) · API 오류 <code>data-out="loadErr"</code>(오류 문구 + <code>data-act="retry"</code> 다시 시도).</p>
+    </div>
+  </div>
+</section>"""
+
+
+def design_rules_section(site: "Site", bar_top_note: str = "") -> str:
+    """v12: 꾸밈 규칙(디자인 규칙)과 화면 자료를 첫 HTML 텍스트로 보여 주는 섹션."""
+    shots = [
+        ("assets/shots/home-fold-desktop.png", "640", "450", "홈 첫 화면 · 데스크톱 1280×900", "머리글 한 줄, 이번 주 변동 배너, 단일 결론 영수증(연 185,846원), 지금 할 일 3단계 바"),
+        ("assets/shots/home-fold-mobile.png", "390", "844", "홈 첫 화면 · 모바일 390px", "머리글 한 줄과 메뉴 한 줄, 이번 주 변동, 단일 결론 영수증"),
+        ("assets/shots/receipt-desktop.png", "420", "1209", "단일 결론 영수증 · 데스크톱 1280px", "영수증 원장·지금 할 일 3단계·12개월 누적 순이익 곡선·갈아타기 손익분기점 계산기"),
+        ("assets/shots/card-fold-desktop.png", "640", "450", "카드 검산 · 데스크톱 1280×900", "월 소비 항목 입력과 카드 6종 연 순혜택 영수증"),
+        ("assets/shots/bank-fold-desktop.png", "640", "450", "은행 검산 · 데스크톱 1280×900", "예치금 입력과 파킹통장 6종 세후 이자 영수증"),
+        ("assets/shots/bias-fold-desktop.png", "640", "450", "근거 데이터 /bias/ · 데스크톱 1280×900", "AI 1위 적중 성적표·인용 편향 역추적·딥링크 매핑 표"),
+    ]
+    shot_figs = "".join(
+        f'<figure><img loading="lazy" src="{src}" width="{w}" height="{h}" alt="{e(alt)}" decoding="async">'
+        f'<figcaption>{e(cap)}</figcaption></figure>'
+        for src, w, h, cap, alt in shots
+    )
+    return f"""<section class="section" id="design-rules">
+  <div class="wrap narrow">
+    <div class="section-head">
+      <h2>꾸밈 규칙 — 색·글꼴·여백·모바일 배치를 이렇게 정했습니다</h2>
+      <span class="src">실측 {e(BUILD_DATE)} · getComputedStyle 26행 · 32회 렌더링 감사 · <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/design-notes.md" target="_blank" rel="noopener"><code>docs/design-notes.md</code></a></span>
+    </div>
+    <div class="paper" data-design-rules>
+      <div class="paper-head"><span>팔레트·타이포그래피·여백·모서리 — 종이와 잉크 두 색으로 신호를 세운다 (WCAG 명암비 포함)</span><span>CSS 변수 실값 그대로 · 출처: GenRank.com</span></div>
+      <ul class="swatches">
+        <li><span class="sw" style="background:#FAF9F6"></span><strong>종이 #FAF9F6</strong><span class="small muted">페이지 바탕</span></li>
+        <li><span class="sw" style="background:#1C1917"></span><strong>잉크 #1C1917</strong><span class="small muted">제목·본문·원장 숫자 · 명암비 16.61:1 (AAA)</span></li>
+        <li><span class="sw" style="background:#134E4A"></span><strong>딥포레스트 #134E4A</strong><span class="small muted">1위·긍정 · 명암비 9.00:1 (AAA)</span></li>
+        <li><span class="sw" style="background:#9F1239"></span><strong>버건디 #9F1239</strong><span class="small muted">손실액·주의 · 명암비 7.61:1 (AAA)</span></li>
+      </ul>
+      <div class="table-scroll">
+      <table class="data-table rules-table">
+        <thead><tr><th>규칙</th><th>값 (static/style.css 실값)</th><th>실측</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">글꼴 계층</th><td>본문 16px / 줄간격 1.62 · 제목 <code>clamp(28px, 4vw, 44px)</code> / 800 · 캡션 12.5px 모노 · 숫자 <code>tabular-nums</code></td><td>1280px h1 44px/800 · 390px h1 28px/800</td></tr>
+          <tr><th scope="row">모서리·선</th><td><code>border-radius: 0px</code> 각진 종이 영수증 · 1px 실선 #1C1917 · 1px 점선 #D6D3D1 · 3px 왼쪽 강조선 · 그림자 없음</td><td>전 요소 0px</td></tr>
+          <tr><th scope="row">폭·여백</th><td>최대 1120px · 읽기 단락 860px · 좌우 패딩 <code>clamp(16px, 4vw, 40px)</code> · 영수증 패딩 34px → 모바일 18px 14px · 섹션 상단 <code>clamp(40px, 6vw, 68px)</code></td><td>390px 좌우 16px</td></tr>
+          <tr><th scope="row">모바일 390px 배치</th><td>머리글 한 줄 + 메뉴 한 줄 · 1열 배치 · 터치 타깃 최소 높이 44px · 가로 넘침 0px · 브레이크포인트 900 / 720 / 420px + <code>clamp()</code> 유동 크기</td><td>16페이지 × 2뷰포트 32회 감사 넘침 0px · 콘솔 오류 0건</td></tr>
+          <tr><th scope="row">첫 화면</th><td>별도 히어로 없이 단일 결론 영수증으로 시작 — h1 결론 금액 바로 아래 지금 할 일 3단계 바</td><td>{e(bar_top_note or "1280×900 첫 화면 안(bar top &lt; 900px)")}</td></tr>
+          <tr><th scope="row">인쇄 <code>@media print</code></th><td>머리글·바닥글을 숨기고 AI 1위와 내 1위를 나란히 놓은 비교 영수증 1장만 출력</td><td>인쇄 5페이지</td></tr>
+          <tr><th scope="row">쓰지 않는 것</th><td>보라·파랑 그라데이션, 그림자, 반투명 유리 효과, 이모지 아이콘, 색 띠를 두른 카드, 숫자 박스 격자</td><td>빌드마다 자동 검사(<code>tests/site_check.py</code>)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="small muted">같은 값의 전체 getComputedStyle 실측표(13요소 × 2뷰포트 = 26행)는 <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/style-measurements.md" target="_blank" rel="noopener"><code>docs/style-measurements.md</code></a>, 레이아웃 감사 원본은 <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/design-audit.json" target="_blank" rel="noopener"><code>docs/design-audit.json</code></a>에 있습니다.</p>
+    </div>
+    <div class="paper" data-screens>
+      <div class="paper-head"><span>화면 자료 — 실제 렌더링 캡처 (데스크톱 1280px · 모바일 390px)</span><span>Playwright Chromium 실캡처 · docs/screenshots/ 16장</span></div>
+      <div class="shot-grid">{shot_figs}</div>
+      <p class="small muted">전체 16장 목록: <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/tree/main/docs/screenshots" target="_blank" rel="noopener">docs/screenshots/</a> (home·receipt·card·bank·bias·switch·cond-save·citation-trace·citations·questions 데스크톱/모바일) · 라이브 주소 32종 HTTP 200 실측표: <a href="https://github.com/chosun8do40-sudo/ai-rank-receipt/blob/main/docs/route-map.md" target="_blank" rel="noopener"><code>docs/route-map.md</code></a></p>
+    </div>
+  </div>
+</section>"""
 
 
 def render_home(site: Site) -> str:
@@ -1620,9 +1760,8 @@ def render_home(site: Site) -> str:
   <button type="button" class="strip-ics" data-act="download-ics-top">알림 .ics 받기</button>
 </div>"""
     loss_receipt = f"""<div class="receipt paper" data-receipt data-minicalc>
-  <div class="paper-head"><span>AI 오추천 손실액 영수증 · 측정 주 {e(site.week)}</span><span>출처: <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com</a> · 예외 상태 데모 <a href="?empty=1">?empty=1</a> · <a href="?slow=1">?slow=1</a></span></div>
+  <div class="paper-head"><span>AI 오추천 손실액 영수증 · 측정 주 {e(site.week)}</span><span>출처: <a href="{e(genrank_category_url(cc['key']))}" target="_blank" rel="noopener">GenRank.com</a> · <a href="#states">예외 상태 3종 안내 →</a></span></div>
   {receipt_strip}
-  <p class="kicker">AI vs 내 지갑 역전 시뮬레이터 · GenRank 측정 주 {e(site.week)} · 공식 약관 확인일 {e(site.verified_on)}</p>
   <p class="receipt-cond" data-out="receiptCondWrap" aria-live="polite"><span class="rc-label">지금 선택한 내 조건</span> <strong data-out="receiptCond">{e(receipt_cond0)}</strong><span class="rc-now" data-out="receiptNow">{e(receipt_now0)}</span></p>
   <div class="scenario-chips" role="group" aria-label="내 상황 선택">{sc_chips}</div>
   <h1 class="receipt-h1">AI 1위를 그대로 1년 쓰면, 내 지갑에서 연 <span class="loss-figure" data-out="receiptLossTitle">{won(w0['totalDiff'])}</span>이 빠져나갑니다</h1>
@@ -1634,8 +1773,8 @@ def render_home(site: Site) -> str:
   </dl>
   {steps_bar}
   <div class="state-panel" data-out="scEmpty" role="status" hidden>
-    <strong>빈 입력 상태 데모(?empty=1) — 월 소비 0원 · 예치금 0원</strong>
-    <p>월 소비와 예치금이 모두 0원이면 카드 혜택·예치 이자는 0원이고 연회비 차이만 남습니다. 상황 칩을 누르거나 아래 버튼으로 기본 시나리오(자차 출퇴근 직장인)를 채우면 바로 다시 계산합니다.</p>
+    <strong>빈 결과 — 월 소비 0원 · 예치금 0원</strong>
+    <p>빈 입력 상태 데모(?empty=1) — 월 소비와 예치금이 모두 0원이면 카드 혜택·예치 이자는 0원이고 연회비 차이만 남습니다. 상황 칩을 누르거나 아래 버튼으로 기본 시나리오(자차 출퇴근 직장인)를 채우면 바로 다시 계산합니다.</p>
     <button type="button" class="btn btn--secondary btn--sm" data-act="restore-scenario">기본 시나리오(자차 출퇴근 직장인)로 채우기</button>
   </div>
   <p class="verdict" data-out="scVerdict">{e(w0['verdict'])}</p>
@@ -1924,8 +2063,11 @@ def render_home(site: Site) -> str:
     {audit_html}
     {diff_line}
     {api_map_html(site)}
+    {scenario_matrix_html(site)}
   </div>
 </section>
+
+{states_section_html(site)}
 
 <section class="section" id="citation-trace">
   <div class="wrap narrow">
@@ -2012,6 +2154,8 @@ def render_home(site: Site) -> str:
   </div>
 </section>
 
+{design_rules_section(site, "지금 할 일 3단계 바 top 835px (1280×900 첫 화면 안)")}
+
 <section class="section">
   <div class="wrap narrow">
     <details class="assumptions">
@@ -2070,6 +2214,8 @@ def render_home(site: Site) -> str:
     {JS_COMMON}
   var slowMode = false;
   try {{ slowMode = typeof location !== 'undefined' && /[?&]slow=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ slowMode = false; }}
+  var errorDemo = false;
+  try {{ errorDemo = typeof location !== 'undefined' && /[?&]error=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ errorDemo = false; }}
   var currentId = 'commute';
   function shareQuery() {{
     if (currentId === 'empty') return '?empty=1';
@@ -2374,7 +2520,7 @@ def render_home(site: Site) -> str:
       c15Fail(err && err.message ? err.message : '알 수 없는 오류');
     }}
   }}
-  if (slowMode) setTimeout(start, 3600); else start();
+  if (errorDemo) {{ /* API 오류 데모(?error=1): 배너만 보여 주고 계산하지 않음 */ }} else if (slowMode) setTimeout(start, 3600); else start();
 }})();
 </script>"""
 
@@ -3266,6 +3412,7 @@ def render_card_page(site: Site) -> str:
     <h1>카드 오추천 손실액 영수증</h1>
     <p class="lede">월 소비 항목을 입력하면 GenRank 신용카드 Top 6(측정 주 {e(site.week)}) 각각의 예상 연 순혜택(연 혜택 − 연회비)과 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>{gr_name_link(ai_item['genrank_url'], ai_item['display_name'])}</strong>({ai_item['score']:.1f}점)입니다. 조건은 주소(URL)에 자동으로 저장됩니다.</p>
     <p class="break-line"><strong>기본 시나리오 손익분기점:</strong> {e(card_be_txt)}</p>
+    <p class="state-links small muted" data-state-links>예외 상태 3종 안내: <a href="?empty=1">빈 결과(?empty=1)</a> · <a href="?slow=1">느린 응답(?slow=1)</a> · <a href="?error=1">API 오류(?error=1)</a> — 상황마다 다른 안내와 복구 동작을 보여 줍니다.</p>
   </div>
 </section>
 
@@ -3371,6 +3518,8 @@ def render_card_page(site: Site) -> str:
   {JS_COMMON}
   var slowMode = false;
   try {{ slowMode = typeof location !== 'undefined' && /[?&]slow=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ slowMode = false; }}
+  var errorDemo = false;
+  try {{ errorDemo = typeof location !== 'undefined' && /[?&]error=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ errorDemo = false; }}
   function start() {{
   c15BindActions(function () {{
     if (typeof location === 'undefined') return '';
@@ -3550,7 +3699,7 @@ def render_card_page(site: Site) -> str:
     c15Fail(err && err.message ? err.message : '알 수 없는 오류');
   }}
   }}
-  if (slowMode) {{ setTimeout(start, 3600); }} else {{ start(); }}
+  if (errorDemo) {{ /* API 오류 데모(?error=1): 배너만 보여 주고 계산하지 않음 */ }} else if (slowMode) {{ setTimeout(start, 3600); }} else {{ start(); }}
 }})();
 </script>"""
 
@@ -3674,6 +3823,7 @@ def render_bank_page(site: Site) -> str:
     <h1>예치금 오추천 손실액 영수증</h1>
     <p class="lede">예치금·예치기간·우대조건 충족 여부를 입력하면 GenRank 은행·뱅킹 Top 6(측정 주 {e(site.week)})의 대표 파킹통장 세후 실수령 이자(이자소득세 15.4% 반영)와 AI 1위 대비 차액을 실시간으로 계산합니다. AI 1위는 <strong>{gr_name_link(ai_item['genrank_url'], ai_item['display_name'])}</strong>({ai_item['score']:.1f}점)입니다. 조건은 주소(URL)에 자동으로 저장됩니다.</p>
     <p class="break-line"><strong>기본 시나리오 손익분기점:</strong> {e(bank_be_txt)}</p>
+    <p class="state-links small muted" data-state-links>예외 상태 3종 안내: <a href="?empty=1">빈 결과(?empty=1)</a> · <a href="?slow=1">느린 응답(?slow=1)</a> · <a href="?error=1">API 오류(?error=1)</a> — 상황마다 다른 안내와 복구 동작을 보여 줍니다.</p>
   </div>
 </section>
 
@@ -3779,6 +3929,8 @@ def render_bank_page(site: Site) -> str:
   {JS_COMMON}
   var slowMode = false;
   try {{ slowMode = typeof location !== 'undefined' && /[?&]slow=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ slowMode = false; }}
+  var errorDemo = false;
+  try {{ errorDemo = typeof location !== 'undefined' && /[?&]error=1(&|$)/.test(String(location.search || '')); }} catch (e) {{ errorDemo = false; }}
   function start() {{
   c15BindActions(function () {{
     if (typeof location === 'undefined') return '';
@@ -3982,7 +4134,7 @@ def render_bank_page(site: Site) -> str:
     c15Fail(err && err.message ? err.message : '알 수 없는 오류');
   }}
   }}
-  if (slowMode) {{ setTimeout(start, 3600); }} else {{ start(); }}
+  if (errorDemo) {{ /* API 오류 데모(?error=1): 배너만 보여 주고 계산하지 않음 */ }} else if (slowMode) {{ setTimeout(start, 3600); }} else {{ start(); }}
 }})();
 </script>"""
 
@@ -4493,6 +4645,43 @@ def build_og_images(site: Site) -> list[dict]:
     return out
 
 
+def build_shot_thumbnails() -> list[str]:
+    """v12: docs/screenshots/ 의 실제 렌더링 캡처에서 홈 '꾸밈 규칙 · 화면 자료' 섹션용 미리보기 썸네일을 만든다.
+
+    - home-desktop.png(1280×…) → 상단 1280×900을 잘라 640×450
+    - home-mobile.png(780×…, 2배율) → 상단 780×1688을 잘라 390×844
+    - receipt-desktop.png(780×…) → 420px 폭으로 축소
+    - card / bank / bias-desktop.png → 상단 1280×900을 잘라 640×450
+    원본 docs/screenshots/ 는 그대로 두고 dist/assets/shots/ 에만 쓴다.
+    """
+    from PIL import Image  # noqa: PLC0415
+    src_dir = APP_DIR / "docs" / "screenshots"
+    out_dir = DIST_DIR / "assets" / "shots"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    specs = [
+        ("home-desktop.png", "home-fold-desktop.png", (1280, 900), (640, 450)),
+        ("home-mobile.png", "home-fold-mobile.png", (780, 1688), (390, 844)),
+        ("receipt-desktop.png", "receipt-desktop.png", None, (420, 1209)),
+        ("card-desktop.png", "card-fold-desktop.png", (1280, 900), (640, 450)),
+        ("bank-desktop.png", "bank-fold-desktop.png", (1280, 900), (640, 450)),
+        ("bias-desktop.png", "bias-fold-desktop.png", (1280, 900), (640, 450)),
+    ]
+    made: list[str] = []
+    for src_name, out_name, crop, size in specs:
+        sp = src_dir / src_name
+        if not sp.exists():
+            continue
+        im = Image.open(sp)
+        if crop:
+            cw = min(crop[0], im.size[0])
+            ch = min(crop[1], im.size[1])
+            im = im.crop((0, 0, cw, ch))
+        im = im.resize(size, Image.LANCZOS)
+        im.save(out_dir / out_name, optimize=True)
+        made.append(out_name)
+    return made
+
+
 def build() -> dict:
     site = Site()
     if DIST_DIR.exists():
@@ -4512,6 +4701,7 @@ def build() -> dict:
     shutil.copy2(STATIC_DIR / "og-image.png", DIST_DIR / "og-image.png")
     write(DIST_DIR / "assets" / "favicon.svg", FAVICON_SVG)
     og_files = build_og_images(site)
+    shot_files = build_shot_thumbnails()
 
     pages: list[tuple[str, Path, str]] = []
     write(DIST_DIR / "index.html", render_home(site))
@@ -4536,7 +4726,7 @@ def build() -> dict:
     write(DIST_DIR / "sitemap.xml", build_sitemap(site))
     write(DIST_DIR / ".nojekyll", "")
 
-    return {"site": site, "pages": pages, "og": og_files}
+    return {"site": site, "pages": pages, "og": og_files, "shots": shot_files}
 
 
 def build_warnings(site: Site) -> list[str]:
