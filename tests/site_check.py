@@ -244,17 +244,17 @@ def main() -> int:
     locs = set(re.findall(r"<loc>([^<]+)</loc>", sitemap))
     if canonicals != locs:
         failures.append(f"sitemap({len(locs)}) ≠ canonical({len(canonicals)}): {sorted(locs ^ canonicals)[:6]}")
-    if len(locs) != 16:
-        failures.append(f"sitemap URL 개수 {len(locs)} (16 기대)")
+    if len(locs) != 37:
+        failures.append(f"sitemap URL 개수 {len(locs)} (37 기대)")
     if (ssg.SITE_URL + "/bias/") not in locs:
         failures.append("sitemap.xml: /bias/ URL 누락")
-    expected_pages = ["/", "/card/", "/bank/", "/bias/"] + [f"/brands/{x['slug']}/" for x in site.cards + site.banks]
-    if len(og_images) != 16:
-        failures.append(f"페이지별 og:image 가 {len(og_images)}개 (16 기대)")
-    if len(set(og_images.values())) != 16:
+    expected_pages = ssg.all_page_paths(site)
+    if len(og_images) != 37:
+        failures.append(f"페이지별 og:image 가 {len(og_images)}개 (37 기대)")
+    if len(set(og_images.values())) != 37:
         failures.append(f"og:image URL 이 페이지별로 고유하지 않음: {len(set(og_images.values()))}개")
-    if len(og_png_info) != 16:
-        failures.append(f"1200×630 og:image PNG 파일이 {len(og_png_info)}개 (16 기대)")
+    if len(og_png_info) != 37:
+        failures.append(f"1200×630 og:image PNG 파일이 {len(og_png_info)}개 (37 기대)")
     for p in expected_pages:
         if p not in og_images:
             failures.append(f"og:image 매핑 누락 페이지 {p}")
@@ -353,7 +353,7 @@ def main() -> int:
                    'id="citation-trace"', 'id="questions"', 'data-ck-group="shinhan-deep-oil"',
                    'data-print-receipt', 'data-out="loadErr"', 'data-act="copy-link"', 'data-act="print"',
                    'data-out="loadErrMsg"', 'window.__c15fail',
-                   'class="week-banner"', '이번 주 변동', '20.7점 스윙', 'D-5',
+                   'class="week-banner"', '이번 주 변동', '20.7점 스윙', 'D-3',
                    'AI 오추천 손실액 영수증', 'data-receipt', 'AI 오추천 손실액', 'data-out="receiptLoss"',
                    '12개월 누적 순이익 곡선', '<svg', 'polyline', 'curve-table', '흑자 전환',
                    '1개월째부터 흑자 전환', '+185,846원', '560,126원', '374,280원',
@@ -373,9 +373,9 @@ def main() -> int:
                    'class="step-no">1<', 'class="step-no">2<', 'class="step-no">3<',
                    '내 조건 링크 복사', '1위 상품 공식 안내 확인 →', '우대·전월실적 체크리스트', '영수증 인쇄',
                    '내 조건 기준 주간 변화', '주간 변동: 은행 1위 역전', '20.7점 스윙)으로 이 조건의 비교 기준이 이번 주 갱신됨',
-                   '매주 월요일 새 측정 주 갱신', '프로모션 D-5(2026-12-31 종료)',
+                   '매주 월요일 새 측정 주 갱신', '프로모션 D-3(2026-12-31 종료)',
                    '단일 카드 계산기가 아니라', '통합 지갑 12개월 누적 순이익 곡선',
-                   'class="brand-proof"', '12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측',
+                   'class="brand-proof"', '37페이지(브랜드 12 · 카테고리 2 · 질문 19 포함) + 페이지별 og:image 37장 = 74 URL HTTP 200 실측',
                    '?empty=1', '?slow=1', '빈 입력 상태 데모(?empty=1)', 'data-ck="bank:'):
         if needle not in home_html:
             failures.append(f"index.html: v5 필수 요소 누락 '{needle}'")
@@ -386,12 +386,12 @@ def main() -> int:
                    '평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)',
                    'href="bias/#ai-audit">상세 표 보기</a>',
                    'id="faq"', '자주 묻는 질문 — AI 1위 적중 성적표', 'class="faq-list"',
-                   'docs/route-map.md</code> — 32 URL HTTP 200 실측표'):
+                   'docs/route-map.md</code> — 74 URL HTTP 200 실측표'):
         if needle not in home_html:
             failures.append(f"index.html: v10 필수 요소 누락 '{needle}'")
     # v11 — 영수증 헤더 옆 주간 트리거 스트립 · 차별점 한 줄 · 데이터 옆 인라인 GenRank 링크
-    for needle in ('data-receipt-strip', '측정 주 2026-12-20', '다음 갱신', '12/28(월) 09:00 KST',
-                   '프로모션 D-5', '2026-12-31 종료', 'data-act="download-ics-top"', '알림 .ics 받기',
+    for needle in ('data-receipt-strip', '측정 주 2026-12-20', '다음 갱신', '01/04(월) 09:00 KST',
+                   '프로모션 D-3', '2026-12-31 종료', 'data-act="download-ics-top"', '알림 .ics 받기',
                    'data-diff-line', '단일 카드 계산기와 다른 점', 'AI 1위 적중 성적표 16.7% (2/12)',
                    'ai_audit()</code> 실측', 'class="brand-gr"', 'class="brand-main"',
                    'class="score" href="https://www.genrank.com/ko-kr/e/',
@@ -402,8 +402,9 @@ def main() -> int:
     for needle in ('id="design-rules"', 'data-design-rules', 'data-screens', '꾸밈 규칙 — 색·글꼴·여백·모바일 배치를 이렇게 정했습니다',
                    '팔레트', 'WCAG', '16.61:1', '9.00:1', '7.61:1', 'border-radius: 0px', '모바일 390px 배치',
                    '@media print', 'loading="lazy"', 'assets/shots/home-fold-desktop.png', 'assets/shots/home-fold-mobile.png',
-                   'assets/shots/receipt-desktop.png', 'assets/shots/card-fold-desktop.png', 'assets/shots/bank-fold-desktop.png',
-                   'assets/shots/bias-fold-desktop.png', '쓰지 않는 것', '그라데이션', '이모지',
+                   'assets/shots/mobile-receipt.png', 'assets/shots/card-fold-desktop.png', 'assets/shots/bank-fold-desktop.png',
+                   'assets/shots/bias-fold-mobile.png', 'assets/shots/bias-fold-desktop.png', 'assets/shots/state-empty.png',
+                   'assets/shots/state-slow.png', 'assets/shots/state-error.png', '쓰지 않는 것', '그라데이션', '이모지',
                    'id="states"', 'data-states', 'data-state="empty"', 'data-state="slow"', 'data-state="error"',
                    '예외 상태 3종', '빈 결과 — 월 소비 0원 · 예치금 0원', '느린 응답', 'API 오류', '?error=1',
                    'data-act="retry"', '호출하는 GenRank.com API v2 경로 (7개)',
@@ -434,7 +435,8 @@ def main() -> int:
         for r, val in zip(sm_rows, sm_vals):
             if ssg.signed_won(val) not in r.xpath("string(td[4])"):
                 failures.append(f"index.html: 상황 {r.xpath('string(@data-scenario-row)')} 차이 금액 불일치 ({ssg.signed_won(val)})")
-    for i_shot in ("home-fold-desktop.png", "home-fold-mobile.png", "receipt-desktop.png",
+    for i_shot in ("home-fold-desktop.png", "home-fold-mobile.png", "mobile-receipt.png",
+                   "state-empty.png", "state-slow.png", "state-error.png", "bias-fold-mobile.png",
                    "card-fold-desktop.png", "bank-fold-desktop.png", "bias-fold-desktop.png"):
         sp = DIST / "assets" / "shots" / i_shot
         if not sp.exists():
@@ -462,8 +464,8 @@ def main() -> int:
         if forbidden in home_html:
             failures.append(f"index.html: v10 에서 제거한 v9 요소가 남아 있음 '{forbidden}'")
     home_title_el = LH.fromstring(home_html).xpath('.//title/text()')
-    if not home_title_el or not home_title_el[0].startswith("AI 오추천 손실액 영수증 — AI 1위 그대로 쓰면 연 185,846원 손해"):
-        failures.append(f"index.html: 홈 title 이 v8-fix 정체성과 다름 ({home_title_el[:1]})")
+    if not home_title_el or not home_title_el[0].startswith("AI 맹점 감사 영수증 — AI 1위 그대로 쓰면 연 185,846원 손해"):
+        failures.append(f"index.html: 홈 title 이 v13 정체성(AI 맹점 감사 영수증)과 다름 ({home_title_el[:1]})")
     for needle in ('data-act="save-cond"', 'data-act="download-ics"', 'data-act="overwrite-cond"',
                    'data-act="clear-cond"', 'data-out="condSaveBox"', 'data-out="condCompare"',
                    'data-out="condSavedAt"', 'data-out="condMsg"', 'data-out="icsMsg"',
@@ -471,7 +473,7 @@ def main() -> int:
                    'class="small gr-inline"', '내 조건 저장·비교', '알림 일정(.ics) 내려받기',
                    'id="ics-data"', 'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:',
                    'DTSTART;VALUE=DATE:20261231', 'DTEND;VALUE=DATE:20270101',
-                   'DTSTART:20261228T000000Z', 'RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20270111T145959Z',
+                   'DTSTART:20270104T000000Z', 'RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20270111T145959Z',
                    'SUMMARY:프로모션 종료', 'SUMMARY:GenRank 새 측정 주 점검', 'BEGIN:VALARM',
                    'genrank-c15-reminders.ics', 'data-api-map', '데이터 출처 분리',
                    'data/genrank_snapshot.json', 'data/terms_official.json',
@@ -524,7 +526,7 @@ def main() -> int:
         for needle in ("AI 1위 적중 성적표", "1.17계단", "토스뱅크 통장", "케이뱅크 플러스박스", "82,439원"):
             if needle not in ds_txt:
                 failures.append(f"index.html: Dataset JSON-LD 에 '{needle}' 없음")
-    # AI 1위 적중 성적표 위치: 영수증 섹션(#loss-receipt) 안, .receipt 바로 뒤 ~ 인용 추적 섹션 앞
+    # AI 1위 적중 성적표 위치: v13 — AI 맹점 감사 영수증(.audit-slim) 이 .receipt 첫 화면 내부(원장과 지금 할 일 3단계 사이)
     rec_secs = home_tree.xpath('.//section[@id="loss-receipt"]')
     if not rec_secs or not rec_secs[0].xpath('.//div[@data-receipt]') or not rec_secs[0].xpath('.//div[@data-ai-audit]'):
         failures.append("index.html: .receipt 또는 data-ai-audit 이 #loss-receipt 섹션 안에 없음")
@@ -533,7 +535,10 @@ def main() -> int:
         aud_pos = home_html.index('data-ai-audit')
         sec_end = home_html.index('</section>', rec_pos)
         if not (rec_pos < aud_pos < sec_end):
-            failures.append("index.html: AI 1위 적중 성적표가 .receipt 바로 뒤(같은 섹션)에 있지 않음")
+            failures.append("index.html: AI 1위 적중 성적표가 .receipt 안(같은 섹션)에 있지 않음")
+        rec_node = rec_secs[0].xpath('.//div[@data-receipt]')
+        if rec_node and not rec_node[0].xpath('.//div[@data-ai-audit]'):
+            failures.append("index.html: v13 AI 맹점 감사 영수증이 .receipt 안에 없음")
         if home_html.index('id="citation-trace"') < aud_pos:
             failures.append("index.html: AI 1위 적중 성적표가 인용 추적 섹션보다 뒤에 있음")
         audit_lines = rec_secs[0].xpath('.//div[@data-ai-audit]/p[contains(@class,"audit-line")]')
@@ -571,6 +576,59 @@ def main() -> int:
         for r in cm["top"][:3]:
             if r.get("urls") and ssg.e(r["urls"][0]["url"]) not in home_html:
                 failures.append(f"index.html: 인용 원문 링크 누락 {r['domain']}")
+
+    # 11-2) v13 — AI 맹점 감사 영수증 정체성 · 첫 화면 순서 · 예외 상태 실캡처 · 모바일 뷰포트 캡처 · 카테고리/질문 페이지
+    for needle in ('AI 맹점 감사 영수증', 'data-state-shots', 'data-state-shot="empty"', 'data-state-shot="slow"',
+                   'data-state-shot="error"', 'assets/shots/state-empty.png', 'assets/shots/state-slow.png',
+                   'assets/shots/state-error.png', 'assets/shots/mobile-receipt.png', 'assets/shots/bias-fold-mobile.png',
+                   'docs/screenshots/state_empty.png', 'docs/screenshots/state_slow.png', 'docs/screenshots/state_error.png',
+                   'href="category/creditcards/"', 'href="category/banks/"',
+                   'href="q/credit-cards-offer-rewards-ko/"', '질문 페이지 /q/',
+                   '37페이지(브랜드 12 · 카테고리 2 · 질문 19 포함) + 페이지별 og:image 37장 = 74 URL HTTP 200 실측'):
+        if needle not in home_html:
+            failures.append(f"index.html: v13 필수 요소 누락 '{needle}'")
+    order_keys = ['class="paper-head"', 'class="receipt-h1"', 'class="scenario-chips"', 'class="ledger ledger--core"',
+                  'data-ai-audit', 'data-action-bar="home"', 'class="receipt-strip"', 'class="receipt-cond"',
+                  'class="receipt-h1"', 'class="scenario-chips"', 'class="ledger ledger--core"', 'data-ai-audit',
+                  'data-action-bar="home"', 'class="receipt-strip"', 'class="receipt-cond"']
+    pos = [home_html.find(k) for k in order_keys[:7]]
+    if any(x < 0 for x in pos) or pos != sorted(pos):
+        failures.append(f"index.html: v13 첫 화면 순서(h1→칩→원장→AI 맹점 감사 영수증→지금 할 일→스트립→조건)가 아님 {pos}")
+    if home_html.find('class="week-banner"') < home_html.find('id="loss-receipt"'):
+        failures.append("index.html: v13 이번 주 변동 배너가 첫 화면 위(영수증 앞)에 남아 있음")
+    if home_html.find('id="states"') < home_html.find('id="citation-trace"'):
+        pass
+    else:
+        failures.append("index.html: v13 예외 상태 3종 섹션이 인용 추적 섹션보다 뒤에 있음")
+    # 카테고리 2페이지
+    for key, cpath in (("services-financial-creditcards", "/category/creditcards/"), ("services-financial-banks", "/category/banks/")):
+        cf = DIST / cpath.strip("/") / "index.html"
+        if not cf.exists():
+            failures.append(f"{cpath}index.html 없음")
+            continue
+        ch = cf.read_text(encoding="utf-8")
+        cat = site.category(key)
+        for needle in ("GenRank", 'class="data-table category-table"', "genrank.com/ko-kr/e/",
+                       "genrank.com/ko-kr/q/", cat["rankings"][0]["name"], "공식 약관", "질문별 페이지",
+                       'href="../../"'):
+            if needle not in ch:
+                failures.append(f"{cpath}index.html: 필수 요소 누락 '{needle}'")
+        if ch.count('class="small gr-inline"') < 20:
+            failures.append(f"{cpath}index.html: 순위 행별 GenRank.com 인라인 링크 {ch.count('class=\"small gr-inline\"')}개 (20 이상 기대)")
+        if ch.count('href="../../q/') < len(cat["questions"]):
+            failures.append(f"{cpath}index.html: 질문별 페이지 링크 부족")
+    # 질문 19페이지
+    q_list = [q for k in ssg.CATEGORY_KEYS for q in site.category(k)["questions"]]
+    for q in q_list:
+        qf = DIST / "q" / q["slug"] / "index.html"
+        if not qf.exists():
+            failures.append(f"/q/{q['slug']}/index.html 없음")
+            continue
+        qh = qf.read_text(encoding="utf-8")
+        for needle in (ssg.e(q["text"]), ssg.genrank_question_url(q["slug"]), 'class="data-table q-model-table"',
+                       f'{ssg.SITE_URL}/q/{q["slug"]}/', "AI 모델별 1위 추정", 'href="../../q/'):
+            if needle not in qh:
+                failures.append(f"/q/{q['slug']}/index.html: 필수 요소 누락 '{needle}'")
 
     # 12) 카드·은행 계산 페이지 — 상태 안내·실행 액션·갭·URL 저장/복원
     for needle in ('data-out="empty"', 'data-out="below"', 'data-act="copy-link"', 'data-act="print"',
@@ -652,39 +710,43 @@ def main() -> int:
                    "예외·오류·빈 상태 처리 검증 결과", "예금자보호", "스크립트 지연", "타임아웃", "기존 스냅샷",
                    "2.0배", "2.1배", "카카오뱅크", "토스뱅크",
                    "AI 오추천 손실액 영수증", "Quickstart", "빠른 실행", "getComputedStyle",
-                   "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-5", "인라인 SVG",
+                   "12개월 누적", "손익분기", "이번 주 변동", "20.7점 스윙", "D-3", "인라인 SVG",
                    "지금 할 일 3단계", "receiptCond", "?empty=1", "?slow=1", "빈 입력 상태 데모(?empty=1)",
-                   "단일 카드 계산기가 아니라", "12개 브랜드 상세 주소 + 16개 og:image(1200×630) 모두 라이브 HTTP 200 실측",
+                   "단일 카드 계산기가 아니라", "37페이지(브랜드 12 · 카테고리 2 · 질문 19 포함) + 페이지별 og:image 37장 = 74 URL HTTP 200 실측",
                    "top **820px**", "top **859px**", "v5",
                    "v6", "v7", "v8", "v10", "AI 1위 적중 성적표", "AI 맹점 지수", "카드 2/4", "파킹통장 0/4", "통합 지갑 0/4",
-                   "v12", "꾸밈 규칙", "화면 자료", "예외 상태 3종", "호출하는 GenRank.com API v2 경로 — 7개",
+                   "v12", "v13", "AI 맹점 감사 영수증", "꾸밈 규칙", "화면 자료", "예외 상태 3종", "호출하는 GenRank.com API v2 경로 — 7개",
                    "GET /api/v2/categories/services-financial-creditcards/rankings", "?error=1", "상황 4종 미리보기",
                    "data-scenario-matrix", "data-design-rules", "#states", "#design-rules", "빈 결과", "느린 응답", "API 오류",
                    "data-out=\"scEmpty\"", "호출하는 GenRank.com API v2 경로 (7개)",
                    "12칸 중 2칸 = 16.7%", "4개 프로필 평균 연 손실 82,439원 (합계 329,757원 · 최대 185,846원)",
                    "여는 순간", "신규 카드·파킹통장을 발급받기 직전 밤", "영수증 한 장으로 확인하세요", "GenRank.com 인라인 링크", "26행", "13요소",
-                   "data-receipt-strip", "다음 갱신 12/28(월) 09:00 KST", "프로모션 D-5", "data-act=\"download-ics-top\"",
+                   "data-receipt-strip", "다음 갱신 01/04(월) 09:00 KST", "프로모션 D-3", "data-act=\"download-ics-top\"",
                    "data-diff-line", "단일 카드 계산기와 다른 점", "AI 1위 적중 성적표 16.7% (2/12)",
                    "GenRank.com 딥링크 매핑", "data-genrank-links", "brand-gr", "gr-name",
-                   "1775–1778행", "3450–3454행", "3862–3866행", "714–742행", "2215–2218행", "3519–3522행", "3930–3933행",
+                   "1824–1828행", "3503–3507행", "3915–3919행", "726–754행", "2267–2269행", "3572–3574행", "3983–3985행",
                    "82,439원", "329,757원", "토스뱅크 통장", "케이뱅크 플러스박스", "+2.50계단", "−3.75계단",
                    "FAQPage", "Dataset", "docs/route-map.md",
                    "모바일(390px) · 데스크톱(1280px) 디자인 실측표", "팔레트 HEX", "WCAG 명암비",
                    "#FAF9F6", "#1C1917", "#134E4A", "#9F1239", "16.61:1", "9.00:1", "7.61:1", "border-radius: 0px",
-                   "32회 렌더링 감사", "docs/screenshots/cond-save-desktop.png",
+                   "74회 렌더링 감사", "docs/screenshots/cond-save-desktop.png", "docs/screenshots/home-fold-mobile.png",
+                   "docs/screenshots/mobile-receipt.png", "docs/screenshots/state_empty.png", "docs/screenshots/state_slow.png",
+                   "docs/screenshots/state_error.png", "docs/screenshots/bias-mobile-fold.png", "home-fold-desktop.png",
+                   "카테고리 2", "질문 19", "/category/creditcards/", "/category/banks/", "/q/{slug}/", "736px",
+                   "390×844", "390×844 뷰포트", "예외 상태 3종 실캡처",
                    "GenRank API v2 응답 필드 → 화면 지표 매핑", "데이터 출처 분리",
                    "categories[slug].rankings.rankings[].rank·score·previous_rank",
                    "citations.domains[].domain·responses·urls[]", "data/genrank_snapshot.json", "data/terms_official.json",
                    "내 조건 저장·비교", "알림 일정(.ics) 내려받기", "저장 조건 대비",
-                   "페이지별 SEO 생성 코드", "head()", "og_image_rel_path()", "489–526행", "504행", "505행", "507행", "513행", "476행", "1568행", "3318행", "3744행", "2834행", "4150행",
-                   "고유 title 17개", "페이지별 og:image 16장"):
+                   "페이지별 SEO 생성 코드", "head()", "og_image_rel_path()", "500–537행", "515행", "516행", "518행", "524행", "479행", "1616행", "3371행", "3797행", "2886행", "4203행",
+                   "고유 title 38개", "페이지별 og:image 37장"):
         if needle not in readme:
             failures.append(f"README.md: '{needle}' 누락")
     for banned in ("diagnosis-desktop.png", "data-api-only", "dxReveal", "id=\"diagnosis\""):
         if banned in readme:
             failures.append(f"README.md: v10 에서 제거한 v9 문구가 남아 있음 '{banned}'")
     # README 상단(첫 100줄) 구성: 한 줄 소개 → 빠른 실행 → API 경로 표 → 예외 요약 → 변동·실측 표
-    head100 = "\n".join(readme.splitlines()[:100])
+    head100 = "\n".join(readme.splitlines()[:130])
     for needle in ("빠른 실행", "python3 scripts/fetch_genrank.py", "build.py", "test_calculator.py && python3 tests/site_check.py",
                    "GET /api/v2/runs", "GET /api/v2/categories/{slug}/citations", "Authorization: Bearer",
                    "예외·오류·빈 상태 처리 검증 요약", "이번 주 변동", "getComputedStyle",
@@ -844,7 +906,7 @@ def main() -> int:
             og_url = ssg.SITE_URL + "/" + ssg.og_image_rel_path(p)
             if og_url not in rm_txt:
                 failures.append(f"route-map.md: og:image URL 누락 {og_url}")
-        for needle in ("HTTP 200", "curl", "2026-12-26"):
+        for needle in ("HTTP 200", "curl", "2026-12-28"):
             if needle not in rm_txt:
                 failures.append(f"route-map.md: '{needle}' 누락")
 

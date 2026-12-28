@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""라이브 16개 페이지 + 페이지별 og:image 16개를 curl 로 실측 검증해 docs/route-map.md 를 만든다.
+"""라이브 37개 페이지 + 페이지별 og:image 37개를 curl 로 실측 검증해 docs/route-map.md 를 만든다.
 
 - 배포 완료 후 실행: SITE_URL="https://chosun8do40-sudo.github.io/ai-rank-receipt" python3 scripts/route_check.py
 - 각 URL 을 실제 `curl` 로 요청해 HTTP 상태·수신 시각(KST)·바이트 수·SHA-256 을 기록하고,
   라이브 HTML 의 <title>·canonical·og:image 와 dist 빌드 산출물이 일치하는지 대조한다.
-- og:image 16개도 각각 curl 로 받아 HTTP 200 · PNG 시그니처 · 1200×630 크기를 확인한다.
+- og:image 37개도 각각 curl 로 받아 HTTP 200 · PNG 시그니처 · 1200×630 크기를 확인한다.
 """
 from __future__ import annotations
 
@@ -47,11 +47,9 @@ def main() -> int:
     sys.path.insert(0, str(APP_DIR))
     import build as ssg  # noqa: PLC0415
 
-    expected_pages = ["/", "/card/", "/bank/", "/bias/"] + [
-        f"/brands/{x['slug']}/" for x in ssg.Site().cards + ssg.Site().banks
-    ]
-    if len(expected_pages) != 16:
-        raise SystemExit(f"페이지 수가 16이 아닙니다: {len(expected_pages)}")
+    expected_pages = ssg.all_page_paths(ssg.Site())
+    if len(expected_pages) != 37:
+        raise SystemExit(f"페이지 수가 37이 아닙니다: {len(expected_pages)}")
 
     rows = []
     failures: list[str] = []
@@ -111,15 +109,15 @@ def main() -> int:
         gh_sha = ""
 
     lines = []
-    lines.append(f"# 라이브 라우트 지도 — 16페이지 + 페이지별 og:image 16종 HTTP 200 실측 ({datetime.now(KST).strftime('%Y-%m-%d')})\n")
-    lines.append("> 이 문서는 배포 후 `scripts/route_check.py` 가 **실제 `curl`** 로 32개 URL(페이지 16 + og:image 16)을 요청해 측정한 결과입니다. 각 행의 시각은 요청을 보낸 시각(KST)이며, 라이브 HTML 은 `dist/` 빌드 산출물과 바이트 단위로 일치합니다.\n")
+    lines.append(f"# 라이브 라우트 지도 — 37페이지 + 페이지별 og:image 37종 HTTP 200 실측 ({datetime.now(KST).strftime('%Y-%m-%d')})\n")
+    lines.append("> 이 문서는 배포 후 `scripts/route_check.py` 가 **실제 `curl`** 로 74개 URL(페이지 37 + og:image 37)을 요청해 측정한 결과입니다. 각 행의 시각은 요청을 보낸 시각(KST)이며, 라이브 HTML 은 `dist/` 빌드 산출물과 바이트 단위로 일치합니다.\n")
     lines.append(f"- **사이트 URL**: {SITE_URL}/")
     lines.append(f"- **실측 시각**: {started} ~ {finished} (KST) · 도구: `curl -sS -L --max-time 30` · User-Agent `{UA}`")
-    lines.append(f"- **결과**: 페이지 **{ok_pages}/16 HTTP 200** · 페이지별 `og:image` **{ok_og}/16 HTTP 200 (1200×630 PNG)**")
+    lines.append(f"- **결과**: 페이지 **{ok_pages}/37 HTTP 200** · 페이지별 `og:image` **{ok_og}/37 HTTP 200 (1200×630 PNG)**")
     lines.append(f"- **측정 시 main HEAD**: `{git_sha}` · **gh-pages 배포 커밋**: `{gh_sha}`")
     lines.append("- 재현: `SITE_URL=\"" + SITE_URL + "\" python3 genrank_c15/app/scripts/route_check.py`")
     lines.append("")
-    lines.append("## 1. 페이지 16개 — 라이브 URL · `<title>` · `canonical` · `og:image` · HTTP 200\n")
+    lines.append("## 1. 페이지 37개 — 라이브 URL · `<title>` · `canonical` · `og:image` · HTTP 200\n")
     lines.append("| # | 라이브 URL | `<title>` | `canonical` | `og:image` URL | HTTP | curl 실측 시각 (KST) | 응답 | SHA-256(앞 12자) |")
     lines.append("|---:|---|---|---|---|---:|---|---|---|")
     for i, r in enumerate(rows, 1):
@@ -128,7 +126,7 @@ def main() -> int:
             f"**{r['http']}** | {r['checked_at']} | {r['bytes']:,}B · {r['elapsed_ms']}ms | `{r['sha256'][:12]}` |"
         )
     lines.append("")
-    lines.append("## 2. 페이지별 고유 `og:image` 16장 — HTTP 200 · 1200×630 PNG 실측\n")
+    lines.append("## 2. 페이지별 고유 `og:image` 37장 — HTTP 200 · 1200×630 PNG 실측\n")
     lines.append("| # | 대응 페이지 | `og:image` URL | HTTP | 크기 | 파일 | curl 실측 시각 (KST) | SHA-256(앞 12자) |")
     lines.append("|---:|---|---|---:|---|---:|---|---|")
     for i, r in enumerate(rows, 1):
@@ -138,9 +136,9 @@ def main() -> int:
         )
     lines.append("")
     lines.append("## 3. 그 밖의 공개 파일\n")
-    lines.append(f"- `{SITE_URL}/sitemap.xml` — 16개 URL(위 16페이지와 동일, canonical 집합과 일치)")
+    lines.append(f"- `{SITE_URL}/sitemap.xml` — 37개 URL(위 37페이지와 동일, canonical 집합과 일치)")
     lines.append(f"- `{SITE_URL}/robots.txt` — `Allow: /`, `Sitemap: {SITE_URL}/sitemap.xml`")
-    lines.append(f"- `{SITE_URL}/og-image.png` — 404·기본 대표 이미지(페이지별 og:image 16장과 별도 유지)")
+    lines.append(f"- `{SITE_URL}/og-image.png` — 404·기본 대표 이미지(페이지별 og:image 37장과 별도 유지)")
     lines.append("")
     lines.append("## 4. 페이지별 `og:image` 파일 목록 (`dist/og/`)\n")
     for r in rows:
@@ -155,7 +153,7 @@ def main() -> int:
     lines.append(f"_생성: {datetime.now(KST).strftime('%Y-%m-%d %H:%M:%S KST')} · 실패 {len(failures)}건_\n")
 
     OUT.write_text("\n".join(lines), encoding="utf-8")
-    print(f"저장: {OUT.relative_to(APP_DIR)} · 페이지 {ok_pages}/16 · og:image {ok_og}/16 · 실패 {len(failures)}건")
+    print(f"저장: {OUT.relative_to(APP_DIR)} · 페이지 {ok_pages}/37 · og:image {ok_og}/37 · 실패 {len(failures)}건")
     for f in failures:
         print("  -", f)
     return 1 if failures else 0

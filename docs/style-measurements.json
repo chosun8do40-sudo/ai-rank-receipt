@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-26T09:53:29+09:00",
+ "measured_at": "2026-12-28T11:19:03+09:00",
  "browser": "Playwright Chromium headless 160.0.8195.19",
  "viewports": {
   "desktop": 1280,
@@ -38,9 +38,9 @@
    "display": "block",
    "rect": {
     "w": 1280,
-    "h": 17976
+    "h": 20107
    },
-   "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
+   "textSample": "본문으로 건너뛰기 AI 맹점 감사 영수증 AI 오추천 손실액 영수증 · AI vs 내 지갑 역전 시뮬레이터 "
   },
   {
    "page": "/",
@@ -82,9 +82,9 @@
    "display": "block",
    "rect": {
     "w": 780,
-    "h": 2220
+    "h": 2350
    },
-   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 3종 안"
+   "textSample": "AI 맹점 감사 영수증 — AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.c"
   },
   {
    "page": "/",
@@ -120,15 +120,15 @@
    "lineHeight": "25.92px",
    "color": "rgb(28, 25, 23)",
    "backgroundColor": "rgb(255, 255, 255)",
-   "padding": "14 20 14 20",
+   "padding": "10 14 10 14",
    "borderRadius": "0px",
    "minHeight": "0",
    "display": "block",
    "rect": {
-    "w": 780,
-    "h": 125
+    "w": 708,
+    "h": 146
    },
-   "textSample": "AI 1위 적중 성적표 — 4개 프로필 × 공식 약관 실측측정 주 2026-12-20 · 출처: GenRan"
+   "textSample": "AI 맹점 감사 영수증 — 4개 프로필 × 12개 상품 공식 약관 실측측정 주 2026-12-20 · 출처:"
   },
   {
    "page": "/",
@@ -191,10 +191,10 @@
    "minHeight": "36",
    "display": "flex",
    "rect": {
-    "w": 146,
+    "w": 137,
     "h": 52
    },
-   "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
+   "textSample": "자차 출퇴근주유 30만·월 120만"
   },
   {
    "page": "/",
@@ -324,9 +324,9 @@
    "display": "block",
    "rect": {
     "w": 390,
-    "h": 26017
+    "h": 32117
    },
-   "textSample": "본문으로 건너뛰기 AI 오추천 손실액 영수증 AI vs 내 지갑 역전 시뮬레이터 표지 카드 검산 은행 검산 "
+   "textSample": "본문으로 건너뛰기 AI 맹점 감사 영수증 AI 오추천 손실액 영수증 · AI vs 내 지갑 역전 시뮬레이터 "
   },
   {
    "page": "/",
@@ -368,9 +368,9 @@
    "display": "block",
    "rect": {
     "w": 358,
-    "h": 3352
+    "h": 3412
    },
-   "textSample": "AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.com · 예외 상태 3종 안"
+   "textSample": "AI 맹점 감사 영수증 — AI 오추천 손실액 영수증 · 측정 주 2026-12-20출처: GenRank.c"
   },
   {
    "page": "/",
@@ -406,15 +406,15 @@
    "lineHeight": "25.92px",
    "color": "rgb(28, 25, 23)",
    "backgroundColor": "rgb(255, 255, 255)",
-   "padding": "18 14 18 14",
+   "padding": "8 10 8 10",
    "borderRadius": "0px",
    "minHeight": "0",
    "display": "block",
    "rect": {
-    "w": 358,
-    "h": 221
+    "w": 326,
+    "h": 217
    },
-   "textSample": "AI 1위 적중 성적표 — 4개 프로필 × 공식 약관 실측측정 주 2026-12-20 · 출처: GenRan"
+   "textSample": "AI 맹점 감사 영수증 — 4개 프로필 × 12개 상품 공식 약관 실측측정 주 2026-12-20 · 출처:"
   },
   {
    "page": "/",
@@ -480,7 +480,7 @@
     "w": 159,
     "h": 48
    },
-   "textSample": "자차 출퇴근 직장인주유 30만·월 120만"
+   "textSample": "자차 출퇴근주유 30만·월 120만"
   },
   {
    "page": "/",

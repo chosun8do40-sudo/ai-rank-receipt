@@ -62,15 +62,26 @@ def main() -> int:
         raise SystemExit("dist 가 없습니다. build.py 를 먼저 실행하세요.")
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
     site = ssg.Site()
-    all_pages: list[tuple[str, str]] = [
-        ("home", "/"), ("card", "/card/"), ("bank", "/bank/"), ("bias", "/bias/"),
-    ]
-    for it in site.cards:
-        all_pages.append((f"brand_{it['slug']}", f"/brands/{it['slug']}/"))
-    for it in site.banks:
-        all_pages.append((f"brand_{it['slug']}", f"/brands/{it['slug']}/"))
-    if len(all_pages) != 16:
-        raise SystemExit(f"페이지 수가 16이 아닙니다: {len(all_pages)}")
+
+    def _page_name(path: str) -> str:
+        if path == "/":
+            return "home"
+        if path == "/card/":
+            return "card"
+        if path == "/bank/":
+            return "bank"
+        if path == "/bias/":
+            return "bias"
+        parts = path.strip("/").split("/")
+        if parts[0] == "category":
+            return "category_" + parts[1]
+        if parts[0] == "brands":
+            return "brand_" + parts[1]
+        return "q_" + parts[1]
+
+    all_pages: list[tuple[str, str]] = [(_page_name(p), p) for p in ssg.all_page_paths(site)]
+    if len(all_pages) != 37:
+        raise SystemExit(f"페이지 수가 37이 아닙니다: {len(all_pages)}")
 
     desktop_shots = {"/": "home-desktop.png", "/card/": "card-desktop.png",
                      "/bank/": "bank-desktop.png", "/bias/": "bias-desktop.png"}
@@ -115,7 +126,7 @@ def main() -> int:
             browser = p.chromium.launch(headless=True)
             browser_version = browser.version
 
-            # ── 데스크톱 1280: 16페이지 전수 감사 ──
+            # ── 데스크톱 1280: 37페이지 전수 감사 ──
             ctx = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
             ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
             page = ctx.new_page()
@@ -152,6 +163,7 @@ def main() -> int:
             page.evaluate("localStorage.clear()")
             page.reload(wait_until="networkidle")
             page.screenshot(path=str(SHOT_DIR / "home-desktop.png"), full_page=True)
+            page.screenshot(path=str(SHOT_DIR / "home-fold-desktop.png"))
             page.locator("#loss-receipt .receipt").screenshot(path=str(SHOT_DIR / "receipt-desktop.png"))
             page.locator("#switch").screenshot(path=str(SHOT_DIR / "switch-desktop.png"))
             for sid in ("commute", "travel", "parking", "firstcard", "commute"):
@@ -205,7 +217,7 @@ def main() -> int:
             page.goto(base + "/", wait_until="networkidle")
             # v4 — 이번 주 변동 배너 · AI 오추천 손실액 영수증 · 12개월 곡선 SVG · 갈아타기 손익분기점 계산기
             check("20.7점 스윙" in page.locator(".week-banner").inner_text(), "home week-banner: 20.7점 스윙 문구 없음")
-            check("D-5" in page.locator(".week-banner").inner_text(), "home week-banner: D-5 없음")
+            check("D-3" in page.locator(".week-banner").inner_text(), "home week-banner: D-3 없음")
             check("+185,846원" in page.locator("[data-out=\"receiptLoss\"]").inner_text(), "home receiptLoss != +185,846원")
             check(page.locator("#loss-receipt svg.curve-svg polyline").count() == 2, "home receipt: 인라인 SVG 폴리라인 2개 아님")
             check("흑자 전환 1개월" in (page.locator("#loss-receipt svg.curve-svg").text_content() or ""), "home receipt svg: 흑자 전환 표시 없음")
@@ -246,7 +258,7 @@ def main() -> int:
                   f"home v5: 입력값 요약 형식이 예시와 다름: {cond0!r}")
             check("내 조건 기준 주간 변화" in rc_txt0 and "2026-51 → 2026-52 주간 변동" in rc_txt0 and "20.7점 스윙" in rc_txt0,
                   "home v5: 내 조건 기준 주간 변화 한 줄 없음")
-            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-5(2026-12-31 종료)" in rc_txt0,
+            check("매주 월요일 새 측정 주 갱신" in rc_txt0 and "프로모션 D-3(2026-12-31 종료)" in rc_txt0,
                   "home v5: 다시 올 이유 한 줄 압축 문구 없음")
             check("단일 카드 계산기가 아니라" in rc_txt0, "home v5: 단일 카드 계산기 아님 강조 없음")
             v0 = ssg.wallet_view(site, ssg.MINI_SCENARIOS[0])
@@ -297,8 +309,8 @@ def main() -> int:
             check(audit_sec.count() == 1, "home v7: AI 1위 적중 요약 박스가 #loss-receipt 안에 없음")
             rec_box = page.locator('#loss-receipt .receipt').bounding_box()
             aud_box = audit_sec.bounding_box()
-            check(rec_box and aud_box and aud_box["y"] >= rec_box["y"] + rec_box["height"] - 2,
-                  f"home v7: 적중 요약 박스가 .receipt 바로 아래가 아님 ({rec_box} / {aud_box})")
+            check(rec_box and aud_box and aud_box["y"] >= rec_box["y"] and aud_box["y"] + aud_box["height"] <= rec_box["y"] + rec_box["height"] + 2,
+                  f"home v13: AI 맹점 감사 영수증 박스가 .receipt 첫 화면 안에 있지 않음 ({rec_box} / {aud_box})")
             check(audit_sec.locator("table").count() == 0,
                   "home v7: 홈 적중 요약 박스에 상세 표가 남아 있음 (상세 표는 /bias/#ai-audit 로 분리)")
             check(audit_sec.locator("p.audit-line").count() == 2,
@@ -330,7 +342,7 @@ def main() -> int:
             # v11 — 주간 트리거 스트립 · 차별점 한 줄 · 데이터 옆 인라인 GenRank 링크
             check(page.locator('.receipt-strip').is_visible(), "home v11: 주간 트리거 스트립 안 보임")
             strip_txt = page.locator('.receipt-strip').inner_text()
-            for needle in ("측정 주 2026-12-20", "다음 갱신", "12/28(월) 09:00 KST", "프로모션 D-5", "2026-12-31 종료"):
+            for needle in ("측정 주 2026-12-20", "다음 갱신", "01/04(월) 09:00 KST", "프로모션 D-3", "2026-12-31 종료"):
                 check(needle in strip_txt, f"home v11: 스트립 문구 누락 {needle!r}")
             with page.expect_download() as dl_top:
                 page.click('[data-act="download-ics-top"]')
@@ -353,14 +365,14 @@ def main() -> int:
                   "home v12: 꾸밈 규칙 표 행 7개 아님")
             dr_txt = page.locator('#design-rules').inner_text()
             for needle in ("꾸밈 규칙", "WCAG", "16.61:1", "9.00:1", "7.61:1", "border-radius: 0px", "모바일 390px 배치",
-                           "@media print", "쓰지 않는 것", "그라데이션", "이모지", "top 835px"):
+                           "@media print", "쓰지 않는 것", "그라데이션", "이모지", "top 736px"):
                 check(needle in dr_txt, f"home v12: 꾸밈 규칙 문구 누락 {needle!r}")
             shots_ok = True
             for img in page.locator('#design-rules [data-screens] .shot-grid img').all():
                 img.scroll_into_view_if_needed()
             page.wait_for_timeout(400)
             shot_info = page.evaluate("""() => Array.from(document.querySelectorAll('#design-rules [data-screens] .shot-grid img')).map(i => ({src: i.getAttribute('src'), w: i.naturalWidth, h: i.naturalHeight, lazy: i.getAttribute('loading')}))""")
-            check(len(shot_info) == 6, f"home v12: 화면 자료 캡처 이미지 {len(shot_info)}장 (6 기대)")
+            check(len(shot_info) == 10, f"home v13: 화면 자료 캡처 이미지 {len(shot_info)}장 (10 기대)")
             for si in shot_info:
                 if not (si["w"] and si["h"]):
                     shots_ok = False
@@ -378,6 +390,26 @@ def main() -> int:
             check(page.locator('#states [data-states] a[href="?empty=1"]').count() == 1
                   and page.locator('#states [data-states] a[href="?slow=1"]').count() == 1
                   and page.locator('#states [data-states] a[href="?error=1"]').count() == 1, "home v12: 예외 상태 표 안 데모 링크 3종 없음")
+            # v13 — 예외 상태 3종 실캡처 이미지(state-empty/slow/error) 로드 확인
+            for img in page.locator('#states [data-state-shots] img').all():
+                img.scroll_into_view_if_needed()
+            page.wait_for_timeout(400)
+            state_shots = page.evaluate("""() => Array.from(document.querySelectorAll('#states [data-state-shots] img')).map(i => ({src: i.getAttribute('src'), w: i.naturalWidth, h: i.naturalHeight, lazy: i.getAttribute('loading')}))""")
+            check(len(state_shots) == 3, f"home v13: 예외 상태 캡처 이미지 {len(state_shots)}장 (3 기대)")
+            for si in state_shots:
+                if not (si["w"] and si["h"]):
+                    failures.append(f"home v13: 예외 상태 캡처 이미지 로드 실패 {si['src']}")
+                if si["lazy"] != "lazy":
+                    failures.append(f"home v13: 예외 상태 캡처 이미지 loading=lazy 아님 {si['src']}")
+            state_srcs = {si["src"] for si in state_shots}
+            for want in ("assets/shots/state-empty.png", "assets/shots/state-slow.png", "assets/shots/state-error.png"):
+                check(want in state_srcs, f"home v13: 예외 상태 캡처 누락 {want}")
+            # v13 — AI 맹점 감사 영수증 정체성 문구
+            home_top_txt = page.locator('#loss-receipt .receipt').inner_text()
+            for needle in ("AI 맹점 감사 영수증", "4개 프로필 × 12개 상품 공식 약관 실측", "AI 1위 적중률", "AI 맹점 지수"):
+                check(needle in home_top_txt, f"home v13: 첫 화면 감사 정체성 문구 누락 {needle!r}")
+            check(page.locator('#loss-receipt .receipt [data-ai-audit]').count() == 1, "home v13: AI 맹점 감사 영수증이 .receipt 안에 없음")
+            check(page.locator('#loss-receipt .receipt .scenario-chips button[data-scenario]').count() == 4, "home v13: 상황 칩 4개 아님")
             api_map_v12 = page.locator('#loss-receipt [data-api-map]').inner_text()
             check("호출하는 GenRank.com API v2 경로 (7개)" in api_map_v12, "home v12: data-api-map 에 호출 API 경로 목록 없음")
             for ep in ("GET /api/v2/runs", "GET /api/v2/categories/services-financial-creditcards/rankings",
@@ -402,8 +434,8 @@ def main() -> int:
             check(page.locator('[data-out="scBestTotalNet"]').inner_text() == ssg.won(v_pk["bestTotal"]),
                   f"home v12: ?scenario=parking bestTotal={page.locator('[data-out=\"scBestTotalNet\"]').inner_text()!r}")
             page.goto(base + "/", wait_until="networkidle")
-            check(page.title().startswith("AI 오추천 손실액 영수증 — AI 1위 그대로 쓰면 연 185,846원 손해"),
-                  f"home v10: title 이 v8-fix 정체성과 다름 ({page.title()!r})")
+            check(page.title().startswith("AI 맹점 감사 영수증 — AI 1위 그대로 쓰면 연 185,846원 손해"),
+                  f"home v13: title 이 AI 맹점 감사 영수증 정체성과 다름 ({page.title()!r})")
             check(page.locator("#faq .faq-item").count() == 3, "home v6: FAQ 항목 3개 아님")
             faq_txt = page.locator("#faq").inner_text()
             check("AI 1위 적중률" in faq_txt and "토스뱅크 통장" in faq_txt and "케이뱅크 플러스박스" in faq_txt,
@@ -487,9 +519,9 @@ def main() -> int:
             ics_txt = ics_raw.decode("utf-8")
             check(ics_txt.startswith("BEGIN:VCALENDAR\r\n") and ics_txt.rstrip().endswith("END:VCALENDAR"),
                   f"home v8: ics VCALENDAR 구조 오류 {ics_txt[:60]!r}")
-            for needle in ("VERSION:2.0", "PRODID:", "DTSTAMP:20261226T000000Z",
+            for needle in ("VERSION:2.0", "PRODID:", "DTSTAMP:20261228T000000Z",
                            "DTSTART;VALUE=DATE:20261231", "DTEND;VALUE=DATE:20270101",
-                           "SUMMARY:프로모션 종료", "DTSTART:20261228T000000Z", "DTEND:20261228T003000Z",
+                           "SUMMARY:프로모션 종료", "DTSTART:20270104T000000Z", "DTEND:20270104T003000Z",
                            "RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20270111T145959Z",
                            "SUMMARY:GenRank 새 측정 주 점검", "BEGIN:VALARM", "TRIGGER:-P1D", "TRIGGER:PT0M",
                            "https://chosun8do40-sudo.github.io/ai-rank-receipt/"):
@@ -775,7 +807,7 @@ def main() -> int:
             page.emulate_media(media="screen")
             ctx.close()
 
-            # ── 모바일 390: 16페이지 전수 감사 + 터치 타깃 ──
+            # ── 모바일 390: 37페이지 전수 감사 + 터치 타깃 ──
             mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
             mpage = mctx.new_page()
             mpage.on("console", lambda msg: console_errors.append(f"mobile console.{msg.type}: {msg.text}") if msg.type == "error" else None)
@@ -808,6 +840,17 @@ def main() -> int:
                     check(mh_h <= 120, f"mobile home v12: 머리글 높이 {mh_h}px (한 줄 브랜드+한 줄 메뉴 120px 이하 기대)")
                     nav_sw = mpage.locator(".masthead nav").evaluate("e => e.scrollWidth - e.clientWidth")
                     check(nav_sw <= 2, f"mobile home v12: 메뉴가 한 줄에 다 들어가지 않음 (넘침 {nav_sw}px)")
+                    mpage.screenshot(path=str(SHOT_DIR / "home-fold-mobile.png"))
+                    fold = mpage.evaluate("""() => {
+                      const q = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return Math.round(r.top + scrollY), Math.round(r.bottom + scrollY); };
+                      const box = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {top: Math.round(r.top + scrollY), bottom: Math.round(r.bottom + scrollY)}; };
+                      return {h1: box('.receipt-h1'), chips: box('.scenario-chips'), ledger: box('.ledger--core'), audit: box('[data-ai-audit]'), week: box('.week-banner'), banner: box('.state-banner')};
+                    }""")
+                    check(bool(fold["h1"]) and fold["h1"]["bottom"] <= 844, f"mobile v13: 한 줄 결론(h1)이 첫 화면 844px 밖 {fold['h1']}")
+                    check(bool(fold["chips"]) and fold["chips"]["bottom"] <= 844, f"mobile v13: 상황 칩 4개가 첫 화면 844px 밖 {fold['chips']}")
+                    check(bool(fold["ledger"]) and fold["ledger"]["bottom"] <= 844, f"mobile v13: 손실 영수증 원장이 첫 화면 844px 밖 {fold['ledger']}")
+                    check(bool(fold["audit"]) and fold["audit"]["top"] < 844, f"mobile v13: AI 맹점 감사 영수증이 첫 화면에 안 보임 {fold['audit']}")
+                    check(bool(fold["week"]) and fold["week"]["top"] > 844, f"mobile v13: 이번 주 변동 배너가 아직 첫 화면 안 {fold['week']}")
                     mpage.locator("#loss-receipt .receipt").screenshot(path=str(SHOT_DIR / "receipt-mobile.png"))
                     mpage.locator("#switch").screenshot(path=str(SHOT_DIR / "switch-mobile.png"))
                 if path in preview_names:
@@ -837,6 +880,44 @@ def main() -> int:
             overflow = mpage.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
             if overflow > 1:
                 failures.append(f"mobile home(after cond save): 가로 넘침 {overflow}px")
+
+            # ── v13 — 390×844 모바일 뷰포트 실캡처: 영수증 결과 · 예외 상태 3종 · /bias/ ──
+            mpage.goto(base + "/", wait_until="networkidle")
+            mpage.click('[data-scenario="travel"]')
+            mpage.wait_for_timeout(200)
+            mpage.evaluate("window.scrollTo(0, 0)")
+            try:
+                mpage.mouse.move(2, 2)
+            except Exception:  # noqa: BLE001
+                pass
+            mpage.wait_for_timeout(100)
+            v_travel_m = ssg.wallet_view(site, next(x for x in ssg.MINI_SCENARIOS if x["id"] == "travel"))
+            check(mpage.locator('[data-out="receiptLoss"]').inner_text() == ssg.signed_won(v_travel_m["totalDiff"]),
+                  f"mobile v13: travel 칩 후 손실액 {mpage.locator('[data-out=\"receiptLoss\"]').inner_text()!r} ≠ {ssg.signed_won(v_travel_m['totalDiff'])!r}")
+            mpage.screenshot(path=str(SHOT_DIR / "mobile-receipt.png"))
+            # 빈 결과 상태
+            mpage.goto(base + "/?empty=1", wait_until="networkidle")
+            check(mpage.locator('[data-out="scEmpty"]').is_visible(), "mobile v13 ?empty=1: 빈 결과 패널 안 보임")
+            mpage.locator('[data-out="scEmpty"]').scroll_into_view_if_needed()
+            mpage.wait_for_timeout(150)
+            mpage.screenshot(path=str(SHOT_DIR / "state_empty.png"))
+            # 느린 응답 상태 (3초 타임아웃 배너 → 3.6초 자동 복구 전에 캡처)
+            mpage.goto(base + "/?slow=1", wait_until="domcontentloaded")
+            mpage.wait_for_timeout(3100)
+            slow_txt = mpage.locator('[data-out="loadErr"]').inner_text() if mpage.locator('[data-out="loadErr"]').is_visible() else ""
+            check(mpage.locator('[data-out="loadErr"]').is_visible() and "느린 응답" in slow_txt,
+                  f"mobile v13 ?slow=1: 느린 응답 배너 안 보임 ({slow_txt[:60]!r})")
+            mpage.screenshot(path=str(SHOT_DIR / "state_slow.png"))
+            # API 오류 상태
+            mpage.goto(base + "/?error=1", wait_until="domcontentloaded")
+            mpage.wait_for_timeout(4200)
+            err_txt2 = mpage.locator('[data-out="loadErr"]').inner_text() if mpage.locator('[data-out="loadErr"]').is_visible() else ""
+            check(mpage.locator('[data-out="loadErr"]').is_visible() and "API 오류" in err_txt2,
+                  f"mobile v13 ?error=1: API 오류 배너 안 보임 ({err_txt2[:60]!r})")
+            mpage.screenshot(path=str(SHOT_DIR / "state_error.png"))
+            # /bias/ 모바일 첫 화면
+            mpage.goto(base + "/bias/", wait_until="networkidle")
+            mpage.screenshot(path=str(SHOT_DIR / "bias-mobile-fold.png"))
             mpage.evaluate("localStorage.clear()")
             mctx.close()
             browser.close()

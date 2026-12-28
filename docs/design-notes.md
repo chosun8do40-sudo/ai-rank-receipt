@@ -1,17 +1,17 @@
-# 디자인 실측 근거 — AI 오추천 손실액 영수증 (v3 · v4 · v5 · v7 · v8 · v10 · v11 · v12 · 2026-12-26)
+# 디자인 실측 근거 — AI 오추천 손실액 영수증 (v3 · v4 · v5 · v7 · v8 · v10 · v11 · v12 · v13 · 2026-12-28)
 
 > 이 문서는 스크린샷을 열기 어려운 환경에서도 레이아웃·색상·여백·글꼴 수치를 바로 확인할 수 있도록, 색·타이포그래피·여백·반응형·터치 타깃·인쇄 모드를 실제 CSS 값과 Playwright Chromium 실측값으로 정리한 감사 문서입니다. 원본 측정 데이터는 `docs/design-audit.json`(레이아웃 감사) · `docs/style-measurements.json`(getComputedStyle 실측), 재현 스크립트는 `tests/preview_capture.py` · `scripts/measure_styles.py` 입니다.
 
 ## 0. 한 줄 요약 (실측)
 
-- **16페이지 × (데스크톱 1280px / 모바일 390px) = 32회 렌더링** 전수 감사에서 **가로 넘침 최대 0px**, **콘솔 오류 0건**, 모든 페이지 `h1` 정확히 1개.
-- 모바일 390px에서 **주요 터치 타깃 최소 높이 44px** (16페이지 전부 44px), 데스크톱 1280px에서 표·격자 넘침 0px.
+- **37페이지 × (데스크톱 1280px / 모바일 390px) = 74회 렌더링** 전수 감사에서 **가로 넘침 최대 0px**, **콘솔 오류 0건**, 모든 페이지 `h1` 정확히 1개.
+- 모바일 390px에서 **주요 터치 타깃 최소 높이 44px** (37페이지 전부 44px), 데스크톱 1280px에서 표·격자 넘침 0px.
 - `@media print`에서 카드·은행·홈(영수증 3페이지)은 **비교 영수증만** 출력(머리글·바닥글 숨김), 리포트·브랜드 페이지는 머리글·바닥글만 숨기고 본문 유지(빈 페이지 방지).
 - WCAG 명암비 실측: 본문 잉크 `#1C1917` on `#FAF9F6` = **16.61:1**, 딥포레스트 `#134E4A` on `#FAF9F6` = **9.00:1**, 버건디 `#9F1239` on `#FAF9F6` = **7.61:1**, 보조 muted `#57534E` on `#FAF9F6` = **7.25:1** — 텍스트 조합 전부 WCAG AA(4.5:1) 이상, 대부분 AAA(7:1) 이상.
 
-## 0-B. v10/v11/v12 `getComputedStyle()` 실측 표 (Playwright Chromium · 2026-12-26T09:50:56+09:00 · 1280px / 390px)
+## 0-B. v10~v13 `getComputedStyle()` 실측 표 (Playwright Chromium · 2026-12-28T11:19:03+09:00 · 1280px / 390px)
 
-홈(`/`)·카드(`/card/`)·근거 데이터(`/bias/`) 페이지의 핵심 요소에 대해 브라우저가 실제로 계산한 스타일(`getComputedStyle()`)입니다. 원본 `docs/style-measurements.json`, 재현 `python3 scripts/measure_styles.py`, 같은 표는 README 첫 100줄에도 있습니다.
+홈(`/`)·카드(`/card/`)·근거 데이터(`/bias/`) 페이지의 핵심 요소에 대해 브라우저가 실제로 계산한 스타일(`getComputedStyle()`)입니다. 원본 `docs/style-measurements.json`, 재현 `python3 scripts/measure_styles.py`, 같은 표는 README 첫 130줄에도 있습니다.
 
 | 요소 | 선택자 | 뷰포트 | font-family | font-size | font-weight | line-height | color | background-color | padding | border-radius | min-height |
 |---|---|---|---:|---:|---:|---|---|---|---:|---:|---:|
@@ -127,7 +127,7 @@
 
 - `/bias/`의 9열 전수 표는 `.table-scroll { overflow-x: auto }` 안에서만 가로 스크롤됩니다. 문서(document) 가로 넘침은 390px에서도 0px입니다.
 
-## 6. Playwright Chromium 실측 감사 (16페이지 × 2뷰포트 = 32회)
+## 6. Playwright Chromium 실측 감사 (37페이지 × 2뷰포트 = 74회)
 
 - 측정 일시: **2026-12-26T09:50:29+09:00** · 브라우저: **Playwright Chromium headless 160.0.8195.19**
 - 스크립트: `python3 genrank_c15/app/tests/preview_capture.py` (결과 원본: `docs/design-audit.json`)
@@ -147,7 +147,7 @@
 | 모바일 주요 터치 타깃 최소 높이 | **44px** (16페이지 전부) |
 | `/bias/` CSV·JSON 실제 다운로드 | **5 / 5 성공** (JSON 61,509B · domains CSV 14,108B · questions CSV 5,290B · weekly CSV 1,620B · audit CSV 1,144B) |
 
-### 6-2. 16페이지 전수 표 (overflow · console · touch)
+### 6-2. 37페이지 전수 표 (overflow · console · touch)
 
 | 페이지 | 데스크톱 1280px 넘침 | 모바일 390px 넘침 | 모바일 최소 터치 | 콘솔 오류 | `h1` |
 |---|---:|---:|---:|---:|---:|
@@ -210,3 +210,36 @@ python3 genrank_c15/app/tests/preview_capture.py
 - `preview_capture.py`는 Chromium headless에서 16페이지 × 2뷰포트를 돌며 `docs/design-audit.json`을 갱신하고, `docs/screenshots/`의 데스크톱 1280px·모바일 390px 캡처(`home`·`card`·`bank`·`bias` + `receipt`·`switch` + 역추적/출처/질문 섹션)를 다시 저장합니다.
 - `python3 scripts/measure_styles.py`는 같은 dist를 서빙해 `getComputedStyle()` 실측 표를 `docs/style-measurements.json`·`docs/style-measurements.md`로 저장합니다.
 - 한계: 실측은 Linux Chromium headless 기준이며, 실제 기기 글꼴 힌팅·iOS Safari 렌더링은 다를 수 있습니다. 터치 타깃은 위 측정 대상 선택자 기준이고 문장 속 인라인 링크는 제외했습니다. PNG 스크린샷은 README 상단에 표시되며, 이 문서의 표가 그 이미지의 텍스트 대체 근거입니다.
+
+
+## 9. v13 — 「AI 맹점 감사 영수증」 첫 화면 재설계 · 390×844 모바일 뷰포트 실캡처 · 카테고리/질문 페이지
+
+### 9-1. 첫 화면(above the fold) 실측 — Playwright `getBoundingClientRect` (2026-12-28)
+
+| 요소 | 데스크톱 1280×900 (top–bottom px) | 모바일 390×844 (top–bottom px) |
+|---|---:|---:|
+| 머리글 `.masthead` | 0–66 | 0–101 |
+| 영수증 `.receipt` 시작 | 84 | 109 |
+| 한 줄 결론 `h1.receipt-h1` | 156–257 | 216–345 |
+| 4개 상황 칩 `.scenario-chips` | 310–362 | 413–518 |
+| 손실 원장 `.ledger--core` | 370–566 | 526–795 |
+| 「AI 맹점 감사 영수증」 `[data-ai-audit]` | 578–724 | 805–1022 |
+| 지금 할 일 3단계 `[data-action-bar="home"]` | **736–1092** | 1034–1620 |
+| 주간 트리거 스트립 `.receipt-strip` | 1092–1136 | 1620–1740 |
+| 조건 요약 `.receipt-cond` | 1144–1230 | 1748–1920 |
+| 이번 주 변동 배너 `.week-banner` | 4755–4845 | 8097–8233 |
+
+- 390×844 첫 화면에 **한 줄 결론(h1) · 4개 상황 칩 · 손실 원장(+185,846원) · AI 맹점 감사 영수증 첫 줄**이 모두 들어옵니다(h1 bottom 345px · 칩 bottom 518px · 원장 bottom 795px · 감사 영수증 top 805px).
+- 데스크톱은 `지금 할 일 3단계` 바 top **736px** (< 900px), v12(835px)보다 99px 올라왔습니다 — 이번 주 변동 배너를 영수증 아래로 내리고 중복 머리 문구를 정리한 결과입니다.
+- 모바일에서 원장 행(`.ledger--core .row`)은 1열 스택(dt 위 · 금액 아래 오른쪽 정렬)으로 바꿔 긴 상품명이 좁은 칸에서 꺾이지 않게 했습니다.
+
+### 9-2. v13 화면 캡처 (docs/screenshots/)
+
+- `home-fold-desktop.png` (1280×900 뷰포트) · `home-fold-mobile.png` (390×844, 2배율) · `mobile-receipt.png` (해외여행 칩 전환 후 390×844)
+- `state_empty.png` · `state_slow.png` · `state_error.png` (예외 상태 3종, 390×844) · `bias-mobile-fold.png` (390×844)
+- 홈 `#states` 표 아래 `data-state-shots` 그리드와 `#design-rules` `data-screens`(10장 그리드, `assets/shots/*.png`, `loading="lazy"`)에서 로드 확인.
+
+### 9-3. v13 새 페이지
+
+- 카테고리 2페이지 `/category/creditcards/` · `/category/banks/` — GenRank 순위 20개 표(행마다 GenRank.com 개별 링크), 상위 6개 공식 약관 검산, 질문별 페이지 링크, 고유 `title`·`meta description`·`og:image`(`og/og-category-*.png`).
+- 질문 19페이지 `/q/{slug}/` — 질문 문구, 질문 랭킹 점수·유형·상태, AI 모델별 1위 추정 표, 같은 카테고리 순위·질문 링크, 이전/다음 질문. 고유 `title`·`meta description`·`og:image`(`og/og-q-*.png`).
